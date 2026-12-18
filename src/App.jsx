@@ -59,13 +59,13 @@ function App() {
     finally {setLoading(false);}
   }
   useEffect(()=>{load();},[]);
-  async function switchRole(next) {
-    setLoading(true);
+  async function signIn(username,password) {
+    setLoading(true); setError('');
     try {
-      const data=await request('/auth/demo','',{method:'POST',body:JSON.stringify({role:next})});
+      const data=await request('/auth/login','',{method:'POST',body:JSON.stringify({username,password})});
       localStorage.setItem('wyrd-token',data.token);setToken(data.token);setUser(data.user);
       setDashboard(await request('/dashboard',data.token));setPage('Home');setSelectedClient(null);
-    } catch(e){setError(e.message);}
+    } catch(e){setError(e.message);throw e;}
     finally{setLoading(false);}
   }
   async function updateTask(task,status) {
@@ -83,16 +83,16 @@ function App() {
     try {const data=await request('/clients/'+id,token);setSelectedClient(data);setPage('Before the client call');}
     catch(e){setToast(e.message);}
   }
-  function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);}
+  function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);setPage('Home');setError('');}
   const nav=[{label:'WORKSPACE',items:[['Home',LayoutDashboard],['Projects',FolderKanban],['Clients',Users]]},{label:'BUSINESS',items:[['Finance',Wallet],['Hiring',UserRoundSearch],['Sales',ArrowUpRight]]},{label:'SYSTEM',items:[['Before the client call',MessageCircle],['Design system',Command]]}];
   const visibleNav=nav.map(group=>({...group,items:group.items.filter(([name])=>name==='Home'||name==='Design system'||(name==='Before the client call'?allowed.includes('Clients'):allowed.includes(name)))})).filter(g=>g.items.length);
   if(loading) return <div className="loading-screen"><div className="loader-mark">w.</div><div className="loader-track"><span/></div><span className="mono muted">INITIALISING WORKSPACE</span></div>;
-  if(!token||!user) return <Login onLogin={switchRole} error={error}/>;
+  if(!token||!user) return <Login onLogin={signIn} error={error}/>;
   return <div className="app-shell" style={{'--accent':accent}}>
     <aside className={'sidebar '+(mobileNav?'mobile-open':'')}>
       <div className="brand"><div className="brand-symbol">w.</div><div><strong>wyrd<span>®</span></strong><small>AGENCY OS <i> / </i> 01</small></div><button className="icon-btn collapse" onClick={()=>setMobileNav(false)}><PanelLeftClose size={17}/></button></div>
       <div className="workspace-switch"><div className="workspace-avatar">W</div><div><b>Wyrd Studio</b><small>Workspace / San Francisco</small></div><ChevronDown size={15}/></div>
-      <div className="role-picker"><span className="eyebrow">VIEW AS</span><select value={role} onChange={e=>switchRole(e.target.value)}><option value="creative-editor">Creative Editor</option><option value="developer">Developer</option><option value="account-manager">Account Manager</option><option value="operations-manager">Operations Manager</option><option value="talent-manager">Talent Manager</option></select><span className="role-dot" style={{background:dashboard?.role?.accent}}/></div>
+      
       <nav className="nav-groups">{visibleNav.map(group=><div className="nav-group" key={group.label}><span className="nav-label">{group.label}</span>{group.items.map(([name,Icon])=><button key={name} className={'nav-item '+(page===name?'active':'')} onClick={()=>{setPage(name);setSelectedClient(null);setMobileNav(false);}}><Icon size={17}/><span>{name}</span>{name==='Clients'&&<em>{dashboard?.clients?.length||0}</em>}</button>)}</div>)}</nav>
       <div className="sidebar-bottom"><div className="storage"><div className="storage-head"><span>WORKSPACE HEALTH</span><span>86%</span></div><div className="storage-bar"><i/></div><small>All systems operational</small></div><button className="nav-item"><LifeBuoy size={17}/>Help & support</button><div className="profile"><Avatar name={user.name}/><div><b>{user.name}</b><small>{dashboard?.role?.label}</small></div><button className="icon-btn" onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></div>
     </aside>
@@ -114,24 +114,67 @@ function App() {
   </div>;
 }
 function Login({onLogin,error}) {
-  const [role,setRole]=useState('creative-editor'),[busy,setBusy]=useState(false);
-  const roles=[
-    {id:'creative-editor',name:'Creative Editor',dept:'PROJECTS + CLIENTS',tag:'The visual storyteller',accent:'#C8F169',character:'editor',number:'01'},
-    {id:'developer',name:'Developer',dept:'PROJECTS + SYSTEMS',tag:'The one who makes it work',accent:'#B9A5D6',character:'developer',number:'02'},
-    {id:'account-manager',name:'Account Manager',dept:'CLIENTS + SALES',tag:'The relationship builder',accent:'#E9A4A0',character:'account',number:'03'},
-    {id:'operations-manager',name:'Operations Manager',dept:'ALL DEPARTMENTS',tag:'The person keeping it moving',accent:'#E6C66A',character:'operations',number:'04'},
-    {id:'talent-manager',name:'Talent Manager',dept:'HIRING + CLIENTS',tag:'The people connector',accent:'#D0B9E8',character:'talent',number:'05'}
-  ];
-  const selected=roles.find(x=>x.id===role)||roles[0];
-  return <div className="login-screen"><div className="login-grid"/><div className="login-layout">
-    <div className="login-intro"><div className="brand login-brand"><div className="brand-symbol">w.</div><div><strong>wyrd<span>®</span></strong><small>AGENCY OPERATING SYSTEM</small></div></div><span className="eyebrow">A DIFFERENT WAY TO WORK / 001</span><h1>Meet the people<br/>behind <em>the work.</em></h1><p>Every role sees a different side of Wyrd. Pick your place in the studio to step inside.</p><div className="login-coordinate mono">STUDIO ACCESS / 05 WORKSPACES</div></div>
-    <div className="character-stage"><div className="character-stage-top"><span className="eyebrow">CHOOSE YOUR WORKSPACE</span><span className="mono">SELECT A CHARACTER ↗</span></div><div className="character-grid">
-      {roles.map(item=><button key={item.id} className={'character-choice '+(role===item.id?'selected':'')} style={{'--character-accent':item.accent}} onClick={()=>setRole(item.id)} aria-pressed={role===item.id}>
-        <span className="character-number mono">{item.number} / 05</span><span className={'character-art '+item.character} aria-hidden="true"><span className="character-shadow"/><span className="character-figure"><span className="character-back"/><span className="character-head"><i className="character-hair"/><i className="character-face"/></span><span className="character-neck"/><span className="character-body"><i className="character-arm left"/><i className="character-arm right"/><i className="character-detail"/></span><span className="character-prop"><i/></span></span><span className="character-orbit"/></span>
-        <span className="character-caption"><b>{item.name}</b><small>{item.dept}</small><em>{item.tag}</em></span><span className="character-enter">{role===item.id?'SELECTED':'ENTER ROLE'} <ArrowUpRight size={13}/></span>
-      </button>)}
-    </div><div className="character-footer"><span>01 — 05 / ROLE-BASED ACCESS</span><span>YOUR WORKSPACE, YOUR VIEW.</span></div>{error&&<p className="error-text">{error}</p>}<button className="primary-btn login-btn" disabled={busy} onClick={async()=>{setBusy(true);await onLogin(role);setBusy(false);}}>Enter as {selected.name} <ArrowRight size={17}/></button></div>
-  </div><div className="login-orbit orbit-one"/><div className="login-orbit orbit-two"/></div>;
+  const [modalOpen,setModalOpen]=useState(false);
+  const [username,setUsername]=useState('');
+  const [password,setPassword]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [formError,setFormError]=useState('');
+  useEffect(()=>{
+    if(!modalOpen)return;
+    const closeOnEscape=e=>{if(e.key==='Escape')setModalOpen(false);};
+    window.addEventListener('keydown',closeOnEscape);
+    return()=>window.removeEventListener('keydown',closeOnEscape);
+  },[modalOpen]);
+  async function submit(e){
+    e.preventDefault();setBusy(true);setFormError('');
+    try{await onLogin(username.trim(),password);setModalOpen(false);}
+    catch(err){setFormError(err.message||'Unable to sign in. Check your details.');}
+    finally{setBusy(false);}
+  }
+  return <div className="landing-page">
+    <header className="landing-header">
+      <a className="landing-brand" href="/" aria-label="Wyrd home"><span className="brand-symbol">w.</span><span><strong>wyrd<span>®</span></strong><small>AGENCY OPERATING SYSTEM</small></span></a>
+      <button className="landing-login" onClick={()=>{setFormError('');setModalOpen(true);}}>Log in <ArrowUpRight size={15}/></button>
+    </header>
+    <main className="landing-hero">
+      <div className="landing-copy">
+        <span className="eyebrow"><i className="landing-live-dot"/> THE STUDIO OPERATING SYSTEM / 001</span>
+        <h1>Make work<br/>move <em>differently.</em></h1>
+        <p>One connected space for the people, projects and decisions that move a creative studio forward.</p>
+        <button className="landing-enter" onClick={()=>{setFormError('');setModalOpen(true);}}>Enter the studio <ArrowRight size={17}/></button>
+        <span className="landing-coordinate mono">WORK IN MOTION / WYRD STUDIO</span>
+      </div>
+      <div className="landing-art" aria-hidden="true">
+        <div className="art-grid"/>
+        <div className="art-orbit art-orbit-one"/>
+        <div className="art-orbit art-orbit-two"/>
+        <div className="art-disc"><div className="art-disc-inner"/><span>w.</span></div>
+        <div className="art-block art-block-one"/><div className="art-block art-block-two"/>
+        <div className="art-ring"><i/></div>
+        <span className="art-index mono">FIG. 01 — WORKFLOW IN MOTION</span>
+        <span className="art-coordinate mono">37° 46' 49.2" N<br/>122° 25' 09.8" W</span>
+        <span className="art-cross">✳</span>
+      </div>
+      <div className="landing-side-note mono">A PLACE FOR<br/>WORK TO HAPPEN.</div>
+    </main>
+    <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span>BUILT FOR WORK IN MOTION <b>↗</b></span></footer>
+    {modalOpen&&<div className="login-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
+      <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
+        <button className="login-close icon-btn" onClick={()=>setModalOpen(false)} aria-label="Close login"><X size={18}/></button>
+        <div className="login-modal-mark">w.</div>
+        <span className="eyebrow">STUDIO ACCESS / SECURE SIGN IN</span>
+        <h2 id="login-title">Welcome <em>back.</em></h2>
+        <p>Sign in with the credentials assigned to your workspace.</p>
+        <form className="login-form" onSubmit={submit}>
+          <label><span>USERNAME</span><input autoComplete="username" autoFocus required value={username} onChange={e=>setUsername(e.target.value)} placeholder="Your username"/></label>
+          <label><span>PASSWORD</span><input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your password"/></label>
+          {(formError||error)&&<p className="error-text" role="alert">{formError||error}</p>}
+          <button className="primary-btn login-submit" type="submit" disabled={busy}>{busy?'Signing in…':'Sign in'} <ArrowRight size={16}/></button>
+        </form>
+        <div className="login-modal-foot"><span>WYRD / ACCESS CONTROL</span><span>ROLE-BASED WORKSPACE</span></div>
+      </section>
+    </div>}
+  </div>;
 }
 function Home({data,user,role,onOpenClient,onUpdateTask,onNavigate,search}) {
   if(!data)return null;
