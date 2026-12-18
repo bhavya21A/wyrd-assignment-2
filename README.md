@@ -10,7 +10,7 @@ A full-stack agency workspace built around five department identities and role-b
 - JWT sessions and server-side role/department authorization
 
 ## Run locally
-1. Install Node.js 20 or newer.
+1. Install Node.js 22.
 2. Install dependencies: `npm install`
 3. Copy `.env.example` to `.env` and set a unique `JWT_SECRET`.
 4. Start frontend and backend: `npm run dev`
