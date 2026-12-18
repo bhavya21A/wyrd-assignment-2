@@ -63,6 +63,8 @@ export function verifyPassword(password, stored) {
 }
 
 export async function seedDatabase() {
+  const hasSeedData = await one('clients', {}, 'id');
+  if (!hasSeedData) {
   await upsert('clients', [
     {id:'c1',name:'Northstar Studio',initials:'NS',industry:'Brand & media',health:'Healthy',owner:'Maya Chen',email:'maya@northstar.studio',phone:'+1 415 555 0142',last_contact:'Today, 10:42 AM',next_meeting:'Today, 3:30 PM',notes:'Retainer renewed in October. Launch assets are the current priority.'},
     {id:'c2',name:'Fieldwork Coffee',initials:'FC',industry:'Food & beverage',health:'At risk',owner:'Arjun Mehta',email:'arjun@fieldwork.coffee',phone:'+1 415 555 0188',last_contact:'Yesterday, 4:18 PM',next_meeting:'Tomorrow, 11:00 AM',notes:'Waiting on final packaging feedback and the second milestone payment.'},
@@ -103,6 +105,7 @@ export async function seedDatabase() {
     {id:'h2',name:'Elliot James',role:'Producer',stage:'Shortlisted',availability:'Available Jan 12',score:87},
     {id:'h3',name:'Rhea Kapoor',role:'Account Executive',stage:'Screening',availability:'Available Jan 08',score:81}
   ]);
+  }
   const credentials = [
     ['u1','Alex Morgan','creative-editor','AM','alex@wyrd.studio','creative.editor'],
     ['u2','Jordan Lee','operations-manager','JL','jordan@wyrd.studio','operations'],
