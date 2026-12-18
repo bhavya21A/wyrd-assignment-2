@@ -50,7 +50,7 @@ app.get('/api/auth/me', auth, (req,res) => {
 app.get('/api/dashboard', auth, (req,res) => {
   const tasks = filterDepartment(query('SELECT * FROM tasks ORDER BY due_date'), req.user.role);
   const projects = filterDepartment(query('SELECT * FROM projects ORDER BY due_date'), req.user.role);
-  const clients = query('SELECT * FROM clients ORDER BY name');
+  const clients = visibleDepartments(req.user.role).includes('Clients') ? query('SELECT * FROM clients ORDER BY name') : [];
   const invoices = req.user.role === 'operations-manager' ? query('SELECT i.*,c.name AS client FROM invoices i JOIN clients c ON c.id=i.client_id ORDER BY due_date') : [];
   const candidates = ['operations-manager','talent-manager'].includes(req.user.role) ? query('SELECT * FROM candidates') : [];
   const activities = query('SELECT a.*,c.name AS client FROM activities a JOIN clients c ON c.id=a.client_id ORDER BY a.rowid DESC LIMIT 8').filter(a => visibleDepartments(req.user.role).includes(a.department));
@@ -60,8 +60,12 @@ app.get('/api/dashboard', auth, (req,res) => {
     tasks, projects, clients, invoices, candidates, activities
   });
 });
-app.get('/api/clients', auth, (req,res) => res.json(query('SELECT * FROM clients ORDER BY name')));
+app.get('/api/clients', auth, (req,res) => {
+  if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
+  res.json(query('SELECT * FROM clients ORDER BY name'));
+});
 app.get('/api/clients/:id', auth, (req,res) => {
+  if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
   const client = one('SELECT * FROM clients WHERE id=?', req.params.id);
   if (!client) return res.status(404).json({error:'Client not found'});
   const projects = query('SELECT * FROM projects WHERE client_id=?', client.id);
