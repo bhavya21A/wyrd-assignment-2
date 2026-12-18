@@ -102,3 +102,16 @@
 .landing-team-art .art-coordinate{right:0;bottom:2%;z-index:1}
 @media(max-width:850px){.landing-team-art{width:min(720px,110%);height:clamp(340px,62vw,480px);margin:0 auto}.landing-team-art img{width:110%}}
 @media(max-width:560px){.landing-team-art{width:112%;height:320px;margin:0 -6%}.landing-team-art img{width:118%}.landing-team-art .art-index{font-size:7px}.landing-team-art .art-coordinate{font-size:7px}}
+
+/* Role-specific dashboard focus */
+.role-focus-panel{display:grid;grid-template-columns:minmax(220px,.85fr) 1.15fr;gap:24px;padding:24px 26px;background:linear-gradient(120deg,#20231a,#191a16 72%);border-color:#c8f16925}
+.role-focus-copy h2{font:600 clamp(22px,2.3vw,31px)/1.12 Manrope;letter-spacing:-1.2px;margin:11px 0 8px;max-width:420px}
+.role-focus-copy p{font-size:11px;line-height:1.7;color:var(--muted);max-width:390px;margin:0}
+.role-focus-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-self:stretch}
+.role-focus-metric{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;min-height:112px;padding:14px;background:#ffffff05;border:1px solid #ffffff12;border-radius:6px;color:var(--white);text-align:left;transition:border-color .18s,background .18s}
+.role-focus-metric:hover{border-color:var(--accent);background:#ffffff09}
+.role-focus-metric small{font:8px 'DM Mono';letter-spacing:.7px;color:var(--muted)}
+.role-focus-metric strong{font:600 29px Manrope;letter-spacing:-1px}
+.role-focus-metric span{font-size:9px;color:var(--accent)}
+@media(max-width:850px){.role-focus-panel{grid-template-columns:1fr}.role-focus-metrics{min-height:110px}}
+@media(max-width:560px){.role-focus-panel{padding:19px}.role-focus-metrics{grid-template-columns:1fr}.role-focus-metric{min-height:88px}}
