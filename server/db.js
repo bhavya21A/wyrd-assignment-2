@@ -2,7 +2,7 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const file = process.env.DATABASE_PATH || './data/wyrd.sqlite';
+const file = process.env.DATABASE_PATH || (process.env.VERCEL ? '/tmp/wyrd.sqlite' : './data/wyrd.sqlite');
 fs.mkdirSync(path.dirname(file), { recursive: true });
 export const db = new Database(file);
 db.pragma('journal_mode = WAL');
