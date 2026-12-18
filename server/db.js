@@ -135,7 +135,14 @@ demoCredentials.forEach(([id,username]) => saveCredentials.run(username,makePass
 
 export function verifyPassword(password, stored) {
   if (!stored || typeof password !== 'string') return false;
-  const [scheme,salt,expected] = stored.split('
+  const [scheme,salt,expected] = stored.split('  if (scheme !== 'scrypt' || !salt || !expected) return false;
+  const actual = scryptSync(password,salt,64);
+  const expectedBuffer = Buffer.from(expected,'hex');
+  return actual.length === expectedBuffer.length && (awaitSafeEqual(actual,expectedBuffer));
+}
+function awaitSafeEqual(a,b) {
+  return (a.length === b.length) && timingSafeEqual(a,b);
+}
 
 export const query = (sql, ...params) => db.prepare(sql).all(...params);
 export const one = (sql, ...params) => db.prepare(sql).get(...params);
