@@ -13,7 +13,10 @@ const PORT = process.env.PORT || 4000;
 const SECRET = process.env.JWT_SECRET || 'local-development-secret-change-me';
 const roles = {
   'creative-editor': { label: 'Creative Editor', departments: ['Projects','Clients'], accent: '#C8F169' },
-  'operations-manager': { label: 'Operations Manager', departments: ['Projects','Clients','Finance','Hiring','Sales'], accent: '#E6C66A' }
+  'developer': { label: 'Developer', departments: ['Projects'], accent: '#B9A5D6' },
+  'account-manager': { label: 'Account Manager', departments: ['Projects','Clients','Sales'], accent: '#E9A4A0' },
+  'operations-manager': { label: 'Operations Manager', departments: ['Projects','Clients','Finance','Hiring','Sales'], accent: '#E6C66A' },
+  'talent-manager': { label: 'Talent Manager', departments: ['Projects','Clients','Hiring'], accent: '#D0B9E8' }
 };
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(',') || true }));
@@ -49,7 +52,7 @@ app.get('/api/dashboard', auth, (req,res) => {
   const projects = filterDepartment(query('SELECT * FROM projects ORDER BY due_date'), req.user.role);
   const clients = query('SELECT * FROM clients ORDER BY name');
   const invoices = req.user.role === 'operations-manager' ? query('SELECT i.*,c.name AS client FROM invoices i JOIN clients c ON c.id=i.client_id ORDER BY due_date') : [];
-  const candidates = req.user.role === 'operations-manager' ? query('SELECT * FROM candidates') : [];
+  const candidates = ['operations-manager','talent-manager'].includes(req.user.role) ? query('SELECT * FROM candidates') : [];
   const activities = query('SELECT a.*,c.name AS client FROM activities a JOIN clients c ON c.id=a.client_id ORDER BY a.rowid DESC LIMIT 8').filter(a => visibleDepartments(req.user.role).includes(a.department));
   res.json({
     user:req.user, role:roles[req.user.role],
