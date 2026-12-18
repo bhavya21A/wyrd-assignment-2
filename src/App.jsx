@@ -144,16 +144,10 @@ function Login({onLogin,error}) {
         <button className="landing-enter" onClick={()=>{setFormError('');setModalOpen(true);}}>Enter the studio <ArrowRight size={17}/></button>
         <span className="landing-coordinate mono">WORK IN MOTION / WYRD STUDIO</span>
       </div>
-      <div className="landing-art" aria-hidden="true">
-        <div className="art-grid"/>
-        <div className="art-orbit art-orbit-one"/>
-        <div className="art-orbit art-orbit-two"/>
-        <div className="art-disc"><div className="art-disc-inner"/><span>w.</span></div>
-        <div className="art-block art-block-one"/><div className="art-block art-block-two"/>
-        <div className="art-ring"><i/></div>
-        <span className="art-index mono">FIG. 01 — WORKFLOW IN MOTION</span>
-        <span className="art-coordinate mono">37° 46' 49.2" N<br/>122° 25' 09.8" W</span>
-        <span className="art-cross">✳</span>
+      <div className="landing-art landing-team-art">
+        <img src="/images/wyrd-team.png" alt="The Wyrd Studio team of five creative professionals" />
+        <span className="art-index mono">FIG. 01 — THE PEOPLE BEHIND THE WORK</span>
+        <span className="art-coordinate mono">FIVE ROLES<br/>ONE CONNECTED STUDIO</span>
       </div>
       <div className="landing-side-note mono">A PLACE FOR<br/>WORK TO HAPPEN.</div>
     </main>
