@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const file = process.env.DATABASE_PATH || (process.env.VERCEL ? '/tmp/wyrd.sqlite' : './data/wyrd.sqlite');
 fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -11,7 +12,8 @@ db.pragma('foreign_keys = ON');
 db.exec(`
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL,
-  initials TEXT NOT NULL, email TEXT NOT NULL UNIQUE
+  initials TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+  username TEXT UNIQUE, password_hash TEXT
 );
 CREATE TABLE IF NOT EXISTS clients (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, initials TEXT NOT NULL,
@@ -46,6 +48,14 @@ CREATE TABLE IF NOT EXISTS candidates (
 );
 `);
 
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map(column => column.name);
+if (!userColumns.includes('username')) db.exec('ALTER TABLE users ADD COLUMN username TEXT');
+if (!userColumns.includes('password_hash')) db.exec('ALTER TABLE users ADD COLUMN password_hash TEXT');
+
+function makePasswordHash(password) {
+  const salt = randomBytes(16).toString('hex');
+  return 'scrypt$'+salt+'$'+scryptSync(password,salt,64).toString('hex');
+}
 const count = db.prepare('SELECT COUNT(*) AS n FROM clients').get().n;
 if (!count) {
   const seed = db.transaction(() => {
@@ -101,8 +111,8 @@ if (!count) {
     ];
     const insertCandidate = db.prepare('INSERT INTO candidates VALUES (?,?,?,?,?,?)');
     candidates.forEach(x => insertCandidate.run(...x));
-    db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run('u1','Alex Morgan','creative-editor','AM','alex@wyrd.studio');
-    db.prepare('INSERT INTO users VALUES (?,?,?,?,?)').run('u2','Jordan Lee','operations-manager','JL','jordan@wyrd.studio');
+    db.prepare('INSERT INTO users (id,name,role,initials,email) VALUES (?,?,?,?,?)').run('u1','Alex Morgan','creative-editor','AM','alex@wyrd.studio');
+    db.prepare('INSERT INTO users (id,name,role,initials,email) VALUES (?,?,?,?,?)').run('u2','Jordan Lee','operations-manager','JL','jordan@wyrd.studio');
   });
   seed();
 }
@@ -113,8 +123,32 @@ const demoUsers = [
   ['u4','Taylor Brooks','account-manager','TB','taylor@wyrd.studio'],
   ['u5','Morgan Ellis','talent-manager','ME','morgan@wyrd.studio']
 ];
-const insertDemoUser = db.prepare('INSERT OR IGNORE INTO users VALUES (?,?,?,?,?)');
+const insertDemoUser = db.prepare('INSERT OR IGNORE INTO users (id,name,role,initials,email) VALUES (?,?,?,?,?)');
 demoUsers.forEach(user => insertDemoUser.run(...user));
+
+const demoCredentials = [
+  ['u1','creative.editor'],['u2','operations'],['u3','developer'],
+  ['u4','account.manager'],['u5','talent.manager']
+];
+const demoPasswordHash = makePasswordHash('WyrdDemo26!');
+const saveCredentials = db.prepare('UPDATE users SET username=?, password_hash=COALESCE(password_hash, ?) WHERE id=?');
+demoCredentials.forEach(([id,username]) => saveCredentials.run(username,demoPasswordHash,id));
+
+export function verifyPassword(password, stored) {
+  if (!stored || typeof password !== 'string') return false;
+  const [scheme,salt,expected] = stored.split('
+
+export const query = (sql, ...params) => db.prepare(sql).all(...params);
+export const one = (sql, ...params) => db.prepare(sql).get(...params);
+export const run = (sql, ...params) => db.prepare(sql).run(...params););
+  if (scheme !== 'scrypt' || !salt || !expected) return false;
+  const actual = scryptSync(password,salt,64);
+  const expectedBuffer = Buffer.from(expected,'hex');
+  return actual.length === expectedBuffer.length && (awaitSafeEqual(actual,expectedBuffer));
+}
+function awaitSafeEqual(a,b) {
+  return (a.length === b.length) && timingSafeEqual(a,b);
+}
 
 export const query = (sql, ...params) => db.prepare(sql).all(...params);
 export const one = (sql, ...params) => db.prepare(sql).get(...params);
