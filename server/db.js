@@ -130,9 +130,8 @@ const demoCredentials = [
   ['u1','creative.editor'],['u2','operations'],['u3','developer'],
   ['u4','account.manager'],['u5','talent.manager']
 ];
-const demoPasswordHash = makePasswordHash('WyrdDemo26!');
 const saveCredentials = db.prepare('UPDATE users SET username=?, password_hash=COALESCE(password_hash, ?) WHERE id=?');
-demoCredentials.forEach(([id,username]) => saveCredentials.run(username,demoPasswordHash,id));
+demoCredentials.forEach(([id,username]) => saveCredentials.run(username,makePasswordHash('WyrdDemo26!'),id));
 
 export function verifyPassword(password, stored) {
   if (!stored || typeof password !== 'string') return false;
