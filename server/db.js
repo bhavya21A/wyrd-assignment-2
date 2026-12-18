@@ -107,6 +107,15 @@ if (!count) {
   seed();
 }
 
+// Add the remaining demo identities even when an existing database is reused.
+const demoUsers = [
+  ['u3','Casey Rivera','developer','CR','casey@wyrd.studio'],
+  ['u4','Taylor Brooks','account-manager','TB','taylor@wyrd.studio'],
+  ['u5','Morgan Ellis','talent-manager','ME','morgan@wyrd.studio']
+];
+const insertDemoUser = db.prepare('INSERT OR IGNORE INTO users VALUES (?,?,?,?,?)');
+demoUsers.forEach(user => insertDemoUser.run(...user));
+
 export const query = (sql, ...params) => db.prepare(sql).all(...params);
 export const one = (sql, ...params) => db.prepare(sql).get(...params);
 export const run = (sql, ...params) => db.prepare(sql).run(...params);
