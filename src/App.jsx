@@ -146,8 +146,6 @@ function Login({onLogin,error}) {
       </div>
       <div className="landing-art landing-team-art">
         <img src="/images/wyrd-team.png" alt="The Wyrd Studio team of five creative professionals" />
-        <span className="art-index mono">FIG. 01 — THE PEOPLE BEHIND THE WORK</span>
-        <span className="art-coordinate mono">FIVE ROLES<br/>ONE CONNECTED STUDIO</span>
       </div>
       <div className="landing-side-note mono">A PLACE FOR<br/>WORK TO HAPPEN.</div>
     </main>
