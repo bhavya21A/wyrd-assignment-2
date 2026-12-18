@@ -115,3 +115,38 @@
 .role-focus-metric span{font-size:9px;color:var(--accent)}
 @media(max-width:850px){.role-focus-panel{grid-template-columns:1fr}.role-focus-metrics{min-height:110px}}
 @media(max-width:560px){.role-focus-panel{padding:19px}.role-focus-metrics{grid-template-columns:1fr}.role-focus-metric{min-height:88px}}
+
+/* Sidebar behaviour, scrolling and compact mode */
+.sidebar{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#44463a transparent}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:#44463a;border-radius:8px}
+.nav-groups{flex:1;min-height:90px;overflow-y:auto;overflow-x:hidden;padding:0 1px 12px;scrollbar-width:thin;scrollbar-color:#44463a transparent}
+.sidebar-bottom{flex-shrink:0}
+.top-logout{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:6px;background:#191a16;color:#c6c7bb;font-size:10px}
+.top-logout:hover{border-color:var(--accent);color:var(--accent)}
+.sidebar-collapsed{width:76px;flex-basis:76px;padding:20px 9px 12px}
+.sidebar-collapsed .brand{justify-content:center;padding:0 0 22px}
+.sidebar-collapsed .brand>div:not(.brand-symbol),.sidebar-collapsed .workspace-switch>div:nth-child(2),.sidebar-collapsed .workspace-switch>svg,.sidebar-collapsed .nav-item>span,.sidebar-collapsed .nav-item>em,.sidebar-collapsed .storage,.sidebar-collapsed .profile>div,.sidebar-collapsed .profile>.icon-btn{display:none}
+.sidebar-collapsed .brand .collapse{margin:0;position:absolute;right:8px;top:7px;background:#141510}
+.sidebar-collapsed .workspace-switch{justify-content:center;padding:8px 0;margin-bottom:17px}
+.sidebar-collapsed .nav-groups{gap:12px}
+.sidebar-collapsed .nav-group{align-items:center}
+.sidebar-collapsed .nav-item{width:48px;height:44px;justify-content:center;padding:0}
+.sidebar-collapsed .profile{justify-content:center;padding:12px 0 2px}
+.sidebar-collapsed .sidebar-bottom>.nav-item{width:48px;height:44px;justify-content:center;padding:0;font-size:0}
+.sidebar-collapsed .sidebar-bottom>.nav-item svg{flex-shrink:0}
+.sidebar-collapsed .collapse svg{transform:rotate(180deg)}
+.hero-graphic .graphic-cross{display:none}
+@media(max-width:760px){
+ .sidebar{overflow-y:auto}
+ .sidebar-collapsed{width:258px;flex-basis:258px;padding:23px 15px 15px}
+ .sidebar-collapsed .brand{justify-content:flex-start;padding:0 9px 25px}
+ .sidebar-collapsed .brand>div:not(.brand-symbol),.sidebar-collapsed .workspace-switch>div:nth-child(2),.sidebar-collapsed .workspace-switch>svg,.sidebar-collapsed .nav-item>span,.sidebar-collapsed .nav-item>em,.sidebar-collapsed .storage,.sidebar-collapsed .profile>div,.sidebar-collapsed .profile>.icon-btn{display:initial}
+ .sidebar-collapsed .brand .collapse{margin-left:auto;position:static;background:transparent}
+ .sidebar-collapsed .workspace-switch{justify-content:flex-start;padding:11px 10px;margin-bottom:22px}
+ .sidebar-collapsed .nav-group{align-items:stretch}
+ .sidebar-collapsed .nav-item{width:auto;height:auto;justify-content:flex-start;padding:10px 11px}
+ .sidebar-collapsed .profile{justify-content:flex-start;padding:13px 8px 2px}
+ .sidebar-collapsed .sidebar-bottom>.nav-item{width:auto;height:auto;justify-content:flex-start;padding:10px 11px;font-size:12px}
+ .top-logout{padding:7px 8px}.top-logout span{display:none}
+}
