@@ -95,4 +95,6 @@ if (fs.existsSync(distPath)) {
     res.sendFile(path.join(distPath, 'index.html'));
   });
 }
-app.listen(PORT, () => console.log(`Wyrd API running on :${PORT}`));
+if (!process.env.VERCEL) app.listen(PORT, () => console.log(`Wyrd API running on :${PORT}`));
+
+export default app;
