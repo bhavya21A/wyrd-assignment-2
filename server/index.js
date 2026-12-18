@@ -4,6 +4,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { query, one, run } from './db.js';
 
 const app = express();
@@ -85,4 +87,12 @@ app.post('/api/clients/:id/notes', auth, (req,res) => {
   res.status(201).json({id,client_id:client.id,type:'note',title:'Internal note added',detail:note,happened_at:'Just now',department:'Clients'});
 });
 app.use('/api', (_req,res) => res.status(404).json({error:'API route not found'}));
+const distPath = path.resolve(process.cwd(), 'dist');
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get('*', (req,res,next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
 app.listen(PORT, () => console.log(`Wyrd API running on :${PORT}`));
