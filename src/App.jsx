@@ -55,7 +55,7 @@ function App() {
     try {
       const data=await request('/dashboard',t);
       setDashboard(data); setUser(data.user); setError('');
-    } catch(e) { setError(e.message); setToken(''); localStorage.removeItem('wyrd-token'); }
+    } catch(e) { setError(e.message); setToken(''); setUser(null); setDashboard(null); localStorage.removeItem('wyrd-token'); }
     finally {setLoading(false);}
   }
   useEffect(()=>{load();},[]);
@@ -63,8 +63,8 @@ function App() {
     setLoading(true); setError('');
     try {
       const data=await request('/auth/login','',{method:'POST',body:JSON.stringify({username,password})});
-      localStorage.setItem('wyrd-token',data.token);setToken(data.token);setUser(data.user);
-      setDashboard(await request('/dashboard',data.token));setPage('Home');setSelectedClient(null);
+      const workspace=await request('/dashboard',data.token);
+      localStorage.setItem('wyrd-token',data.token);setToken(data.token);setUser(workspace.user);setDashboard(workspace);setPage('Home');setSelectedClient(null);
     } catch(e){setError(e.message);throw e;}
     finally{setLoading(false);}
   }
