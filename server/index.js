@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { query, one, run } from './db.js';
+import { query, one, run, verifyPassword } from './db.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -25,8 +25,13 @@ app.use(express.json({ limit: '1mb' }));
 function auth(req,res,next) {
   const token = req.headers.authorization?.replace(/^Bearer /,'');
   if (!token) return res.status(401).json({ error:'Authentication required' });
-  try { req.user = jwt.verify(token, SECRET); next(); }
-  catch { return res.status(401).json({ error:'Session expired. Sign in again.' }); }
+  try {
+    const payload = jwt.verify(token, SECRET);
+    const user = one('SELECT id,name,role,initials,email FROM users WHERE id=?', payload.sub);
+    if (!user) return res.status(401).json({ error:'Account no longer exists. Sign in again.' });
+    req.user = { sub:user.id, name:user.name, role:user.role, initials:user.initials, email:user.email };
+    next();
+  } catch { return res.status(401).json({ error:'Session expired. Sign in again.' }); }
 }
 function allow(...allowed) {
   return (req,res,next) => allowed.includes(req.user.role) ? next() : res.status(403).json({ error:'Your role does not have access to this department.' });
@@ -35,15 +40,22 @@ function visibleDepartments(role) { return roles[role]?.departments || []; }
 function filterDepartment(rows, role) { const allowed = visibleDepartments(role); return rows.filter(row => allowed.includes(row.department)); }
 
 app.get('/api/health', (_req,res) => res.json({ status:'ok', service:'wyrd-api', timestamp:new Date().toISOString() }));
-app.post('/api/auth/demo', (req,res) => {
-  const role = req.body?.role;
-  if (!roles[role]) return res.status(400).json({ error:'Unknown demo role' });
-  const user = one('SELECT id,name,role,initials,email FROM users WHERE role=?', role);
-  const token = jwt.sign({ sub:user.id, name:user.name, role:user.role }, SECRET, { expiresIn:'8h' });
-  res.json({ token, user, permissions:roles[role] });
+app.post('/api/auth/login', (req,res) => {
+  const username = String(req.body?.username || '').trim().toLowerCase();
+  const password = req.body?.password;
+  if (!username || typeof password !== 'string' || !password || username.length > 80 || password.length > 200) {
+    return res.status(400).json({ error:'Enter your username and password.' });
+  }
+  const account = one('SELECT id,name,role,initials,email,password_hash FROM users WHERE username=?', username);
+  if (!account || !verifyPassword(password,account.password_hash)) {
+    return res.status(401).json({ error:'Those credentials do not match. Try again.' });
+  }
+  const user = {id:account.id,name:account.name,role:account.role,initials:account.initials,email:account.email};
+  const token = jwt.sign({ sub:user.id }, SECRET, { expiresIn:'8h' });
+  res.json({ token, user, permissions:roles[user.role] });
 });
 app.get('/api/auth/me', auth, (req,res) => {
-  const user = one('SELECT id,name,role,initials,email FROM users WHERE id=?', req.user.sub);
+  const user = {id:req.user.sub,name:req.user.name,role:req.user.role,initials:req.user.initials,email:req.user.email};
   res.json({ user, permissions:roles[req.user.role] });
 });
 
