@@ -1,161 +1,117 @@
-import Database from 'better-sqlite3';
-import fs from 'node:fs';
-import path from 'node:path';
 import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
-const file = process.env.DATABASE_PATH || (process.env.VERCEL ? '/tmp/wyrd.sqlite' : './data/wyrd.sqlite');
-fs.mkdirSync(path.dirname(file), { recursive: true });
-export const db = new Database(file);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_SECRET_KEY;
 
-db.exec(`
-CREATE TABLE IF NOT EXISTS users (
-  id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL,
-  initials TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
-  username TEXT UNIQUE, password_hash TEXT
-);
-CREATE TABLE IF NOT EXISTS clients (
-  id TEXT PRIMARY KEY, name TEXT NOT NULL, initials TEXT NOT NULL,
-  industry TEXT NOT NULL, health TEXT NOT NULL, owner TEXT NOT NULL,
-  email TEXT NOT NULL, phone TEXT NOT NULL, last_contact TEXT NOT NULL,
-  next_meeting TEXT NOT NULL, notes TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS projects (
-  id TEXT PRIMARY KEY, client_id TEXT NOT NULL REFERENCES clients(id),
-  name TEXT NOT NULL, department TEXT NOT NULL, status TEXT NOT NULL,
-  progress INTEGER NOT NULL, due_date TEXT NOT NULL, owner TEXT NOT NULL,
-  priority TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS tasks (
-  id TEXT PRIMARY KEY, title TEXT NOT NULL, department TEXT NOT NULL,
-  status TEXT NOT NULL, due_date TEXT NOT NULL, owner TEXT NOT NULL,
-  priority TEXT NOT NULL, project_id TEXT REFERENCES projects(id)
-);
-CREATE TABLE IF NOT EXISTS invoices (
-  id TEXT PRIMARY KEY, client_id TEXT NOT NULL REFERENCES clients(id),
-  number TEXT NOT NULL, amount INTEGER NOT NULL, status TEXT NOT NULL,
-  due_date TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS activities (
-  id TEXT PRIMARY KEY, client_id TEXT NOT NULL REFERENCES clients(id),
-  type TEXT NOT NULL, title TEXT NOT NULL, detail TEXT NOT NULL,
-  happened_at TEXT NOT NULL, department TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS candidates (
-  id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL,
-  stage TEXT NOT NULL, availability TEXT NOT NULL, score INTEGER NOT NULL
-);
-`);
+if (!SUPABASE_URL || !SUPABASE_KEY) {
+  throw new Error('SUPABASE_URL and SUPABASE_SECRET_KEY must be configured on the server.');
+}
 
-const userColumns = db.prepare('PRAGMA table_info(users)').all().map(column => column.name);
-if (!userColumns.includes('username')) db.exec('ALTER TABLE users ADD COLUMN username TEXT');
-if (!userColumns.includes('password_hash')) db.exec('ALTER TABLE users ADD COLUMN password_hash TEXT');
+async function request(table, { method = 'GET', filters = {}, body, order, select = '*' } = {}) {
+  const params = new URLSearchParams({ select });
+  for (const [key, value] of Object.entries(filters)) params.set(key, value);
+  if (order) params.set('order', order);
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${params}`, {
+    method,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation'
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) })
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error(`Supabase ${table} request failed (${response.status}): ${text}`);
+  return text ? JSON.parse(text) : [];
+}
+
+export const all = (table, options = {}) => request(table, options);
+export async function one(table, filters = {}, select = '*') {
+  const rows = await request(table, { filters: { ...filters, limit: '1' }, select });
+  return rows[0] || null;
+}
+export const insert = (table, body) => request(table, { method: 'POST', body });
+export const update = (table, filters, body) => request(table, { method: 'PATCH', filters, body });
+export async function upsert(table, rows, ignoreDuplicates = false) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?on_conflict=id`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: ignoreDuplicates ? 'resolution=ignore-duplicates,return=representation' : 'resolution=merge-duplicates,return=representation'
+    },
+    body: JSON.stringify(rows)
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error(`Supabase seed failed (${response.status}): ${text}`);
+  return text ? JSON.parse(text) : [];
+}
 
 function makePasswordHash(password) {
   const salt = randomBytes(16).toString('hex');
-  return 'scrypt$'+salt+'$'+scryptSync(password,salt,64).toString('hex');
+  return `scrypt$${salt}$${scryptSync(password, salt, 64).toString('hex')}`;
 }
-const count = db.prepare('SELECT COUNT(*) AS n FROM clients').get().n;
-if (!count) {
-  const seed = db.transaction(() => {
-    const clients = [
-      ['c1','Northstar Studio','NS','Brand & media','Healthy','Maya Chen','maya@northstar.studio','+1 415 555 0142','Today, 10:42 AM','Today, 3:30 PM','Retainer renewed in October. Launch assets are the current priority.'],
-      ['c2','Fieldwork Coffee','FC','Food & beverage','At risk','Arjun Mehta','arjun@fieldwork.coffee','+1 415 555 0188','Yesterday, 4:18 PM','Tomorrow, 11:00 AM','Waiting on final packaging feedback and the second milestone payment.'],
-      ['c3','Common Ground','CG','Community','Healthy','Maya Chen','hello@commonground.org','+1 415 555 0103','Dec 16, 2:05 PM','Dec 22, 1:00 PM','New campaign is tracking ahead of schedule.'],
-      ['c4','Forma Objects','FO','Retail','Needs attention','Leo Park','studio@formaobjects.com','+1 415 555 0194','Dec 17, 9:15 AM','Dec 21, 10:30 AM','Product photography has a tight approval window.']
-    ];
-    const insertClient = db.prepare('INSERT INTO clients VALUES (?,?,?,?,?,?,?,?,?,?,?)');
-    clients.forEach(x => insertClient.run(...x));
-    const projects = [
-      ['p1','c1','Winter campaign system','Projects','In progress',78,'2026-12-22','Maya Chen','High'],
-      ['p2','c1','Launch film — edit 02','Projects','In review',92,'2026-12-20','Leo Park','Urgent'],
-      ['p3','c2','Packaging refresh','Projects','Blocked',46,'2026-12-19','Maya Chen','Urgent'],
-      ['p4','c3','Community stories','Projects','In progress',64,'2026-12-27','Sam Rivera','Normal'],
-      ['p5','c4','Product image library','Projects','In review',85,'2026-12-21','Leo Park','High']
-    ];
-    const insertProject = db.prepare('INSERT INTO projects VALUES (?,?,?,?,?,?,?,?,?)');
-    projects.forEach(x => insertProject.run(...x));
-    const tasks = [
-      ['t1','Resolve packaging approval','Projects','Blocked','2026-12-19','Maya Chen','Urgent','p3'],
-      ['t2','Send revised cut to Northstar','Projects','In progress','2026-12-19','Leo Park','High','p2'],
-      ['t3','Confirm Fieldwork print specs','Clients','Waiting on client','2026-12-19','Maya Chen','High','p3'],
-      ['t4','Review Q4 contractor capacity','Hiring','In progress','2026-12-20','Sam Rivera','Normal',null],
-      ['t5','Reconcile Northstar milestone','Finance','Needs review','2026-12-20','Operations','High',null],
-      ['t6','Prepare Common Ground concept','Projects','In progress','2026-12-22','Sam Rivera','Normal','p4']
-    ];
-    const insertTask = db.prepare('INSERT INTO tasks VALUES (?,?,?,?,?,?,?,?)');
-    tasks.forEach(x => insertTask.run(...x));
-    const invoices = [
-      ['i1','c2','INV-2026-084',4800,'Overdue','2026-12-14'],
-      ['i2','c1','INV-2026-091',7200,'Due soon','2026-12-21'],
-      ['i3','c3','INV-2026-077',3600,'Paid','2026-12-10'],
-      ['i4','c4','INV-2026-096',5400,'Pending','2026-12-28']
-    ];
-    const insertInvoice = db.prepare('INSERT INTO invoices VALUES (?,?,?,?,?,?)');
-    invoices.forEach(x => insertInvoice.run(...x));
-    const activities = [
-      ['a1','c2','message','Client feedback received','Arjun shared notes on the packaging direction. Final approval is still pending.','Today, 9:24 AM','Clients'],
-      ['a2','c2','finance','Invoice overdue','INV-2026-084 is 5 days past due.','Today, 8:10 AM','Finance'],
-      ['a3','c2','project','Packaging refresh blocked','Production is paused until print specifications are confirmed.','Yesterday, 3:45 PM','Projects'],
-      ['a4','c1','message','New client message','Maya approved the storyboard and requested one final title adjustment.','Today, 10:42 AM','Clients'],
-      ['a5','c1','project','Launch film in review','Edit 02 is ready for internal sign-off.','Yesterday, 5:30 PM','Projects'],
-      ['a6','c4','project','Photography batch uploaded','First image batch is ready for client review.','Yesterday, 11:20 AM','Projects']
-    ];
-    const insertActivity = db.prepare('INSERT INTO activities VALUES (?,?,?,?,?,?,?)');
-    activities.forEach(x => insertActivity.run(...x));
-    const candidates = [
-      ['h1','Nina Patel','Senior Motion Designer','Final interview','Available Jan 05',94],
-      ['h2','Elliot James','Producer','Shortlisted','Available Jan 12',87],
-      ['h3','Rhea Kapoor','Account Executive','Screening','Available Jan 08',81]
-    ];
-    const insertCandidate = db.prepare('INSERT INTO candidates VALUES (?,?,?,?,?,?)');
-    candidates.forEach(x => insertCandidate.run(...x));
-    db.prepare('INSERT INTO users (id,name,role,initials,email) VALUES (?,?,?,?,?)').run('u1','Alex Morgan','creative-editor','AM','alex@wyrd.studio');
-    db.prepare('INSERT INTO users (id,name,role,initials,email) VALUES (?,?,?,?,?)').run('u2','Jordan Lee','operations-manager','JL','jordan@wyrd.studio');
-  });
-  seed();
-}
-
-// Add the remaining demo identities even when an existing database is reused.
-const demoUsers = [
-  ['u3','Casey Rivera','developer','CR','casey@wyrd.studio'],
-  ['u4','Taylor Brooks','account-manager','TB','taylor@wyrd.studio'],
-  ['u5','Morgan Ellis','talent-manager','ME','morgan@wyrd.studio']
-];
-const insertDemoUser = db.prepare('INSERT OR IGNORE INTO users (id,name,role,initials,email) VALUES (?,?,?,?,?)');
-demoUsers.forEach(user => insertDemoUser.run(...user));
-
-const demoCredentials = [
-  ['u1','creative.editor'],['u2','operations'],['u3','developer'],
-  ['u4','account.manager'],['u5','talent.manager']
-];
-const saveCredentials = db.prepare('UPDATE users SET username=?, password_hash=COALESCE(password_hash, ?) WHERE id=?');
-demoCredentials.forEach(([id,username]) => saveCredentials.run(username,makePasswordHash('WyrdDemo26!'),id));
-
 export function verifyPassword(password, stored) {
   if (!stored || typeof password !== 'string') return false;
-  const [scheme,salt,expected] = stored.split('  if (scheme !== 'scrypt' || !salt || !expected) return false;
-  const actual = scryptSync(password,salt,64);
-  const expectedBuffer = Buffer.from(expected,'hex');
-  return actual.length === expectedBuffer.length && (awaitSafeEqual(actual,expectedBuffer));
-}
-function awaitSafeEqual(a,b) {
-  return (a.length === b.length) && timingSafeEqual(a,b);
-}
-
-export const query = (sql, ...params) => db.prepare(sql).all(...params);
-export const one = (sql, ...params) => db.prepare(sql).get(...params);
-export const run = (sql, ...params) => db.prepare(sql).run(...params););
+  const [scheme, salt, expected] = stored.split('$');
   if (scheme !== 'scrypt' || !salt || !expected) return false;
-  const actual = scryptSync(password,salt,64);
-  const expectedBuffer = Buffer.from(expected,'hex');
-  return actual.length === expectedBuffer.length && (awaitSafeEqual(actual,expectedBuffer));
-}
-function awaitSafeEqual(a,b) {
-  return (a.length === b.length) && timingSafeEqual(a,b);
+  const actual = scryptSync(password, salt, 64);
+  const expectedBuffer = Buffer.from(expected, 'hex');
+  return actual.length === expectedBuffer.length && timingSafeEqual(actual, expectedBuffer);
 }
 
-export const query = (sql, ...params) => db.prepare(sql).all(...params);
-export const one = (sql, ...params) => db.prepare(sql).get(...params);
-export const run = (sql, ...params) => db.prepare(sql).run(...params);
+export async function seedDatabase() {
+  await upsert('clients', [
+    {id:'c1',name:'Northstar Studio',initials:'NS',industry:'Brand & media',health:'Healthy',owner:'Maya Chen',email:'maya@northstar.studio',phone:'+1 415 555 0142',last_contact:'Today, 10:42 AM',next_meeting:'Today, 3:30 PM',notes:'Retainer renewed in October. Launch assets are the current priority.'},
+    {id:'c2',name:'Fieldwork Coffee',initials:'FC',industry:'Food & beverage',health:'At risk',owner:'Arjun Mehta',email:'arjun@fieldwork.coffee',phone:'+1 415 555 0188',last_contact:'Yesterday, 4:18 PM',next_meeting:'Tomorrow, 11:00 AM',notes:'Waiting on final packaging feedback and the second milestone payment.'},
+    {id:'c3',name:'Common Ground',initials:'CG',industry:'Community',health:'Healthy',owner:'Maya Chen',email:'hello@commonground.org',phone:'+1 415 555 0103',last_contact:'Dec 16, 2:05 PM',next_meeting:'Dec 22, 1:00 PM',notes:'New campaign is tracking ahead of schedule.'},
+    {id:'c4',name:'Forma Objects',initials:'FO',industry:'Retail',health:'Needs attention',owner:'Leo Park',email:'studio@formaobjects.com',phone:'+1 415 555 0194',last_contact:'Dec 17, 9:15 AM',next_meeting:'Dec 21, 10:30 AM',notes:'Product photography has a tight approval window.'}
+  ]);
+  await upsert('projects', [
+    {id:'p1',client_id:'c1',name:'Winter campaign system',department:'Projects',status:'In progress',progress:78,due_date:'2026-12-22',owner:'Maya Chen',priority:'High'},
+    {id:'p2',client_id:'c1',name:'Launch film — edit 02',department:'Projects',status:'In review',progress:92,due_date:'2026-12-20',owner:'Leo Park',priority:'Urgent'},
+    {id:'p3',client_id:'c2',name:'Packaging refresh',department:'Projects',status:'Blocked',progress:46,due_date:'2026-12-19',owner:'Maya Chen',priority:'Urgent'},
+    {id:'p4',client_id:'c3',name:'Community stories',department:'Projects',status:'In progress',progress:64,due_date:'2026-12-27',owner:'Sam Rivera',priority:'Normal'},
+    {id:'p5',client_id:'c4',name:'Product image library',department:'Projects',status:'In review',progress:85,due_date:'2026-12-21',owner:'Leo Park',priority:'High'}
+  ]);
+  await upsert('tasks', [
+    {id:'t1',title:'Resolve packaging approval',department:'Projects',status:'Blocked',due_date:'2026-12-19',owner:'Maya Chen',priority:'Urgent',project_id:'p3'},
+    {id:'t2',title:'Send revised cut to Northstar',department:'Projects',status:'In progress',due_date:'2026-12-19',owner:'Leo Park',priority:'High',project_id:'p2'},
+    {id:'t3',title:'Confirm Fieldwork print specs',department:'Clients',status:'Waiting on client',due_date:'2026-12-19',owner:'Maya Chen',priority:'High',project_id:'p3'},
+    {id:'t4',title:'Review Q4 contractor capacity',department:'Hiring',status:'In progress',due_date:'2026-12-20',owner:'Sam Rivera',priority:'Normal',project_id:null},
+    {id:'t5',title:'Reconcile Northstar milestone',department:'Finance',status:'Needs review',due_date:'2026-12-20',owner:'Operations',priority:'High',project_id:null},
+    {id:'t6',title:'Prepare Common Ground concept',department:'Projects',status:'In progress',due_date:'2026-12-22',owner:'Sam Rivera',priority:'Normal',project_id:'p4'}
+  ]);
+  await upsert('invoices', [
+    {id:'i1',client_id:'c2',number:'INV-2026-084',amount:4800,status:'Overdue',due_date:'2026-12-14'},
+    {id:'i2',client_id:'c1',number:'INV-2026-091',amount:7200,status:'Due soon',due_date:'2026-12-21'},
+    {id:'i3',client_id:'c3',number:'INV-2026-077',amount:3600,status:'Paid',due_date:'2026-12-10'},
+    {id:'i4',client_id:'c4',number:'INV-2026-096',amount:5400,status:'Pending',due_date:'2026-12-28'}
+  ]);
+  await upsert('activities', [
+    {id:'a1',client_id:'c2',type:'message',title:'Client feedback received',detail:'Arjun shared notes on the packaging direction. Final approval is still pending.',happened_at:'Today, 9:24 AM',department:'Clients'},
+    {id:'a2',client_id:'c2',type:'finance',title:'Invoice overdue',detail:'INV-2026-084 is 5 days past due.',happened_at:'Today, 8:10 AM',department:'Finance'},
+    {id:'a3',client_id:'c2',type:'project',title:'Packaging refresh blocked',detail:'Production is paused until print specifications are confirmed.',happened_at:'Yesterday, 3:45 PM',department:'Projects'},
+    {id:'a4',client_id:'c1',type:'message',title:'New client message',detail:'Maya approved the storyboard and requested one final title adjustment.',happened_at:'Today, 10:42 AM',department:'Clients'},
+    {id:'a5',client_id:'c1',type:'project',title:'Launch film in review',detail:'Edit 02 is ready for internal sign-off.',happened_at:'Yesterday, 5:30 PM',department:'Projects'},
+    {id:'a6',client_id:'c4',type:'project',title:'Photography batch uploaded',detail:'First image batch is ready for client review.',happened_at:'Yesterday, 11:20 AM',department:'Projects'}
+  ]);
+  await upsert('candidates', [
+    {id:'h1',name:'Nina Patel',role:'Senior Motion Designer',stage:'Final interview',availability:'Available Jan 05',score:94},
+    {id:'h2',name:'Elliot James',role:'Producer',stage:'Shortlisted',availability:'Available Jan 12',score:87},
+    {id:'h3',name:'Rhea Kapoor',role:'Account Executive',stage:'Screening',availability:'Available Jan 08',score:81}
+  ]);
+  const credentials = [
+    ['u1','Alex Morgan','creative-editor','AM','alex@wyrd.studio','creative.editor'],
+    ['u2','Jordan Lee','operations-manager','JL','jordan@wyrd.studio','operations'],
+    ['u3','Casey Rivera','developer','CR','casey@wyrd.studio','developer'],
+    ['u4','Taylor Brooks','account-manager','TB','taylor@wyrd.studio','account.manager'],
+    ['u5','Morgan Ellis','talent-manager','ME','morgan@wyrd.studio','talent.manager']
+  ];
+  const users = credentials.map(([id,name,role,initials,email,username]) => ({
+    id,name,role,initials,email,username,password_hash:makePasswordHash('WyrdDemo26!')
+  }));
+  await upsert('users', users, true);
+}
