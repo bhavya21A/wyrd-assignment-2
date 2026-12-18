@@ -94,3 +94,11 @@
 @keyframes overlay-in{from{opacity:0}to{opacity:1}}@keyframes modal-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:850px){.landing-hero{grid-template-columns:1fr;gap:0;padding:55px 8vw 30px;min-height:auto}.landing-copy h1{font-size:clamp(55px,10vw,80px)}.landing-art{height:450px;min-height:340px;width:min(650px,100%);margin:0 auto}.landing-coordinate{margin-top:36px}.landing-side-note{display:none}}
 @media(max-width:560px){.landing-header{height:72px;padding:0 19px}.landing-hero{padding:50px 22px 25px}.landing-copy h1{font-size:54px;letter-spacing:-3.5px}.landing-copy h1 em{letter-spacing:-3px}.landing-copy>p{font-size:12px}.landing-art{height:330px;min-height:300px;margin-top:12px}.art-disc{width:49%}.art-block-one{right:7%}.art-ring{right:7%}.landing-footer{height:58px;padding:0 18px;font-size:7px}.landing-footer span:last-child{font-size:6px}.login-modal{padding:27px 23px}.login-modal h2{font-size:35px}}
+
+/* Wyrd team artwork in the public landing hero */
+.landing-team-art{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 70%,#c8f16912,transparent 68%);overflow:visible}
+.landing-team-art img{display:block;width:112%;max-width:none;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 24px 34px #0008)}
+.landing-team-art .art-index{left:1%;top:3%;z-index:1}
+.landing-team-art .art-coordinate{right:0;bottom:2%;z-index:1}
+@media(max-width:850px){.landing-team-art{width:min(720px,110%);height:clamp(340px,62vw,480px);margin:0 auto}.landing-team-art img{width:110%}}
+@media(max-width:560px){.landing-team-art{width:112%;height:320px;margin:0 -6%}.landing-team-art img{width:118%}.landing-team-art .art-index{font-size:7px}.landing-team-art .art-coordinate{font-size:7px}}
