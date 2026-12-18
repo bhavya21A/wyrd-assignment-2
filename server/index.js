@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { query, one, run, verifyPassword } from './db.js';
+import { all, one, insert, update, seedDatabase, verifyPassword } from './db.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -22,88 +22,115 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(',') || true }));
 app.use(express.json({ limit: '1mb' }));
 
-function auth(req,res,next) {
+const ready = seedDatabase().catch(error => {
+  console.error('Wyrd database initialisation failed:', error);
+  throw error;
+});
+app.use(async (_req, res, next) => {
+  try { await ready; next(); }
+  catch { res.status(503).json({ error: 'Workspace database is unavailable. Check the server configuration.' }); }
+});
+
+async function auth(req,res,next) {
   const token = req.headers.authorization?.replace(/^Bearer /,'');
   if (!token) return res.status(401).json({ error:'Authentication required' });
   try {
     const payload = jwt.verify(token, SECRET);
-    const user = one('SELECT id,name,role,initials,email FROM users WHERE id=?', payload.sub);
+    const user = await one('users', { id: `eq.${payload.sub}` }, 'id,name,role,initials,email');
     if (!user) return res.status(401).json({ error:'Account no longer exists. Sign in again.' });
     req.user = { sub:user.id, name:user.name, role:user.role, initials:user.initials, email:user.email };
     next();
   } catch { return res.status(401).json({ error:'Session expired. Sign in again.' }); }
 }
-function allow(...allowed) {
-  return (req,res,next) => allowed.includes(req.user.role) ? next() : res.status(403).json({ error:'Your role does not have access to this department.' });
-}
 function visibleDepartments(role) { return roles[role]?.departments || []; }
 function filterDepartment(rows, role) { const allowed = visibleDepartments(role); return rows.filter(row => allowed.includes(row.department)); }
 
-app.get('/api/health', (_req,res) => res.json({ status:'ok', service:'wyrd-api', timestamp:new Date().toISOString() }));
-app.post('/api/auth/login', (req,res) => {
-  const username = String(req.body?.username || '').trim().toLowerCase();
-  const password = req.body?.password;
-  if (!username || typeof password !== 'string' || !password || username.length > 80 || password.length > 200) {
-    return res.status(400).json({ error:'Enter your username and password.' });
-  }
-  const account = one('SELECT id,name,role,initials,email,password_hash FROM users WHERE username=?', username);
-  if (!account || !verifyPassword(password,account.password_hash)) {
-    return res.status(401).json({ error:'Those credentials do not match. Try again.' });
-  }
-  const user = {id:account.id,name:account.name,role:account.role,initials:account.initials,email:account.email};
-  const token = jwt.sign({ sub:user.id }, SECRET, { expiresIn:'8h' });
-  res.json({ token, user, permissions:roles[user.role] });
+app.get('/api/health', (_req,res) => res.json({ status:'ok', service:'wyrd-api', database:'supabase', timestamp:new Date().toISOString() }));
+app.post('/api/auth/login', async (req,res) => {
+  try {
+    const username = String(req.body?.username || '').trim().toLowerCase();
+    const password = req.body?.password;
+    if (!username || typeof password !== 'string' || !password || username.length > 80 || password.length > 200) {
+      return res.status(400).json({ error:'Enter your username and password.' });
+    }
+    const account = await one('users', { username: `eq.${username}` });
+    if (!account || !verifyPassword(password,account.password_hash)) {
+      return res.status(401).json({ error:'Those credentials do not match. Try again.' });
+    }
+    const user = {id:account.id,name:account.name,role:account.role,initials:account.initials,email:account.email};
+    const token = jwt.sign({ sub:user.id }, SECRET, { expiresIn:'8h' });
+    res.json({ token, user, permissions:roles[user.role] });
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to sign in right now.'}); }
 });
 app.get('/api/auth/me', auth, (req,res) => {
   const user = {id:req.user.sub,name:req.user.name,role:req.user.role,initials:req.user.initials,email:req.user.email};
   res.json({ user, permissions:roles[req.user.role] });
 });
 
-app.get('/api/dashboard', auth, (req,res) => {
-  const tasks = filterDepartment(query('SELECT * FROM tasks ORDER BY due_date'), req.user.role);
-  const projects = filterDepartment(query('SELECT * FROM projects ORDER BY due_date'), req.user.role);
-  const clients = visibleDepartments(req.user.role).includes('Clients') ? query('SELECT * FROM clients ORDER BY name') : [];
-  const invoices = req.user.role === 'operations-manager' ? query('SELECT i.*,c.name AS client FROM invoices i JOIN clients c ON c.id=i.client_id ORDER BY due_date') : [];
-  const candidates = ['operations-manager','talent-manager'].includes(req.user.role) ? query('SELECT * FROM candidates') : [];
-  const activities = query('SELECT a.*,c.name AS client FROM activities a JOIN clients c ON c.id=a.client_id ORDER BY a.rowid DESC LIMIT 8').filter(a => visibleDepartments(req.user.role).includes(a.department));
-  res.json({
-    user:req.user, role:roles[req.user.role],
-    stats:{ activeProjects:projects.filter(p=>p.status!=='Completed').length, dueToday:tasks.filter(t=>t.due_date==='2026-12-19').length, blocked:projects.filter(p=>p.status==='Blocked').length, clients:clients.length, overdueInvoices:invoices.filter(i=>i.status==='Overdue').length, openRoles:candidates.length },
-    tasks, projects, clients, invoices, candidates, activities
-  });
+app.get('/api/dashboard', auth, async (req,res) => {
+  try {
+    const [taskRows, projectRows, clientRows, invoiceRows, candidateRows, activityRows] = await Promise.all([
+      all('tasks',{order:'due_date.asc'}), all('projects',{order:'due_date.asc'}),
+      all('clients',{order:'name.asc'}), all('invoices',{order:'due_date.asc'}),
+      all('candidates'), all('activities',{order:'happened_at.desc'})
+    ]);
+    const tasks = filterDepartment(taskRows,req.user.role);
+    const projects = filterDepartment(projectRows,req.user.role);
+    const clients = visibleDepartments(req.user.role).includes('Clients') ? clientRows : [];
+    const invoices = req.user.role === 'operations-manager' ? invoiceRows.map(i=>({...i,client:clientRows.find(c=>c.id===i.client_id)?.name||''})) : [];
+    const candidates = ['operations-manager','talent-manager'].includes(req.user.role) ? candidateRows : [];
+    const activities = activityRows.map(a=>({...a,client:clientRows.find(c=>c.id===a.client_id)?.name||''})).filter(a=>visibleDepartments(req.user.role).includes(a.department)).slice(0,8);
+    res.json({
+      user:req.user, role:roles[req.user.role],
+      stats:{activeProjects:projects.filter(p=>p.status!=='Completed').length,dueToday:tasks.filter(t=>t.due_date==='2026-12-19').length,blocked:projects.filter(p=>p.status==='Blocked').length,clients:clients.length,overdueInvoices:invoices.filter(i=>i.status==='Overdue').length,openRoles:candidates.length},
+      tasks,projects,clients,invoices,candidates,activities
+    });
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to load workspace data.'}); }
 });
-app.get('/api/clients', auth, (req,res) => {
+app.get('/api/clients', auth, async (req,res) => {
   if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
-  res.json(query('SELECT * FROM clients ORDER BY name'));
+  try { res.json(await all('clients',{order:'name.asc'})); }
+  catch(error) { console.error(error); res.status(500).json({error:'Unable to load clients.'}); }
 });
-app.get('/api/clients/:id', auth, (req,res) => {
+app.get('/api/clients/:id', auth, async (req,res) => {
   if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
-  const client = one('SELECT * FROM clients WHERE id=?', req.params.id);
-  if (!client) return res.status(404).json({error:'Client not found'});
-  const projects = query('SELECT * FROM projects WHERE client_id=?', client.id);
-  const invoices = req.user.role === 'operations-manager' ? query('SELECT * FROM invoices WHERE client_id=?', client.id) : [];
-  const activities = query('SELECT * FROM activities WHERE client_id=? ORDER BY rowid DESC', client.id).filter(a => visibleDepartments(req.user.role).includes(a.department));
-  res.json({client,projects,invoices,activities});
+  try {
+    const client = await one('clients',{id:`eq.${req.params.id}`});
+    if (!client) return res.status(404).json({error:'Client not found'});
+    const [projects, invoiceRows, activityRows] = await Promise.all([
+      all('projects',{filters:{client_id:`eq.${client.id}`}}),
+      req.user.role==='operations-manager' ? all('invoices',{filters:{client_id:`eq.${client.id}`}}) : Promise.resolve([]),
+      all('activities',{filters:{client_id:`eq.${client.id}`},order:'happened_at.desc'})
+    ]);
+    res.json({client,projects,invoices:invoiceRows,activities:activityRows.filter(a=>visibleDepartments(req.user.role).includes(a.department))});
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to load client details.'}); }
 });
-app.get('/api/tasks', auth, (req,res) => res.json(filterDepartment(query('SELECT * FROM tasks ORDER BY due_date'),req.user.role)));
-app.patch('/api/tasks/:id', auth, (req,res) => {
-  const task = one('SELECT * FROM tasks WHERE id=?',req.params.id);
-  if (!task) return res.status(404).json({error:'Task not found'});
-  if (!visibleDepartments(req.user.role).includes(task.department)) return res.status(403).json({error:'Department access denied'});
-  const allowed = ['Open','In progress','Waiting on client','Blocked','Done','Needs review'];
-  if (!allowed.includes(req.body.status)) return res.status(400).json({error:'Invalid task status'});
-  run('UPDATE tasks SET status=? WHERE id=?',req.body.status,task.id);
-  res.json(one('SELECT * FROM tasks WHERE id=?',task.id));
+app.get('/api/tasks', auth, async (req,res) => {
+  try { res.json(filterDepartment(await all('tasks',{order:'due_date.asc'}),req.user.role)); }
+  catch(error) { console.error(error); res.status(500).json({error:'Unable to load tasks.'}); }
 });
-app.post('/api/clients/:id/notes', auth, (req,res) => {
+app.patch('/api/tasks/:id', auth, async (req,res) => {
+  try {
+    const task = await one('tasks',{id:`eq.${req.params.id}`});
+    if (!task) return res.status(404).json({error:'Task not found'});
+    if (!visibleDepartments(req.user.role).includes(task.department)) return res.status(403).json({error:'Department access denied'});
+    const allowed = ['Open','In progress','Waiting on client','Blocked','Done','Needs review'];
+    if (!allowed.includes(req.body.status)) return res.status(400).json({error:'Invalid task status'});
+    const rows = await update('tasks',{id:`eq.${task.id}`},{status:req.body.status});
+    res.json(rows[0]||{...task,status:req.body.status});
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to update task.'}); }
+});
+app.post('/api/clients/:id/notes', auth, async (req,res) => {
   if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
-  const client = one('SELECT * FROM clients WHERE id=?',req.params.id);
-  if (!client) return res.status(404).json({error:'Client not found'});
-  const note = String(req.body.note || '').trim();
-  if (!note || note.length > 1000) return res.status(400).json({error:'Add a note under 1000 characters.'});
-  const id = randomUUID();
-  run('INSERT INTO activities VALUES (?,?,?,?,?,?,?)',id,client.id,'note','Internal note added',note,'Just now','Clients');
-  res.status(201).json({id,client_id:client.id,type:'note',title:'Internal note added',detail:note,happened_at:'Just now',department:'Clients'});
+  try {
+    const client = await one('clients',{id:`eq.${req.params.id}`});
+    if (!client) return res.status(404).json({error:'Client not found'});
+    const note = String(req.body.note || '').trim();
+    if (!note || note.length > 1000) return res.status(400).json({error:'Add a note under 1000 characters.'});
+    const activity = {id:randomUUID(),client_id:client.id,type:'note',title:'Internal note added',detail:note,happened_at:'Just now',department:'Clients'};
+    const rows = await insert('activities',activity);
+    res.status(201).json(rows[0]||activity);
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to save note.'}); }
 });
 app.use('/api', (_req,res) => res.status(404).json({error:'API route not found'}));
 const distPath = path.resolve(process.cwd(), 'dist');
@@ -115,5 +142,4 @@ if (fs.existsSync(distPath)) {
   });
 }
 if (!process.env.VERCEL) app.listen(PORT, () => console.log(`Wyrd API running on :${PORT}`));
-
 export default app;
