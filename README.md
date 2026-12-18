@@ -6,7 +6,8 @@ A full-stack agency workspace built around five department identities and role-b
 - React + Vite frontend
 - Express REST API
 - SQLite persistence via better-sqlite3
-- JWT-based demo sessions and server-side role/department authorization
+- Username/password authentication with scrypt password hashes
+- JWT sessions and server-side role/department authorization
 
 ## Run locally
 1. Install Node.js 20 or newer.
@@ -17,15 +18,23 @@ A full-stack agency workspace built around five department identities and role-b
 
 The API runs on http://localhost:4000. The SQLite database is created automatically at `data/wyrd.sqlite` and seeded on first launch.
 
-## Demo roles
-- Creative Editor — Projects and Clients
-- Operations Manager — all five departments
+## Demo accounts
 
-Choose a role on the entry screen. The demo role endpoint issues an eight-hour JWT; API routes enforce department access on the server. This is an assignment demo flow, not production identity verification. Replace it with an organization-backed identity provider before real deployment.
+All five accounts use the temporary evaluator password `WyrdDemo26!`. Each username signs into its own role; users cannot choose or change their role from the interface.
+
+| Role | Username |
+|---|---|
+| Creative Editor | `creative.editor` |
+| Developer | `developer` |
+| Account Manager | `account.manager` |
+| Operations Manager | `operations` |
+| Talent Manager | `talent.manager` |
+
+Passwords are stored as salted scrypt hashes in SQLite, not as plaintext. Change these demo credentials before using the app with real users.
 
 ## API
 - `GET /api/health`
-- `POST /api/auth/demo`
+- `POST /api/auth/login`
 - `GET /api/auth/me`
 - `GET /api/dashboard`
 - `GET /api/clients`
