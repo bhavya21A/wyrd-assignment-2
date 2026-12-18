@@ -85,7 +85,7 @@ function App() {
   }
   function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);}
   const nav=[{label:'WORKSPACE',items:[['Home',LayoutDashboard],['Projects',FolderKanban],['Clients',Users]]},{label:'BUSINESS',items:[['Finance',Wallet],['Hiring',UserRoundSearch],['Sales',ArrowUpRight]]},{label:'SYSTEM',items:[['Before the client call',MessageCircle],['Design system',Command]]}];
-  const visibleNav=nav.map(group=>({...group,items:group.items.filter(([name])=>name==='Home'||name==='Before the client call'||name==='Design system'||allowed.includes(name))})).filter(g=>g.items.length);
+  const visibleNav=nav.map(group=>({...group,items:group.items.filter(([name])=>name==='Home'||name==='Design system'||(name==='Before the client call'?allowed.includes('Clients'):allowed.includes(name)))})).filter(g=>g.items.length);
   if(loading) return <div className="loading-screen"><div className="loader-mark">w.</div><div className="loader-track"><span/></div><span className="mono muted">INITIALISING WORKSPACE</span></div>;
   if(!token||!user) return <Login onLogin={switchRole} error={error}/>;
   return <div className="app-shell" style={{'--accent':accent}}>
