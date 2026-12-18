@@ -54,3 +54,11 @@
 @media(max-width:1050px){.login-layout{grid-template-columns:1fr;gap:25px;max-width:900px}.login-intro{max-width:none}.login-intro .login-brand{padding-bottom:25px}.login-intro h1 br{display:none}.login-coordinate{display:none}.character-grid{gap:10px}.character-art{height:190px}}
 @media(max-width:650px){.login-screen{padding:28px 16px;display:block}.login-layout{gap:25px}.login-intro h1{font-size:38px}.login-intro>p{font-size:11px}.character-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 12px}.character-art{height:180px}.character-caption b{font-size:13px}.character-caption small{font-size:8px}.character-caption em{font-size:10px}.character-enter{font-size:8px}.character-footer{font-size:7px}.character-stage-top{font-size:7px}}
 @media(max-width:380px){.character-grid{grid-template-columns:1fr 1fr}.character-art{height:150px}}
+
+.character-arm{background:linear-gradient(100deg,color-mix(in srgb,var(--character-accent) 65%,#25261f),var(--character-accent) 55%,color-mix(in srgb,var(--character-accent) 55%,#25261f))}
+.character-face:before,.character-face:after{content:"";position:absolute;top:43%;width:5px;height:3px;border-radius:50%;background:#382820;box-shadow:0 1px 1px #fff5}
+.character-face:before{left:28%}.character-face:after{right:28%}
+.character-art.account .character-prop:after{content:"";position:absolute;left:38%;top:9%;width:24%;height:5px;border-radius:4px;background:#383b39}
+.character-art.developer .character-prop:after{content:"</>";position:absolute;inset:0;display:grid;place-items:center;color:#d4c6e9;font:700 9px 'DM Mono'}
+.character-art.operations .character-prop{width:15%;height:26%;right:0;bottom:26%;border-radius:8px;background:linear-gradient(140deg,#e6c66a,#65502a)}
+.character-art.talent .character-prop:after{content:"CV";position:absolute;inset:0;display:grid;place-items:center;color:#55456d;font:700 10px 'DM Mono'}
