@@ -966,3 +966,26 @@
 .back-to-wyrd{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--soft);font:inherit;cursor:pointer}
 .back-to-wyrd:hover{color:var(--white)}
 @media(max-width:620px){.waiting-summary{grid-template-columns:1fr}.latest-client-message{padding:15px}}
+
+
+/* Client communication logging */
+.message-composer{padding:18px 20px}
+.message-composer-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.message-composer-head h3{margin:5px 0;font:650 17px Manrope;letter-spacing:-.3px}
+.message-composer-head p{margin:0;color:var(--muted);font-size:11px}
+.message-composer-head .secondary-btn{display:flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--white);font:600 11px 'DM Sans';cursor:pointer}
+.message-composer-form{display:grid;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.message-form-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:10px}
+.message-composer-form label{display:grid;gap:6px;color:var(--muted);font-size:10px}
+.message-composer-form input,.message-composer-form select,.message-composer-form textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);color:var(--white);font:12px 'DM Sans';outline:none}
+.message-composer-form textarea{resize:vertical;line-height:1.5}
+.message-composer-form input:focus,.message-composer-form select:focus,.message-composer-form textarea:focus{border-color:#C8F169}
+.message-form-foot{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.message-form-foot small{color:var(--muted);font-size:10px;line-height:1.45}
+.message-form-foot .primary-btn{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.message-record-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:13px;color:var(--muted);font-size:10px}
+.message-record-meta b{color:var(--white);font-size:11px}
+.latest-client-message h3{margin:10px 0 0;font:650 14px Manrope;color:var(--white)}
+.app-shell[data-theme="light"] .message-composer-form input,.app-shell[data-theme="light"] .message-composer-form select,.app-shell[data-theme="light"] .message-composer-form textarea{background:#fff;color:#25271f}
+.app-shell[data-theme="light"] .message-composer-head .secondary-btn{background:#fff;color:#25271f}
+@media(max-width:620px){.message-composer{padding:15px}.message-composer-head{align-items:flex-start;flex-direction:column}.message-form-row{grid-template-columns:1fr}.message-form-foot{align-items:stretch;flex-direction:column}.message-form-foot .primary-btn{justify-content:center}.message-record-meta{align-items:flex-start;flex-direction:column}}
