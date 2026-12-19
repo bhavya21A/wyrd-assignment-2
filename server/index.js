@@ -121,6 +121,103 @@ app.get('/api/brief/clients/:id', auth, async (req,res) => {
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to assemble this client brief.'}); }
 });
 
+app.get('/api/search', auth, async (req,res) => {
+  const q=String(req.query.q||'').trim().slice(0,80).toLowerCase();
+  if(q.length<2)return res.json([]);
+  try {
+    const allowed=visibleDepartments(req.user.role);
+    const [projectRows,taskRows,clientRows,invoiceRows,candidateRows,activityRows]=await Promise.all([
+      allowed.includes('Projects')?all('projects',{order:'due_date.asc'}):Promise.resolve([]),
+      all('tasks',{order:'due_date.asc'}),
+      all('clients',{order:'name.asc'}),
+      req.user.role==='operations-manager'?all('invoices',{order:'due_date.asc'}):Promise.resolve([]),
+      ['operations-manager','talent-manager'].includes(req.user.role)?all('candidates'):Promise.resolve([]),
+      all('activities',{order:'happened_at.desc'})
+    ]);
+    const projects=filterDepartment(projectRows,req.user.role);
+    const linkedClientIds=new Set(projects.map(p=>p.client_id).filter(Boolean));
+    const clients=allowed.includes('Clients')?clientRows:req.user.role==='developer'?clientRows.filter(c=>linkedClientIds.has(c.id)):[];
+    const visibleTasks=filterDepartment(taskRows,req.user.role);
+    const projectById=new Map(projectRows.map(p=>[p.id,p]));
+    const clientById=new Map(clientRows.map(c=>[c.id,c]));
+    const results=[];
+    const matches=value=>String(value||'').toLowerCase().includes(q);
+    const add=(type,id,title,subtitle,department,clientId)=>results.push({type,id,title,subtitle,department,clientId:clientId||null});
+    for(const c of clients)if(matches(c.name+' '+c.industry+' '+c.owner+' '+c.email))add('client',c.id,c.name,[c.industry,c.owner].filter(Boolean).join(' · '),allowed.includes('Clients')?'Clients':'Projects',c.id);
+    for(const p of projects)if(matches(p.name+' '+p.status+' '+p.owner)){const c=clientById.get(p.client_id);add('project',p.id,p.name,[c?.name,p.status,p.owner].filter(Boolean).join(' · '),'Projects',p.client_id);}
+    for(const t of visibleTasks)if(matches(t.title+' '+t.owner+' '+t.status)){const p=projectById.get(t.project_id);const c=clientById.get(p?.client_id);add('task',t.id,t.title,[t.department,t.status,t.owner,c?.name].filter(Boolean).join(' · '),t.department,p?.client_id);}
+    for(const i of invoiceRows)if(matches(i.number+' '+clientById.get(i.client_id)?.name+' '+i.status))add('invoice',i.id,i.number,[clientById.get(i.client_id)?.name,i.status,'
+  if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
+  try { res.json(await all('clients',{order:'name.asc'})); }
+  catch(error) { console.error(error); res.status(500).json({error:'Unable to load clients.'}); }
+});
+app.get('/api/clients/:id', auth, async (req,res) => {
+  if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
+  try {
+    const client = await one('clients',{id:`eq.${req.params.id}`});
+    if (!client) return res.status(404).json({error:'Client not found'});
+    const [projects, invoiceRows, activityRows] = await Promise.all([
+      all('projects',{filters:{client_id:`eq.${client.id}`}}),
+      req.user.role==='operations-manager' ? all('invoices',{filters:{client_id:`eq.${client.id}`}}) : Promise.resolve([]),
+      all('activities',{filters:{client_id:`eq.${client.id}`},order:'happened_at.desc'})
+    ]);
+    res.json({client,projects,invoices:invoiceRows,activities:activityRows.filter(a=>visibleDepartments(req.user.role).includes(a.department))});
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to load client details.'}); }
+});
+app.get('/api/tasks', auth, async (req,res) => {
+  try { res.json(filterDepartment(await all('tasks',{order:'due_date.asc'}),req.user.role)); }
+  catch(error) { console.error(error); res.status(500).json({error:'Unable to load tasks.'}); }
+});
+app.patch('/api/tasks/:id', auth, async (req,res) => {
+  try {
+    const task = await one('tasks',{id:`eq.${req.params.id}`});
+    if (!task) return res.status(404).json({error:'Task not found'});
+    if (!visibleDepartments(req.user.role).includes(task.department)) return res.status(403).json({error:'Department access denied'});
+    const allowed = ['Open','In progress','Waiting on client','Blocked','Done','Needs review'];
+    if (!allowed.includes(req.body.status)) return res.status(400).json({error:'Invalid task status'});
+    const rows = await update('tasks',{id:`eq.${task.id}`},{status:req.body.status});
+    if(task.status!==req.body.status){
+      const project=task.project_id?await one('projects',{id:`eq.${task.project_id}`},'id,client_id'):null;
+      await insert('activities',{id:randomUUID(),client_id:project?.client_id||null,type:'task',title:task.title+' moved to '+req.body.status,detail:req.user.name+' changed status from '+task.status+' to '+req.body.status+'.',happened_at:new Date().toISOString(),department:task.department});
+    }
+    res.json(rows[0]||{...task,status:req.body.status});
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to update task.'}); }
+});
+app.post('/api/clients/:id/notes', auth, async (req,res) => {
+  if (!visibleDepartments(req.user.role).includes('Clients') && !visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Workspace access denied'});
+  try {
+    const client = await one('clients',{id:`eq.${req.params.id}`});
+    if (!client) return res.status(404).json({error:'Client not found'});
+    if (req.user.role==='developer') {
+      const linkedProject = await one('projects',{client_id:`eq.${client.id}`,department:'eq.Projects'},'id');
+      if (!linkedProject) return res.status(403).json({error:'No project access for this client.'});
+    }
+    const note = String(req.body.note || '').trim();
+    if (!note || note.length > 1000) return res.status(400).json({error:'Add a note under 1000 characters.'});
+    const noteDepartment = req.user.role==='developer' ? 'Projects' : 'Clients';
+    const activity = {id:randomUUID(),client_id:client.id,type:'note',title:req.user.role==='developer'?'Product call note added':'Internal note added',detail:note,happened_at:'Just now',department:noteDepartment};
+    const rows = await insert('activities',activity);
+    res.status(201).json(rows[0]||activity);
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to save note.'}); }
+});
+app.use('/api', (_req,res) => res.status(404).json({error:'API route not found'}));
+const distPath = path.resolve(process.cwd(), 'dist');
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get('*', (req,res,next) => {
+    if (req.path.startsWith('/api/')) return next();
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+}
+if (!process.env.VERCEL) app.listen(PORT, () => console.log(`Wyrd API running on :${PORT}`));
+export default app;
++Number(i.amount).toLocaleString('en-US')].filter(Boolean).join(' · '),'Finance',i.client_id);
+    for(const person of candidateRows)if(matches(person.name+' '+person.role+' '+person.stage))add('candidate',person.id,person.name,[person.role,person.stage].filter(Boolean).join(' · '),'Hiring',null);
+    for(const a of activityRows.filter(x=>allowed.includes(x.department)))if(matches(a.title+' '+a.detail+' '+clientById.get(a.client_id)?.name))add('activity',a.id,a.title,[clientById.get(a.client_id)?.name,a.department].filter(Boolean).join(' · '),a.department,a.client_id);
+    res.json(results.slice(0,12));
+  } catch(error){console.error(error);res.status(500).json({error:'Unable to search your workspace.'});}
+});
+
 app.get('/api/clients', auth, async (req,res) => {
   if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
   try { res.json(await all('clients',{order:'name.asc'})); }
