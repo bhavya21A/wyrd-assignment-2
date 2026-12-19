@@ -3728,7 +3728,7 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 }
 
 
-/* Opening reveal: let the glowing mark settle, then zoom and dissolve. */
+/* Cinematic welcome transition: continuous logo movement dissolves into the live landing page. */
 .site-intro{
   position:fixed;
   inset:0;
@@ -3738,21 +3738,22 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   overflow:hidden;
   isolation:isolate;
   background:#11120f;
-  animation:site-intro-exit .18s ease 1.55s both!important;
+  animation:site-intro-to-landing 2.65s cubic-bezier(.42,0,.2,1) both!important;
+  will-change:opacity,backdrop-filter;
 }
 .site-intro:before{
   content:"";
   position:absolute;
   left:50%;
   top:50%;
-  width:min(54vw,480px);
-  height:min(54vw,480px);
+  width:min(62vw,600px);
+  height:min(62vw,600px);
   border-radius:50%;
   transform:translate(-50%,-50%);
-  background:radial-gradient(circle,#c8f16942 0%,#c8f16920 38%,transparent 72%);
-  filter:blur(20px);
+  background:radial-gradient(circle,#c8f16955 0%,#c8f16924 34%,#c8f16908 58%,transparent 74%);
+  filter:blur(24px);
   opacity:.9;
-  animation:site-intro-halo 1.75s ease-out both;
+  animation:site-intro-aura 2.65s ease-out both;
   pointer-events:none;
 }
 .site-intro-mark{
@@ -3767,22 +3768,25 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   backface-visibility:hidden;
   -webkit-font-smoothing:antialiased;
   text-rendering:geometricPrecision;
-  box-shadow:0 0 30px #c8f16980,0 0 82px #c8f16945,inset 0 1px 0 #ffffff55!important;
-  filter:drop-shadow(0 0 18px #c8f169aa);
-  animation:site-mark-hold-then-zoom 1.75s cubic-bezier(.2,.68,.22,1) both!important;
+  box-shadow:0 0 30px #c8f16990,0 0 88px #c8f16955,inset 0 1px 0 #ffffff55!important;
+  filter:drop-shadow(0 0 18px #c8f169bb);
+  animation:site-mark-cinematic 2.65s cubic-bezier(.35,.02,.18,1) both!important;
   will-change:transform,opacity,filter;
 }
-@keyframes site-mark-hold-then-zoom{
-  0%,28%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:blur(0) drop-shadow(0 0 18px #c8f169aa)}
-  38%{transform:translate3d(0,0,0) scale(1.12);opacity:1;filter:blur(0) drop-shadow(0 0 28px #c8f169ee)}
-  100%{transform:translate3d(0,0,0) scale(17);opacity:0;filter:blur(7px) drop-shadow(0 0 38px #c8f169)}
+@keyframes site-mark-cinematic{
+  0%,15%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:blur(0) drop-shadow(0 0 18px #c8f169bb)}
+  100%{transform:translate3d(0,0,0) scale(23);opacity:0;filter:blur(11px) drop-shadow(0 0 48px #c8f169)}
 }
-@keyframes site-intro-halo{
-  0%,28%{opacity:.75;scale:.72}
-  40%{opacity:1;scale:1}
-  100%{opacity:0;scale:1.7}
+@keyframes site-intro-aura{
+  0%,15%{opacity:.65;scale:.72}
+  65%{opacity:1;scale:1.12}
+  100%{opacity:0;scale:1.8}
 }
-@keyframes site-intro-exit{to{opacity:0;visibility:hidden}}
+@keyframes site-intro-to-landing{
+  0%,58%{opacity:1;background:rgba(17,18,15,1);backdrop-filter:blur(0)}
+  78%{opacity:.92;background:rgba(17,18,15,.72);backdrop-filter:blur(5px)}
+  100%{opacity:0;background:rgba(17,18,15,0);backdrop-filter:blur(0);visibility:hidden}
+}
 @media(prefers-reduced-motion:reduce){
   .site-intro{animation-duration:.01ms!important;animation-delay:0ms!important}
   .site-intro-mark{animation-duration:.01ms!important;transform:scale(1);opacity:0!important}
