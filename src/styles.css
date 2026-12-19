@@ -887,3 +887,15 @@
 .app-shell[data-theme="light"] .finance-register .invoice-row select,
 .app-shell[data-theme="light"] .candidate-stage-control select{background:#fafaf6;color:#24261f;border-color:var(--line)}
 @media(max-width:760px){.finance-register .invoice-row{min-width:850px}.finance-register{overflow-x:auto}}
+
+
+.projects-task-panel{padding:22px}
+.project-task-row{display:grid;grid-template-columns:minmax(0,1fr) auto 150px;align-items:center;gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.project-task-row:last-child{border-bottom:0}
+.project-task-row>div{min-width:0}
+.project-task-row b,.project-task-row small{display:block}
+.project-task-row b{font-size:12px}
+.project-task-row small{font-size:10px;color:var(--muted);margin-top:5px}
+.project-task-row select{width:100%;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);color:var(--white);font-size:10px}
+.app-shell[data-theme="light"] .project-task-row select{background:#fafaf6;color:#24261f;border-color:var(--line)}
+@media(max-width:650px){.project-task-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.project-task-row select{grid-column:1/-1}}
