@@ -72,7 +72,7 @@ The workspace supports dark and light themes. The department accent remains the 
 |---|---|---|
 | Canvas | `#11120F` | `#F4F3ED` |
 | Primary surface | `#191A16` | `#FFFFFF` |
-| Raised surface | `#20211C` | `#EEEE E7` |
+| Raised surface | `#20211C` | `#EEEEE7` |
 | Border | `#30312B` | `#DEDED4` |
 | Primary text | `#F0F0E9` | `#24261F` |
 | Secondary text | `#B9BAAF` | `#5D6057` |
