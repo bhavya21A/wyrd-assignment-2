@@ -2062,3 +2062,132 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 }
 .app-shell[data-theme="light"] .project-folder-progress{background:#dce3d1}
 .app-shell[data-theme="light"] .project-folder-progress i{background:#718d35}
+
+
+/* Background motion: a visible, slow-moving colour field in both themes. */
+.app-shell .main-area:before,.app-shell .main-area:after{
+  content:""!important;display:block!important;filter:blur(54px)!important;
+  mix-blend-mode:normal!important;will-change:transform,background-position;
+  pointer-events:none!important;
+}
+.app-shell .main-area:before{
+  opacity:.58!important;
+  background:
+    radial-gradient(ellipse at 18% 34%,#c8f169c9 0%,transparent 32%),
+    radial-gradient(ellipse at 67% 25%,#a58be8c2 0%,transparent 34%),
+    radial-gradient(ellipse at 80% 75%,#f08cb6b0 0%,transparent 30%),
+    radial-gradient(ellipse at 38% 82%,#70d4c0b8 0%,transparent 34%)!important;
+  animation:wyrd-colour-sea 17s ease-in-out infinite alternate!important;
+}
+.app-shell .main-area:after{
+  opacity:.42!important;
+  background:
+    radial-gradient(ellipse at 17% 68%,#8fa2f0bb 0%,transparent 32%),
+    radial-gradient(ellipse at 58% 36%,#f0a6c9b0 0%,transparent 34%),
+    radial-gradient(ellipse at 82% 64%,#c8e88db0 0%,transparent 31%),
+    radial-gradient(ellipse at 46% 88%,#68c8d9b0 0%,transparent 30%)!important;
+  animation:wyrd-colour-tide 23s ease-in-out infinite alternate!important;
+}
+.app-shell[data-theme="light"] .main-area:before{opacity:.28!important;filter:blur(68px)!important}
+.app-shell[data-theme="light"] .main-area:after{opacity:.22!important;filter:blur(74px)!important}
+.app-shell .content,.app-shell .topbar{position:relative;z-index:1}
+.app-shell .sidebar{backdrop-filter:blur(14px) saturate(125%)!important;-webkit-backdrop-filter:blur(14px) saturate(125%)!important}
+.app-shell .topbar{backdrop-filter:blur(12px) saturate(120%)!important;-webkit-backdrop-filter:blur(12px) saturate(120%)!important}
+.app-shell[data-theme="light"] .sidebar{background:rgba(247,248,239,.92)!important}
+.app-shell[data-theme="light"] .topbar{background:rgba(247,248,239,.88)!important}
+
+/* Workspace switcher and numeric counters use a deliberate light palette. */
+.app-shell[data-theme="light"] .workspace-switch{
+  background:#e6ebdc!important;border:1px solid #c8d2bb!important;
+  color:#30382c!important;box-shadow:0 3px 12px #52643b0c!important;
+}
+.app-shell[data-theme="light"] .workspace-switch b{color:#30382c!important}
+.app-shell[data-theme="light"] .workspace-switch>svg{color:#69745e!important}
+.app-shell[data-theme="light"] .workspace-avatar{background:#d1ddbd!important;color:#43552b!important}
+.app-shell[data-theme="light"] .os-app-count,
+.app-shell[data-theme="light"] .os-count-pill,
+.app-shell[data-theme="light"] .count-stamp{
+  background:#e7ecdf!important;border-color:#cbd5c0!important;color:#43513b!important;
+}
+
+/* Department marks: tiny animated objects instead of generic app glyphs. */
+.app-shell[data-app="home"] .os-app-logo{
+  display:grid;place-items:center;background:transparent!important;
+  box-shadow:none!important;overflow:visible;
+}
+.app-glyph-folder{position:relative;display:block;width:44px;height:34px;margin-top:8px;transform-style:preserve-3d}
+.app-glyph-folder:before{content:"";position:absolute;left:1px;top:1px;width:17px;height:7px;border-radius:4px 4px 0 0;background:var(--app-color)}
+.app-glyph-folder:after{content:"";position:absolute;inset:7px 0 0;background:var(--app-color);border-radius:3px 5px 5px 5px;box-shadow:0 5px 10px color-mix(in srgb,var(--app-color) 22%,transparent)}
+.app-glyph-folder i{position:absolute;z-index:2;bottom:7px;left:8px;width:28px;height:21px;border:1px solid #a9b994;background:#f4f4e8;border-radius:2px;transform-origin:bottom;transition:transform .3s ease}
+.app-glyph-folder i:nth-child(2){left:9px;transform:rotate(-5deg) translateY(-3px);background:#e6ecd9}
+.app-glyph-folder i:nth-child(3){left:10px;transform:rotate(5deg) translateY(-5px);background:#fffdf2}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-folder i:nth-child(1){transform:translateY(-6px) rotate(-7deg)}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-folder i:nth-child(2){transform:translateY(-10px) rotate(-3deg)}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-folder i:nth-child(3){transform:translateY(-12px) rotate(8deg)}
+.app-glyph-wallet{position:relative;display:block;width:43px;height:30px;border:3px solid var(--app-color);border-radius:6px;background:color-mix(in srgb,var(--app-color) 12%,transparent);transform:rotate(-5deg);box-shadow:0 5px 12px #0002;transition:transform .25s}
+.app-glyph-wallet:before{content:"";position:absolute;left:1px;right:-3px;top:-9px;height:13px;border:3px solid var(--app-color);border-bottom:0;border-radius:5px 5px 0 0}
+.app-glyph-wallet:after{content:"";position:absolute;right:-4px;top:7px;width:16px;height:11px;border:2px solid var(--app-color);border-radius:4px;background:var(--panel)}
+.app-glyph-wallet i{position:absolute;z-index:2;right:1px;top:10px;width:4px;height:4px;border-radius:50%;background:var(--app-color)}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-wallet{transform:rotate(3deg) translateY(-4px)}
+.app-glyph-sales{position:relative;display:flex;align-items:flex-end;gap:4px;width:43px;height:36px;padding:3px 4px;border-bottom:2px solid var(--app-color)}
+.app-glyph-sales i{display:block;width:8px;border-radius:3px 3px 0 0;background:var(--app-color);transform-origin:bottom;animation:app-sales-pulse 2.8s ease-in-out infinite alternate}
+.app-glyph-sales i:nth-child(1){height:12px;opacity:.65}
+.app-glyph-sales i:nth-child(2){height:21px;opacity:.82;animation-delay:.25s}
+.app-glyph-sales i:nth-child(3){height:29px;animation-delay:.5s}
+.app-glyph-sales b{position:absolute;right:-2px;top:-4px;width:11px;height:11px;border-top:2px solid var(--app-color);border-right:2px solid var(--app-color);transform:rotate(45deg)}
+@keyframes app-sales-pulse{to{transform:scaleY(.72)}}
+.app-glyph-clients{position:relative;display:block;width:42px;height:30px;border:3px solid var(--app-color);border-radius:9px;transition:transform .25s}
+.app-glyph-clients:after{content:"";position:absolute;left:7px;bottom:-8px;width:10px;height:10px;border-left:3px solid var(--app-color);transform:skewY(-35deg)}
+.app-glyph-clients i{position:absolute;top:11px;width:4px;height:4px;border-radius:50%;background:var(--app-color)}
+.app-glyph-clients i:first-child{left:11px}.app-glyph-clients i:last-child{left:22px}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-clients{transform:translateY(-3px) scale(1.04)}
+.app-glyph-hiring{position:relative;display:block;width:37px;height:35px;border:3px solid var(--app-color);border-radius:7px;background:color-mix(in srgb,var(--app-color) 10%,transparent)}
+.app-glyph-hiring:before{content:"";position:absolute;left:9px;top:-9px;width:13px;height:10px;border:3px solid var(--app-color);border-bottom:0;border-radius:8px 8px 0 0}
+.app-glyph-hiring i:first-child{position:absolute;left:11px;top:8px;width:9px;height:9px;border:2px solid var(--app-color);border-radius:50%}
+.app-glyph-hiring i:nth-child(2){position:absolute;left:7px;bottom:3px;width:17px;height:8px;border:2px solid var(--app-color);border-bottom:0;border-radius:12px 12px 0 0}
+.app-glyph-hiring b{position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--app-color)}
+
+/* Login atmosphere: remove the Vanta acid-fog effect and use the studio palette. */
+.login-atmosphere{
+  position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 24%,#a58be92c,transparent 34%),
+    radial-gradient(ellipse at 78% 24%,#f08cb62b,transparent 32%),
+    radial-gradient(ellipse at 72% 78%,#70d4c026,transparent 34%),
+    radial-gradient(ellipse at 28% 82%,#c8f16920,transparent 31%);
+  animation:login-colour-drift 16s ease-in-out infinite alternate;
+}
+.login-atmosphere:before,.login-atmosphere:after{
+  content:"";position:absolute;width:55vw;height:55vw;border:1px solid #ffffff18;
+  border-radius:50%;left:22%;top:8%;animation:login-orbit 34s linear infinite;
+}
+.login-atmosphere:after{width:42vw;height:42vw;left:31%;top:16%;animation-direction:reverse;animation-duration:26s;border-color:#c8f16936}
+@keyframes login-colour-drift{from{transform:translate3d(-3%,1%,0) scale(.96)}to{transform:translate3d(3%,-2%,0) scale(1.06)}}
+@keyframes login-orbit{to{transform:rotate(360deg)}}
+
+/* A cleaner login-to-workspace handoff: a crisp expanding studio mark. */
+.entry-transition{background:#11120f!important;animation:entry-clean-exit .95s cubic-bezier(.7,0,.2,1) forwards!important}
+.entry-atmosphere{
+  inset:0!important;filter:none!important;opacity:1!important;
+  background:radial-gradient(circle at 50% 50%,#a58be92c,transparent 36%),radial-gradient(circle at 50% 50%,#f08cb626,transparent 58%)!important;
+  animation:entry-atmosphere-clean .95s ease-out both!important;
+}
+.entry-w{
+  width:74px!important;height:74px!important;border-radius:22px;
+  background:#c8f169;color:#20251a!important;
+  font:800 56px/1 Space Grotesk!important;letter-spacing:-6px!important;
+  text-shadow:none!important;box-shadow:0 14px 50px #c8f16935;
+  transform:translate(-50%,-50%) scale(.8)!important;
+  animation:entry-mark-clean .95s cubic-bezier(.2,.8,.2,1) forwards!important;
+}
+.entry-track{top:calc(50% + 66px)!important;width:110px!important;height:2px!important;background:#ffffff22!important;border-radius:9px;animation:entry-track-clean .95s ease-out both}
+.entry-track i{display:block;width:100%;height:100%;background:#c8f169!important;transform-origin:left;animation:entry-line-clean .8s ease-out both}
+@keyframes entry-clean-exit{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes entry-atmosphere-clean{from{opacity:0}to{opacity:1}}
+@keyframes entry-mark-clean{0%{transform:translate(-50%,-50%) scale(.55) rotate(-18deg);opacity:0}55%{transform:translate(-50%,-50%) scale(1.08) rotate(3deg);opacity:1}100%{transform:translate(calc(-50% + var(--dock-x,0px)),calc(-50% + var(--dock-y,0px))) scale(var(--dock-scale,.4));opacity:1}}
+@keyframes entry-track-clean{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:scaleX(1)}}
+@keyframes entry-line-clean{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){
+ .app-shell .main-area:before,.app-shell .main-area:after,.login-atmosphere,.login-atmosphere:before,.login-atmosphere:after{animation:none!important}
+ .entry-transition,.entry-w,.entry-track,.entry-track i{animation:none!important}
+}
