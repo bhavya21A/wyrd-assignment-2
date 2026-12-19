@@ -290,6 +290,21 @@ app.post('/api/clients/:id/messages', auth, async (req,res) => {
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to save client message.'}); }
 });
 
+app.post('/api/clients', auth, async (req,res) => {
+  if(!['operations-manager','creative-editor','account-manager'].includes(req.user.role))return res.status(403).json({error:'Client access denied'});
+  try{
+    const name=String(req.body.name||'').trim();
+    const industry=String(req.body.industry||'').trim();
+    const owner=String(req.body.owner||req.user.name).trim().slice(0,80);
+    const email=String(req.body.email||'').trim().slice(0,180);
+    if(!name||name.length>120||!industry||industry.length>100||!email||!email.includes('@'))return res.status(400).json({error:'Add a client name, industry and valid email.'});
+    const initials=name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+    const client={id:randomUUID(),name,initials,industry,owner,email,health:'Healthy',last_contact:'Not contacted',next_meeting:'Not scheduled',notes:String(req.body.notes||'').trim().slice(0,1000)};
+    const rows=await insert('clients',client);
+    await insert('activities',{id:randomUUID(),client_id:client.id,type:'client',title:'Client added',detail:name+' added to the studio directory.',happened_at:new Date().toISOString(),department:'Clients'});
+    res.status(201).json(rows[0]||client);
+  }catch(error){console.error(error);res.status(500).json({error:'Unable to add client.'});}
+});
 app.get('/api/clients', auth, async (req,res) => {
   if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
   try { res.json(await all('clients',{order:'name.asc'})); }
