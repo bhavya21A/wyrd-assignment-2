@@ -74,7 +74,7 @@ function AppLaunchScreen({department}) {
 }
 function App() {
   const [siteIntro,setSiteIntro]=useState(true);
-  useEffect(()=>{const timer=window.setTimeout(()=>setSiteIntro(false),2700);return()=>window.clearTimeout(timer);},[]);
+  // Keep the final translucent green-glass atmosphere over the landing page.
   const [token,setToken]=useState(localStorage.getItem('wyrd-token')||'');
   const [user,setUser]=useState(null);
   const [dashboard,setDashboard]=useState(null);
