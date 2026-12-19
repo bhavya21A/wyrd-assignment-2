@@ -3383,7 +3383,10 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
  .app-shell .project-library:hover{transform:none!important}
 }
 
-.app-shell[data-app="home"] .os-app-logo--projects{background:#C8F169!important;border-color:#e0ff9b!important}
+.app-shell[data-app="home"] .os-app-logo--projects,
+.app-shell[data-app="home"] .os-app-logo--projects:hover{
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
 .app-shell[data-app="home"] .os-app-card,
 .app-shell[data-app="home"] .os-app-card:hover{
   transform-style:preserve-3d!important;
