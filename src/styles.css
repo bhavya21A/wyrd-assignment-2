@@ -495,10 +495,18 @@
     display:flex;
     align-items:center;
     width:max-content;
-    gap:15px;
+    gap:0;
     white-space:nowrap;
-    animation:wyrd-marquee 25s linear infinite;
+    animation:wyrd-marquee 18s linear infinite;
+    animation-play-state:running;
     will-change:transform;
+  }
+  .landing-marquee-group {
+    display:flex;
+    align-items:center;
+    flex:0 0 auto;
+    gap:15px;
+    padding-right:15px;
   }
   .landing-marquee-track span {
     color:#d9ddca;
@@ -570,7 +578,7 @@
 @media (max-width:380px) {
   .landing-motion-strip { height:50px; min-height:50px; }
   .landing-orbit-sticker { width:62px; height:62px; right:12px; }
-  .landing-marquee-track { gap:12px; }
+  .landing-marquee-group { gap:12px; padding-right:12px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .landing-marquee-track,.landing-orbit-sticker:before { animation:none; }
