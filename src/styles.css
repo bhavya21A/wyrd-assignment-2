@@ -1175,3 +1175,13 @@
 .project-create-form .primary-btn{white-space:nowrap}
 @media(max-width:900px){.project-create-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.project-create-form{grid-template-columns:1fr}.project-create-form .primary-btn{width:100%}}
+
+
+.app-shell[data-app="projects"] .metric-icon,.app-shell[data-app="projects"] .tile-icon{background:#C8F1691c!important;color:#C8F169!important}
+.app-shell[data-app="clients"] .metric-icon,.app-shell[data-app="clients"] .tile-icon{background:#F08CB61c!important;color:#F08CB6!important}
+.app-shell[data-app="finance"] .metric-icon,.app-shell[data-app="finance"] .tile-icon{background:#79C99A1c!important;color:#79C99A!important}
+.app-shell[data-app="hiring"] .metric-icon,.app-shell[data-app="hiring"] .tile-icon{background:#EBCB691c!important;color:#EBCB69!important}
+.app-shell[data-app="sales"] .metric-icon,.app-shell[data-app="sales"] .tile-icon{background:#929BFA1c!important;color:#929BFA!important}
+.app-shell[data-app="projects"] .metric-card small,.app-shell[data-app="clients"] .metric-card small,.app-shell[data-app="finance"] .metric-card small,.app-shell[data-app="hiring"] .metric-card small,.app-shell[data-app="sales"] .metric-card small{display:none}
+.os-overview-stats{flex-wrap:wrap}
+@media(max-width:620px){.os-overview-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:12px}.os-overview-stats>div{min-width:0}.os-overview-strip{align-items:flex-start;flex-direction:column}}
