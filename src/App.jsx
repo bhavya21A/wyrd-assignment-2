@@ -277,32 +277,26 @@ function Login({onLogin,error,onOpenDesignSystem}) {
         </div>
       </div>
     </div>
-    <section className="landing-world" aria-label="Inside the Wyrd operating system">
-      <div className="landing-world-heading">
-        <div><span className="eyebrow">INSIDE THE STUDIO</span><h2>One workspace.<br/><em>Clearer operations.</em></h2></div>
-        <p>Wyrd brings project delivery, client relationships and studio operations into one connected workspace.</p>
+    <section className="landing-editorial" aria-label="How Wyrd connects studio operations">
+      <div className="editorial-topline"><span>THE OPERATING SYSTEM FOR CREATIVE TEAMS</span><span>01 — 03 / STUDIO OVERVIEW</span></div>
+      <div className="editorial-intro">
+        <div className="editorial-headline"><span className="eyebrow">A BETTER WAY TO RUN THE STUDIO</span><h2>Make room<br/>for <em>the work.</em></h2></div>
+        <div className="editorial-summary"><span className="editorial-summary-mark">WYRD / OS</span><p>Creative teams shouldn't have to piece their business together across disconnected tools. Wyrd gives every department a shared operating layer — from the first client conversation to final delivery.</p><span className="editorial-summary-note">ONE SYSTEM. FIVE CONNECTED DEPARTMENTS.</span></div>
       </div>
-      <div className="landing-world-grid">
-        <article className="landing-world-feature landing-world-feature--wide">
-          <span className="landing-feature-index">01</span>
-          <div className="landing-feature-visual landing-feature-flow" aria-hidden="true"><i/><i/><i/><i/><i/><b>01</b></div>
-          <div className="landing-feature-copy"><span className="landing-feature-kicker">PROJECT DELIVERY</span><h3>Keep projects moving.</h3><p>Manage briefs, milestones, responsibilities and approvals from kickoff through delivery.</p></div>
-          <span className="landing-feature-foot">PROJECTS <b>↗</b></span>
-        </article>
-        <article className="landing-world-feature">
-          <span className="landing-feature-index">02</span>
-          <div className="landing-feature-visual landing-feature-orbit" aria-hidden="true"><i/><i/><i/><b>W</b></div>
-          <div className="landing-feature-copy"><span className="landing-feature-kicker">CLIENT MANAGEMENT</span><h3>Keep every relationship in context.</h3><p>Bring account details, conversations and active deliverables together.</p></div>
-          <span className="landing-feature-foot">CLIENTS <b>↗</b></span>
-        </article>
-        <article className="landing-world-feature">
-          <span className="landing-feature-index">03</span>
-          <div className="landing-feature-visual landing-feature-bars" aria-hidden="true"><i/><i/><i/><i/><i/><i/></div>
-          <div className="landing-feature-copy"><span className="landing-feature-kicker">STUDIO OPERATIONS</span><h3>See how the studio runs.</h3><p>Follow finance, hiring and sales activity alongside the work being delivered.</p></div>
-          <span className="landing-feature-foot">OPERATIONS <b>↗</b></span>
-        </article>
+      <div className="editorial-system">
+        <div className="editorial-system-head"><span>THE STUDIO WORKFLOW</span><span>FROM BRIEF TO DELIVERY</span></div>
+        <div className="editorial-workflow" aria-label="Workflow from brief to plan to production to delivery">
+          <div className="workflow-track"><span/><i/><i/><i/><i/></div>
+          <div className="workflow-steps"><div><b>01</b><strong>Brief</strong><small>Understand the ask</small></div><div><b>02</b><strong>Plan</strong><small>Align people &amp; scope</small></div><div><b>03</b><strong>Produce</strong><small>Move work forward</small></div><div><b>04</b><strong>Deliver</strong><small>Review &amp; close</small></div></div>
+        </div>
+        <div className="editorial-departments"><span>SUPPORTED BY</span><div><b className="dept-projects">Projects</b><b className="dept-clients">Clients</b><b className="dept-finance">Finance</b><b className="dept-hiring">Hiring</b><b className="dept-sales">Sales</b></div><small>Each team sees the work, context and decisions relevant to their role.</small></div>
       </div>
-      <div className="landing-world-bottom"><span>05 DEPARTMENTS</span><span>ROLE-BASED ACCESS</span><span>ONE SHARED WORKSPACE</span></div>
+      <div className="editorial-capabilities">
+        <article><span>01 / DELIVERY</span><h3>Work stays in motion.</h3><p>Briefs, milestones, ownership and approvals stay connected from kickoff to handover.</p></article>
+        <article><span>02 / RELATIONSHIPS</span><h3>Context stays close.</h3><p>Client details, conversations and active deliverables live alongside the work.</p></article>
+        <article><span>03 / OPERATIONS</span><h3>The whole studio stays visible.</h3><p>Finance, hiring and sales activity connect to the projects the team is delivering.</p></article>
+      </div>
+      <div className="editorial-bottomline"><span>BUILT FOR THE WAY CREATIVE STUDIOS ACTUALLY WORK.</span><span>WYRD STUDIO / 2026</span></div>
     </section>
     <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span className="landing-footer-links"><button type="button" onClick={onOpenDesignSystem}>Design system <ArrowUpRight size={13}/></button><span>BUILT FOR WORK IN MOTION <b>↗</b></span></span></footer>
     {modalOpen&&<div className="login-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
