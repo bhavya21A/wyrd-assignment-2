@@ -74,7 +74,7 @@ function AppLaunchScreen({department}) {
 }
 function App() {
   const [siteIntro,setSiteIntro]=useState(true);
-  useEffect(()=>{const timer=window.setTimeout(()=>setSiteIntro(false),1650);return()=>window.clearTimeout(timer);},[]);
+  useEffect(()=>{const timer=window.setTimeout(()=>setSiteIntro(false),980);return()=>window.clearTimeout(timer);},[]);
   const [token,setToken]=useState(localStorage.getItem('wyrd-token')||'');
   const [user,setUser]=useState(null);
   const [dashboard,setDashboard]=useState(null);
