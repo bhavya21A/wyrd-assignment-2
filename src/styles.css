@@ -3712,3 +3712,17 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
     font-size:19px!important;
   }
 }
+
+
+/* Keep the landing-page login label black in every interaction state. */
+.landing-page .landing-login,
+.landing-page .landing-login:hover,
+.landing-page .landing-login:focus,
+.landing-page .landing-login:active,
+.public-design-system .landing-login,
+.public-design-system .landing-login:hover,
+.public-design-system .landing-login:focus,
+.public-design-system .landing-login:active{
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+}
