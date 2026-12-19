@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import FOG from 'vanta/dist/vanta.fog.min';
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, BriefcaseBusiness,
   CalendarDays, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   CircleAlert, CircleDollarSign, Clock3, Command, FileText, Filter, FolderKanban,
-  LayoutDashboard, LifeBuoy, LogOut, Mail, MessageCircle, MoreHorizontal,
+  LayoutDashboard, LifeBuoy, LogOut, Mail, Menu, MessageCircle, MoreHorizontal,
   PanelLeftClose, Plus, Search, Settings2, ShieldCheck, Sparkles, Users, Printer, FolderOpen,
   UserRoundSearch, Wallet, X, Zap, Sun, Moon
 } from 'lucide-react';
@@ -94,6 +96,8 @@ function App() {
   const [publicDesignSystem,setPublicDesignSystem]=useState(false);
   const [helpOpen,setHelpOpen]=useState(false);
   const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
+  const dashboardFogRef=useRef(null);
+  useEffect(()=>{if(!user||!dashboardFogRef.current)return;let effect;try{effect=FOG({el:dashboardFogRef.current,THREE,mouseControls:false,touchControls:false,gyroControls:false,highlightColor:0xC8F169,midtoneColor:0x9B85E5,lowlightColor:0x79C99A,baseColor:theme==='light'?0xF1F3E9:0x11120F,blurFactor:0.62,speed:0.85,zoom:0.82});}catch(e){console.warn(e);}return()=>effect&&effect.destroy();},[user,theme]);
   const [theme,setTheme]=useState(()=>localStorage.getItem('wyrd-theme')||'dark');
   function toggleTheme(){setTheme(current=>{const next=current==='dark'?'light':'dark';localStorage.setItem('wyrd-theme',next);return next;});}
   const role=user?.role || 'creative-editor';
@@ -281,7 +285,7 @@ function Login({onLogin,error,onOpenDesignSystem}) {
     </section>
     <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span className="landing-footer-links"><button type="button" onClick={onOpenDesignSystem}>Design system <ArrowUpRight size={13}/></button><span>BUILT FOR WORK IN MOTION <b>↗</b></span></span></footer>
     {modalOpen&&<div className="login-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
-      <div className="login-atmosphere" aria-hidden="true"/>
+      <div className="login-atmosphere" aria-hidden="true" ref={fogRef}/>
       <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
         <button className="login-close icon-btn" onClick={()=>setModalOpen(false)} aria-label="Close login"><X size={18}/></button>
         <div className="login-modal-mark">w.</div>
