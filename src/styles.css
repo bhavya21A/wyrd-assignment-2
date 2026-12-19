@@ -845,3 +845,36 @@
 .theme-toggle{width:32px;height:32px;border:1px solid var(--line);border-radius:7px}
 .theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){.theme-toggle{transition:background .18s,border-color .18s,color .18s}}
+
+
+/* Sales workspace */
+.sales-workspace .page-heading>.primary-btn{align-self:center}
+.opportunity-form{padding:24px;margin-bottom:4px}
+.opportunity-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:20px 0}
+.opportunity-fields label,.opportunity-stage-control{display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:11px}
+.opportunity-fields input,.opportunity-fields select,.opportunity-stage-control select{min-width:0;width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);color:var(--white);outline:none}
+.opportunity-fields input:focus,.opportunity-fields select:focus,.opportunity-stage-control select:focus{border-color:var(--accent)}
+.pipeline-board{display:grid;grid-template-columns:repeat(6,minmax(205px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.pipeline-column{min-width:205px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:11px}
+.pipeline-column-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px;font-size:12px}
+.pipeline-column-head span{font:10px 'DM Mono';color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:3px 7px;border-radius:20px}
+.opportunity-card{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:12px;margin-bottom:9px}
+.opportunity-card-top,.opportunity-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.opportunity-card-top span,.opportunity-meta{font-size:10px;color:var(--muted)}
+.opportunity-card-top b{font:11px 'DM Mono';color:var(--accent)}
+.opportunity-card h3{font-size:13px;line-height:1.4;margin:12px 0}
+.opportunity-meta{font-size:9px}
+.opportunity-progress{height:3px;background:var(--panel-2);border-radius:5px;overflow:hidden;margin:10px 0}
+.opportunity-progress i{display:block;height:100%;background:var(--accent)}
+.opportunity-stage-control{font-size:9px}
+.opportunity-stage-control select{padding:7px 8px;font-size:10px}
+.pipeline-empty{font-size:10px;color:var(--muted);padding:12px 2px}
+.app-shell[data-theme="light"] .opportunity-form,
+.app-shell[data-theme="light"] .pipeline-column,
+.app-shell[data-theme="light"] .opportunity-card{background:#fff;border-color:var(--line)}
+.app-shell[data-theme="light"] .opportunity-fields input,
+.app-shell[data-theme="light"] .opportunity-fields select,
+.app-shell[data-theme="light"] .opportunity-stage-control select{background:#fafaf6;color:#24261f;border-color:var(--line)}
+@media(max-width:1050px){.pipeline-board{grid-template-columns:repeat(6,220px)}}
+@media(max-width:700px){.opportunity-fields{grid-template-columns:1fr 1fr}.sales-workspace .page-heading{align-items:flex-start}.sales-workspace .page-heading>.primary-btn{font-size:10px;padding:9px}}
+@media(max-width:460px){.opportunity-fields{grid-template-columns:1fr}}
