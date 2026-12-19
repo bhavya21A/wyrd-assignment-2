@@ -104,11 +104,12 @@ app.get('/api/brief/clients/:id', auth, async (req,res) => {
   try {
     const client = await one('clients',{id:`eq.${req.params.id}`});
     if (!client) return res.status(404).json({error:'Client not found'});
-    const [allProjects,allTasks,allActivities,candidateRows] = await Promise.all([
+    const [allProjects,allTasks,allActivities,candidateRows,messages] = await Promise.all([
       all('projects',{filters:{client_id:`eq.${client.id}`},order:'due_date.asc'}),
       all('tasks',{order:'due_date.asc'}),
       all('activities',{filters:{client_id:`eq.${client.id}`},order:'happened_at.desc'}),
-      ['operations-manager','talent-manager'].includes(req.user.role) ? all('candidates') : Promise.resolve([])
+      ['operations-manager','talent-manager'].includes(req.user.role) ? all('candidates') : Promise.resolve([]),
+      all('client_messages',{filters:{client_id:'eq.'+client.id},order:'sent_at.desc'})
     ]);
     const projects = visibleDepartments(req.user.role).includes('Projects') ? filterDepartment(allProjects,req.user.role) : [];
     if (!projects.length && !visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'No access for this client.'});
@@ -118,7 +119,7 @@ app.get('/api/brief/clients/:id', auth, async (req,res) => {
     const invoices = req.user.role==='operations-manager' ? await all('invoices',{filters:{client_id:`eq.${client.id}`}}) : [];
     const briefClient = {id:client.id,name:client.name,initials:client.initials,industry:client.industry,owner:client.owner,email:client.email,phone:client.phone,health:client.health,last_contact:client.last_contact,next_meeting:client.next_meeting,notes:client.notes};
     const salesContext = visibleDepartments(req.user.role).includes('Sales') ? {accountHealth:client.health,accountOwner:client.owner,lastContact:client.last_contact,nextMeeting:client.next_meeting,activeProjectCount:projects.filter(p=>p.status!=='Completed').length} : null;
-    res.json({client:briefClient,projects,tasks,activities,invoices,candidates:candidateRows,salesContext,permissions:{projects:visibleDepartments(req.user.role).includes('Projects'),clients:visibleDepartments(req.user.role).includes('Clients'),finance:req.user.role==='operations-manager',hiring:['operations-manager','talent-manager'].includes(req.user.role),sales:['operations-manager','account-manager'].includes(req.user.role)}});
+    res.json({client:briefClient,projects,tasks,activities,messages,invoices,candidates:candidateRows,salesContext,permissions:{projects:visibleDepartments(req.user.role).includes('Projects'),clients:visibleDepartments(req.user.role).includes('Clients'),finance:req.user.role==='operations-manager',hiring:['operations-manager','talent-manager'].includes(req.user.role),sales:['operations-manager','account-manager'].includes(req.user.role)}});
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to assemble this client brief.'}); }
 });
 
@@ -239,6 +240,23 @@ app.patch('/api/opportunities/:id', auth, async (req,res) => {
     await insert('activities',{id:randomUUID(),client_id:current.client_id,type:'sales',title:'Opportunity moved to '+stage,detail:current.title+' updated by '+req.user.name+'.',happened_at:new Date().toISOString(),department:'Sales'});
     res.json(rows[0]||{...current,stage,probability});
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to update opportunity.'}); }
+});
+
+app.post('/api/clients/:id/messages', auth, async (req,res) => {
+  if (!['operations-manager','creative-editor','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Client communication access denied'});
+  try {
+    const client = await one('clients',{id:'eq.'+req.params.id},'id,name,email,owner');
+    if (!client) return res.status(404).json({error:'Client not found.'});
+    const direction = req.body.direction === 'outbound' ? 'outbound' : 'inbound';
+    const channel = ['email','whatsapp','call','meeting','other'].includes(req.body.channel) ? req.body.channel : 'email';
+    const body = String(req.body.body || '').trim();
+    const subject = String(req.body.subject || '').trim().slice(0,180);
+    if (!body || body.length > 10000) return res.status(400).json({error:'Message must contain 1–10,000 characters.'});
+    const message = {id:randomUUID(),client_id:client.id,direction,channel,sender_name:direction==='outbound'?req.user.name:String(req.body.sender_name||'Client contact').trim().slice(0,120),sender_email:direction==='outbound'?req.user.email:String(req.body.sender_email||client.email).trim().slice(0,180),recipient_name:direction==='outbound'?client.owner:req.user.name,recipient_email:direction==='outbound'?client.email:req.user.email,subject,body,sent_at:req.body.sent_at||new Date().toISOString(),delivery_status:direction==='outbound'?'sent':'received',is_summary:false,created_by:req.user.sub};
+    const rows=await insert('client_messages',message);
+    await insert('activities',{id:randomUUID(),client_id:client.id,type:'message',title:direction==='inbound'?'Client message recorded':'Message sent to client',detail:body.slice(0,500),happened_at:message.sent_at,department:'Clients'});
+    res.status(201).json(rows[0]||message);
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to save client message.'}); }
 });
 
 app.get('/api/clients', auth, async (req,res) => {
