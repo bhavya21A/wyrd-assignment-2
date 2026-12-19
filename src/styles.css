@@ -663,3 +663,17 @@
 .design-system-page .type-row>b{font-family:'Source Serif 4',Georgia,serif!important}
 #ds-patterns{scroll-margin-top:95px}
 @media(max-width:700px){.home-doc-action{font-size:0}.home-doc-action svg{width:17px;height:17px}.home-documentation-link{padding:13px}.ds-reading-section{grid-template-columns:1fr;gap:10px}.ds-foundation-grid,.ds-pattern-list,.ds-principle-list{grid-template-columns:1fr}.ds-document-meta{gap:9px 18px}.ds-toc{gap:12px}.design-system-page .page-heading h1{font-size:44px}}
+
+
+/* Cleaner, product-first presentation: remove decorative UI labels */
+.landing-orbit-sticker{display:none!important}
+.landing-side-note,.landing-coordinate{display:none!important}
+.landing-copy>.eyebrow{display:none!important}
+.landing-brand>span:last-child>small{display:none}
+.brand>div:nth-child(2)>small{display:none}
+.workspace-switch>div:nth-child(2)>small{display:none}
+.page-heading>.eyebrow,.page-heading>div>.eyebrow{display:none!important}
+.role-focus-copy>.eyebrow,.hero-copy>.eyebrow{display:none!important}
+.section-title .eyebrow{display:none!important}
+.home-doc-copy>small,.home-doc-action{display:none!important}
+.landing-footer-links>span{display:none}
