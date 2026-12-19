@@ -2642,3 +2642,9 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .app-shell[data-theme="light"] .dashboard-vanta{opacity:.48!important}
 .app-shell .collapse svg{transform:none!important}
 .app-shell .sidebar{scrollbar-gutter:stable}
+
+/* Department logo artwork: custom transparent vector marks, static until hover. */
+.app-shell[data-app="home"] .department-logo-image{display:block;width:76px;height:76px;object-fit:contain;flex:0 0 76px;transform:translateY(0);transition:transform .2s ease;filter:drop-shadow(0 7px 7px #0002)}
+.app-shell[data-app="home"] .os-app-card:hover .department-logo-image{transform:translateY(-4px) scale(1.035)}
+.app-shell[data-theme="light"] .department-logo-image{filter:drop-shadow(0 6px 7px #46513a20)}
+@media(max-width:620px){.app-shell[data-app="home"] .department-logo-image{width:66px;height:66px;flex-basis:66px}}
