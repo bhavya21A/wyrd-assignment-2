@@ -148,6 +148,13 @@ npm start
 └── vite.config.js
 ```
 
+## Documentation
+
+- [Product & implementation guide](docs/PRODUCT-GUIDE.md) — product areas, role permissions, user journeys, architecture, API, local setup and security notes.
+- [Design system](docs/DESIGN-SYSTEM.md) — department and role identities, design tokens, typography, spacing, component conventions, responsive behaviour and the component playground workflow.
+
+The in-app Design system page also includes an interactive, preview-only component playground. Playground experiments do not update shared production components automatically.
+
 ## Assignment coverage
 
 - Five connected departments with role-filtered navigation and data.
