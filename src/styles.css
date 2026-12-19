@@ -3753,47 +3753,46 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 }
 
 
-/* Opening brand reveal: the sidebar's W mark starts centred, then rushes
-   towards the viewer before the public landing page appears. */
+/* Opening brand reveal: centre the sidebar mark, then scale it dramatically
+   past the viewport. Keep the keyframed transform free of static !important. */
 .site-intro{
   background:#11120f!important;
   isolation:isolate;
-  animation:site-intro-exit .18s ease .76s both!important;
+  animation:site-intro-exit .2s ease 1.08s both!important;
 }
 .site-intro:before{
   content:"";
   position:absolute;
   left:50%;top:50%;
-  width:min(54vw,520px);height:min(54vw,520px);
+  width:min(58vw,560px);height:min(58vw,560px);
   border-radius:50%;
   transform:translate(-50%,-50%);
-  background:radial-gradient(circle,#c8f16924 0%,#c8f1690c 34%,transparent 70%);
-  filter:blur(18px);
-  animation:site-intro-halo .9s ease-out both;
+  background:radial-gradient(circle,#c8f16935 0%,#c8f16914 38%,transparent 72%);
+  filter:blur(20px);
+  animation:site-intro-halo 1.25s ease-out both;
   pointer-events:none;
 }
 .site-intro-mark{
   position:relative;
   z-index:1;
-  transform:scale(.82)!important;
   transform-origin:center;
-  box-shadow:0 0 24px #c8f16955,0 0 65px #c8f1693b,inset 0 1px 0 #ffffff55!important;
-  filter:drop-shadow(0 0 12px #c8f16988);
-  animation:site-mark-rapid-zoom .9s cubic-bezier(.58,0,.92,.42) both!important;
+  box-shadow:0 0 26px #c8f16970,0 0 76px #c8f16955,inset 0 1px 0 #ffffff55!important;
+  filter:drop-shadow(0 0 14px #c8f169aa);
+  animation:site-mark-rapid-zoom 1.25s cubic-bezier(.48,0,.88,.3) both!important;
   will-change:transform,opacity,filter;
 }
 @keyframes site-mark-rapid-zoom{
-  0%{transform:scale(.82);opacity:1;filter:drop-shadow(0 0 12px #c8f16988)}
-  18%{transform:scale(1.08);opacity:1;filter:drop-shadow(0 0 22px #c8f169cc)}
-  100%{transform:scale(19);opacity:0;filter:drop-shadow(0 0 42px #c8f169)}
+  0%{transform:scale(1);opacity:1;filter:drop-shadow(0 0 14px #c8f169aa)}
+  12%{transform:scale(1.12);opacity:1;filter:drop-shadow(0 0 26px #c8f169ee)}
+  100%{transform:scale(32);opacity:0;filter:drop-shadow(0 0 56px #c8f169)}
 }
 @keyframes site-intro-halo{
-  0%{opacity:.25;scale:.45}
-  28%{opacity:1;scale:1}
-  100%{opacity:.08;scale:1.65}
+  0%{opacity:.3;scale:.35}
+  25%{opacity:1;scale:1}
+  100%{opacity:.05;scale:1.8}
 }
 @media(prefers-reduced-motion:reduce){
   .site-intro{animation-duration:.01ms!important;animation-delay:0ms!important}
-  .site-intro-mark{animation-duration:.01ms!important;transform:scale(1)!important;opacity:0!important}
+  .site-intro-mark{animation-duration:.01ms!important;transform:scale(1);opacity:0!important}
   .site-intro:before{animation:none!important}
 }
