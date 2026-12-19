@@ -14,14 +14,13 @@ The product is organised around five departments: Projects, Clients, Finance, Hi
 ### Public landing and access
 - Public landing page introduces Wyrd and provides the sign-in entry point.
 - Login uses assigned username/password credentials.
-- A prominent public Design system link opens the product-wide documentation without signing in; the link is available directly from the landing page.
-- The landing page includes a moving identity ticker on supported mobile layouts and a decorative orbit sticker.
+- The Design system link is available from the public landing-page footer.
 
 ### Signed-in workspace
-- Persistent workspace shell with sidebar navigation, top bar, search field, user profile and sign-out.
-- Sidebar can collapse on desktop and becomes a drawer on mobile.
-- Navigation is filtered according to the signed-in user's department permissions.
-- Home dashboard shows role-specific messaging, priorities, metrics, tasks and recent activity, plus a direct link to the shared design-system documentation.
+- Persistent workspace shell with global Home and Before the client call navigation, top-bar search, recent activity, profile and sign-out.
+- The Home page acts as an application launcher; department workspaces open from their own app tiles rather than appearing as global navigation items.
+- The launcher only shows applications permitted for the signed-in role.
+- Home combines accessible-app counts, role-filtered priorities, My Work, shared attention signals and recent activity.
 
 ### Departments
 - **Projects:** active project list, progress, owner, due dates and task status updates.
@@ -31,10 +30,10 @@ The product is organised around five departments: Projects, Clients, Finance, Hi
 - **Sales:** active client relationships and account context; available to Account Manager and Operations Manager.
 
 ### Before the client call
-A contextual briefing assembles relevant client and project information for the selected client. The content is filtered according to the signed-in role and includes only permitted context. Users with project access can open the briefing from relevant client/project flows. Permitted client/project notes can be saved to the activity stream.
+A contextual briefing assembles relevant client and project information for the selected client. The current client-facing roles are Creative Editor, Account Manager and Operations Manager. The API filters the returned content according to the authenticated role. Permitted notes and structured message records are persisted to the client activity history. Logging a message records it in Wyrd; it does not send email or WhatsApp messages.
 
 ### Design system
-The Design system is a product-wide reference, not a department feature. It is accessible from the public landing page, the signed-in Home page and the workspace sidebar for every role. It documents why the system exists, foundations, components, patterns, responsive/accessibility guidance and a safe preview-only component playground. The component playground allows safe visual experiments; it does not publish changes to the shared UI.
+The Design system is a product-wide reference, not a department feature. It is a separate public page linked from the landing-page footer. It documents foundations, components, patterns, responsive/accessibility guidance and a preview-only component playground. Playground experiments do not publish changes to the shared UI.
 
 ## Role and permission matrix
 
@@ -42,9 +41,9 @@ The Design system is a product-wide reference, not a department feature. It is a
 |---|---|---|
 | Creative Editor | Projects, Clients | Creative delivery, review and client feedback |
 | Developer | Projects | Technical/project context and relevant client brief |
-| Account Manager | Projects, Clients, Sales | Relationship health, commitments and account context |
+| Account Manager | Clients, Sales | Relationship health, commitments and account context |
 | Operations Manager | All five | Cross-department operations, finance and hiring |
-| Talent Manager | Projects, Clients, Hiring | Team capacity and hiring context |
+| Talent Manager | Hiring | Candidate pipeline and hiring context |
 
 The API derives the role from the authenticated user and filters protected data server-side. Hiding a navigation item is not the security boundary.
 
@@ -52,11 +51,11 @@ The API derives the role from the authenticated user and filters protected data 
 
 1. **Sign in:** enter the assigned username and password; the server validates the account and returns a signed session token.
 2. **Review the day:** open Home to see role-specific priorities, metrics and task queue.
-3. **Open a department:** use the sidebar to review data permitted for the current role.
+3. **Open an application:** choose an available app from the Home launcher; only role-permitted apps are shown.
 4. **Update work:** change an authorised task's status; the API checks access before persisting the update.
 5. **Prepare for a client call:** open a client brief to review role-filtered project, task and activity context.
 6. **Add a note:** write a client/project note where permitted; the note is persisted and appears in client activity.
-7. **Review the design system:** open Design system from the signed-in sidebar or public landing footer; explore the component playground without affecting production UI.
+7. **Review the design system:** open the public Design system page from the landing-page footer; explore the component playground without affecting production UI.
 
 ## Technology and architecture
 
@@ -87,6 +86,7 @@ The API derives the role from the authenticated user and filters protected data 
 | GET | `/api/clients` | Client directory for permitted roles |
 | GET | `/api/clients/:id` | Client detail |
 | POST | `/api/clients/:id/notes` | Save a permitted client/project note |
+| POST | `/api/clients/:id/messages` | Log a structured client communication record |
 | GET | `/api/tasks` | Role-filtered task list |
 | PATCH | `/api/tasks/:id` | Update an authorised task status |
 
@@ -168,10 +168,10 @@ These credentials are public demo credentials only. Do not reuse them for real a
 
 ## Assignment coverage
 
-- Five connected departments with role-filtered navigation and data.
+- Five connected department workspaces in one deployed product, with role-filtered launcher visibility and server-side data permissions.
 - Home dashboard with cross-workspace attention and priorities.
 - Role-specific client briefing assembled from relevant department data.
 - Task status updates and client/project notes.
-- In-app design-system documentation and component playground.
+- Public design-system documentation and component playground.
 - Responsive workspace shell with collapsible desktop navigation and mobile drawer.
 - Backend authentication, persistence and server-side permission checks.
