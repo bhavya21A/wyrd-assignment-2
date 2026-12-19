@@ -464,3 +464,114 @@
   .landing-team-art { right: -22%; width: 108%; }
   .landing-team-art img { width: 148%; }
 }
+
+/* Mobile-only moving identity strip between the hero and footer */
+.landing-motion-strip { display:none; }
+@media (max-width:560px) {
+  .landing-hero {
+    min-height: clamp(480px, calc(100svh - 260px), 650px);
+    flex: 1 0 auto;
+    padding-bottom: 14px;
+  }
+  .landing-motion-strip {
+    position:relative;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    height:54px;
+    min-height:54px;
+    overflow:visible;
+    border-top:1px solid #ffffff18;
+    border-bottom:1px solid #ffffff18;
+    background:#171912;
+  }
+  .landing-marquee {
+    width:100%;
+    overflow:hidden;
+    padding-right:76px;
+    mask-image:linear-gradient(90deg,transparent,#000 5%,#000 92%,transparent);
+  }
+  .landing-marquee-track {
+    display:flex;
+    align-items:center;
+    width:max-content;
+    gap:15px;
+    white-space:nowrap;
+    animation:wyrd-marquee 25s linear infinite;
+    will-change:transform;
+  }
+  .landing-marquee-track span {
+    color:#d9ddca;
+    font:8px 'DM Mono';
+    letter-spacing:1.2px;
+  }
+  .landing-marquee-track i {
+    color:#c8f169;
+    font-style:normal;
+    font-size:12px;
+  }
+  .landing-orbit-sticker {
+    position:absolute;
+    z-index:3;
+    right:15px;
+    top:50%;
+    width:68px;
+    height:68px;
+    display:grid;
+    place-items:center;
+    transform:translateY(-50%);
+    border:1px solid #c8f16966;
+    border-radius:50%;
+    background:#c8f169;
+    color:#171911;
+    box-shadow:0 0 0 5px #11120f,0 0 22px #c8f16922;
+  }
+  .landing-orbit-sticker:before {
+    content:"";
+    position:absolute;
+    inset:-5px;
+    border:1px dashed #c8f169a8;
+    border-radius:50%;
+    animation:wyrd-orbit 12s linear infinite;
+  }
+  .landing-orbit-sticker:after {
+    content:"";
+    position:absolute;
+    width:7px;
+    height:7px;
+    top:-7px;
+    left:50%;
+    border-radius:50%;
+    background:#f0a49d;
+    box-shadow:0 0 0 3px #11120f;
+    transform:translateX(-50%);
+  }
+  .landing-orbit-sticker span {
+    font:700 7px/1.35 'DM Mono';
+    letter-spacing:.3px;
+    text-align:center;
+  }
+  .landing-orbit-sticker i {
+    position:absolute;
+    right:10px;
+    bottom:9px;
+    font-style:normal;
+    font-size:10px;
+  }
+  .landing-footer { position:relative; z-index:1; }
+}
+@keyframes wyrd-marquee {
+  from { transform:translateX(0); }
+  to { transform:translateX(-50%); }
+}
+@keyframes wyrd-orbit {
+  to { transform:rotate(360deg); }
+}
+@media (max-width:380px) {
+  .landing-motion-strip { height:50px; min-height:50px; }
+  .landing-orbit-sticker { width:62px; height:62px; right:12px; }
+  .landing-marquee-track { gap:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .landing-marquee-track,.landing-orbit-sticker:before { animation:none; }
+}
