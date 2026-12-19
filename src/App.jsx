@@ -94,14 +94,15 @@ function App() {
   const nav=[{label:'WORKSPACE',items:[['Home',LayoutDashboard],['Projects',FolderKanban],['Clients',Users]]},{label:'BUSINESS',items:[['Finance',Wallet],['Hiring',UserRoundSearch],['Sales',ArrowUpRight]]},{label:'SYSTEM',items:[['Before the client call',MessageCircle]]}];
   const visibleNav=nav.map(group=>({...group,items:group.items.filter(([name])=>name==='Home'||(name==='Before the client call'?allowed.includes('Projects'):allowed.includes(name)))})).filter(g=>g.items.length);
   if(loading) return <div className="loading-screen"><div className="loader-mark">w.</div><div className="loader-track"><span/></div><span className="mono muted">INITIALISING WORKSPACE</span></div>;
-  if(!token||!user) return publicDesignSystem ? <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/> : <Login onLogin={signIn} error={error} onOpenDesignSystem={()=>setPublicDesignSystem(true)}/>;
+  if(!token||!user) return <Login onLogin={signIn} error={error} onOpenDesignSystem={()=>setPublicDesignSystem(true)}/>;
+  if(publicDesignSystem) return <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/>;
   return <div className="app-shell" style={{'--accent':accent}}>
     <aside className={'sidebar '+(mobileNav?'mobile-open ':'')+(sidebarCollapsed?'sidebar-collapsed':'')}>
       <div className="brand"><div className="brand-symbol">w.</div><div><strong>wyrd<span>®</span></strong><small>AGENCY OS <i> / </i> 01</small></div><button className="icon-btn collapse" onClick={()=>setSidebarCollapsed(v=>!v)} aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'}><PanelLeftClose size={17}/></button></div>
       <div className="workspace-switch"><div className="workspace-avatar">W</div><div><b>Wyrd Studio</b><small>Workspace / San Francisco</small></div><ChevronDown size={15}/></div>
       
       <nav className="nav-groups">{visibleNav.map(group=><div className="nav-group" key={group.label}>{group.items.map(([name,Icon])=><button key={name} className={'nav-item '+(page===name?'active':'')} onClick={()=>{setPage(name);setSelectedClient(null);setMobileNav(false);}}><Icon size={17}/><span>{name}</span>{name==='Clients'&&<em>{dashboard?.clients?.length||0}</em>}</button>)}</div>)}</nav>
-      <div className="sidebar-bottom"><div className="storage"><div className="storage-head"><span>WORKSPACE HEALTH</span><span>86%</span></div><div className="storage-bar"><i/></div><small>All systems operational</small></div><button className="nav-item" title="Help & support"><LifeBuoy size={17}/><span>Help & support</span></button><div className="profile"><Avatar name={user.name}/><div><b>{user.name}</b><small>{dashboard?.role?.label}</small></div><button className="icon-btn" onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></div>
+      <div className="sidebar-bottom"><div className="storage"><div className="storage-head"><span>WORKSPACE HEALTH</span><span>86%</span></div><div className="storage-bar"><i/></div><small>All systems operational</small></div><button className="nav-item" onClick={()=>{setPublicDesignSystem(true);setMobileNav(false);}}><Settings2 size={17}/><span>Design system</span></button><button className="nav-item" title="Help & support"><LifeBuoy size={17}/><span>Help & support</span></button><div className="profile"><Avatar name={user.name}/><div><b>{user.name}</b><small>{dashboard?.role?.label}</small></div><button className="icon-btn" onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></div>
     </aside>
     <main className="main-area">
       <header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileNav(!mobileNav)}><PanelLeftClose size={18}/></button><div className="breadcrumbs"><span>Wyrd Studio</span><i>/</i><b>{page}</b></div><div className="top-actions"><label className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search anything..."/><kbd>⌘ K</kbd></label><button className="icon-btn notification" aria-label="Notifications"><Bell size={18}/><i/></button><Avatar name={user.name} small/><button className="top-logout" onClick={signOut}><LogOut size={15}/><span>Log out</span></button></div></header>
@@ -157,10 +158,7 @@ function Login({onLogin,error,onOpenDesignSystem}) {
     </main>
     <div className="landing-motion-strip" aria-label="Wyrd connects people, projects, clients and creative operations">
       <div className="landing-marquee" aria-hidden="true">
-        <div className="landing-marquee-track">
-          <span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i>
-          <span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i>
-        </div>
+        <div className="landing-marquee-track"><div className="landing-marquee-group"><span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i></div><div className="landing-marquee-group"><span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i></div></div>
       </div>
       <div className="landing-orbit-sticker" aria-hidden="true"><span>ALL THE<br/>MOVING<br/>PARTS</span><i>✳</i></div>
     </div>
