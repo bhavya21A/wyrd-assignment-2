@@ -15,10 +15,10 @@ Colour is an orientation tool, not an access-control mechanism. Permissions are 
 | Department | Colour | Hex |
 |---|---|---|
 | Projects | Acid pistachio | `#C8F169` |
-| Clients | Dusty rose | `#E9A4A0` |
-| Finance | Saffron | `#E6C66A` |
-| Hiring | Muted lilac | `#B9A5D6` |
-| Sales | Terracotta | `#E58B62` |
+| Clients | Pink | `#F08CB6` |
+| Finance | Money green | `#79C99A` |
+| Hiring | Warm gold | `#EBCB69` |
+| Sales | Periwinkle blue | `#929BFA` |
 
 Department colours identify navigation, metrics, activity and related context. Do not reuse them arbitrarily for status meaning.
 
@@ -28,11 +28,11 @@ Department colours identify navigation, metrics, activity and related context. D
 |---|---|---|
 | Creative Editor | `#C8F169` | Projects, Clients |
 | Developer | `#B9A5D6` | Projects |
-| Account Manager | `#E9A4A0` | Projects, Clients, Sales |
+| Account Manager | `#E9A4A0` | Clients, Sales |
 | Operations Manager | `#E6C66A` | Projects, Clients, Finance, Hiring, Sales |
-| Talent Manager | `#D0B9E8` | Projects, Clients, Hiring |
+| Talent Manager | `#D0B9E8` | Hiring |
 
-The role accent is used for active navigation, primary actions and selected highlights. It does not override department identity or grant permissions.
+The role accent is used for role-level cues on the shared home surface. Inside a department, the department colour takes precedence. The API—not colour—enforces permissions.
 
 ## 4. Foundation palette
 
@@ -49,7 +49,7 @@ The role accent is used for active navigation, primary actions and selected high
 | Warning | `#E6C66A` |
 | Critical | `#ED927B` |
 
-Core CSS variables live in `src/styles.css`. Department definitions live near the top of `src/App.jsx`; role accents and access lists are also defined by the API in `server/index.js`.
+Core CSS variables live in `src/styles.css`. Department definitions live near the top of `src/App.jsx`; role access lists are also defined by the API in `server/index.js`. Each application has a distinct launch animation built from CSS shapes and its own accent colour.
 
 ## 5. Typography
 
