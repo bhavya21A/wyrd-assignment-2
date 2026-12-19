@@ -83,7 +83,7 @@ app.get('/api/dashboard', auth, async (req,res) => {
     const activities = activityRows.map(a=>({...a,client:clientRows.find(c=>c.id===a.client_id)?.name||''})).filter(a=>visibleDepartments(req.user.role).includes(a.department)).slice(0,8);
     res.json({
       user:req.user, role:roles[req.user.role],
-      stats:{activeProjects:projects.filter(p=>p.status!=='Completed').length,dueToday:tasks.filter(t=>t.due_date==='2026-12-19').length,blocked:projects.filter(p=>p.status==='Blocked').length,clients:clients.length,overdueInvoices:invoices.filter(i=>i.status==='Overdue').length,openRoles:candidates.length},
+      stats:{activeProjects:projects.filter(p=>p.status!=='Completed').length,dueToday:tasks.filter(t=>t.due_date===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())).length,blocked:projects.filter(p=>p.status==='Blocked').length,clients:clients.length,overdueInvoices:invoices.filter(i=>i.status==='Overdue').length,openRoles:candidates.length},
       tasks,projects,clients,invoices,candidates,activities
     });
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to load workspace data.'}); }
@@ -103,10 +103,11 @@ app.get('/api/brief/clients/:id', auth, async (req,res) => {
   try {
     const client = await one('clients',{id:`eq.${req.params.id}`});
     if (!client) return res.status(404).json({error:'Client not found'});
-    const [allProjects,allTasks,allActivities] = await Promise.all([
+    const [allProjects,allTasks,allActivities,candidateRows] = await Promise.all([
       all('projects',{filters:{client_id:`eq.${client.id}`},order:'due_date.asc'}),
       all('tasks',{order:'due_date.asc'}),
-      all('activities',{filters:{client_id:`eq.${client.id}`},order:'happened_at.desc'})
+      all('activities',{filters:{client_id:`eq.${client.id}`},order:'happened_at.desc'}),
+      ['operations-manager','talent-manager'].includes(req.user.role) ? all('candidates') : Promise.resolve([])
     ]);
     const projects = filterDepartment(allProjects,req.user.role);
     const projectIds = projects.map(p=>p.id);
@@ -114,7 +115,8 @@ app.get('/api/brief/clients/:id', auth, async (req,res) => {
     const activities = allActivities.filter(a=>visibleDepartments(req.user.role).includes(a.department));
     const invoices = req.user.role==='operations-manager' ? await all('invoices',{filters:{client_id:`eq.${client.id}`}}) : [];
     const briefClient = {id:client.id,name:client.name,initials:client.initials,industry:client.industry,owner:client.owner,email:client.email,phone:client.phone,health:client.health,last_contact:client.last_contact,next_meeting:client.next_meeting,notes:client.notes};
-    res.json({client:briefClient,projects,tasks,activities,invoices,permissions:{projects:true,clients:visibleDepartments(req.user.role).includes('Clients'),finance:req.user.role==='operations-manager',hiring:['operations-manager','talent-manager'].includes(req.user.role),sales:['operations-manager','account-manager'].includes(req.user.role)}});
+    const salesContext = visibleDepartments(req.user.role).includes('Sales') ? {accountHealth:client.health,accountOwner:client.owner,lastContact:client.last_contact,nextMeeting:client.next_meeting,activeProjectCount:projects.filter(p=>p.status!=='Completed').length} : null;
+    res.json({client:briefClient,projects,tasks,activities,invoices,candidates:candidateRows,salesContext,permissions:{projects:true,clients:visibleDepartments(req.user.role).includes('Clients'),finance:req.user.role==='operations-manager',hiring:['operations-manager','talent-manager'].includes(req.user.role),sales:['operations-manager','account-manager'].includes(req.user.role)}});
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to assemble this client brief.'}); }
 });
 
