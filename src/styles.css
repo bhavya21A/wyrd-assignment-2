@@ -1192,3 +1192,82 @@
 .invoice-document-grid b{text-align:right;color:var(--white);font-weight:600}
 .invoice-print-copy h2{font-size:30px;letter-spacing:-1px}
 @media print{.invoice-print-copy:before{content:"WYRD STUDIO";font:800 25px Manrope;margin-bottom:20px}.invoice-print-copy h2{font:700 32px Arial;margin:0 0 26px}.invoice-document-grid{margin-top:0;padding:22px 0;border-color:#bbb;font:14px Arial}.invoice-document-grid span{color:#444}.invoice-document-grid b{color:#111}.invoice-print-total{margin-top:35px;padding:20px 0;border-color:#888;font:15px Arial}.invoice-print-total b{font:700 22px Arial}}
+
+/* Five source-inspired app launchers. All selectors stay inside the launch screen. */
+.app-launch-screen .launch-scene{width:min(360px,82vw);height:260px}
+.app-launch-screen .launch-art{position:relative;z-index:2;width:100%;height:100%;display:grid;place-items:center;color:var(--launch-accent)}
+.app-launch-screen .launch-scene-backdrop{inset:18% 16%;opacity:.75}
+.app-launch-screen .launch-progress i{animation-duration:1.4s}
+
+/* Projects — six staggered files moving through the workspace. */
+.launch-files .file-stream{position:relative;width:min(290px,72vw);height:110px;overflow:hidden}
+.launch-files .launch-file{position:absolute;bottom:25px;left:-12%;width:40px;height:50px;border-radius:4px;background:linear-gradient(110deg,color-mix(in srgb,var(--launch-accent) 85%,white),var(--launch-accent));opacity:0;transform-origin:center;animation:wyrd-file-flight 3s ease-in-out infinite;animation-delay:calc(var(--i)*.6s);box-shadow:0 8px 24px color-mix(in srgb,var(--launch-accent) 18%,transparent)}
+.launch-files .launch-file:before,.launch-files .launch-file:after{content:"";position:absolute;left:6px;height:4px;border-radius:2px;background:#172014}
+.launch-files .launch-file:before{top:8px;width:28px}.launch-files .launch-file:after{top:16px;width:18px}
+@keyframes wyrd-file-flight{0%{left:-12%;transform:scale(.15) rotate(-8deg);opacity:0}18%{opacity:1}50%{left:45%;transform:scale(1.12) rotate(0)}100%{left:105%;transform:scale(.15) rotate(8deg);opacity:0}}
+
+/* Clients — animated bicycle line drawing. */
+.launch-bike svg{display:block;width:min(310px,76vw);height:auto;overflow:visible}
+.launch-bike .bike__body,.launch-bike .bike__front,.launch-bike .bike__handlebars,.launch-bike .bike__pedals,.launch-bike .bike__pedals-spin,.launch-bike .bike__seat,.launch-bike .bike__spokes,.launch-bike .bike__spokes-spin,.launch-bike .bike__tire{animation:wyrd-bike-body 3s ease-in-out infinite;stroke:var(--launch-accent);fill:none}
+.launch-bike .bike__front{animation-name:wyrd-bike-front}.launch-bike .bike__handlebars{animation-name:wyrd-bike-handle}.launch-bike .bike__pedals{animation-name:wyrd-bike-pedals}.launch-bike .bike__pedals-spin{animation-name:wyrd-bike-pedal-spin}.launch-bike .bike__seat{animation-name:wyrd-bike-seat}.launch-bike .bike__spokes,.launch-bike .bike__tire{stroke:currentColor}.launch-bike .bike__spokes{animation-name:wyrd-bike-spokes}.launch-bike .bike__spokes-spin{animation-name:wyrd-bike-spoke-spin}.launch-bike .bike__tire{animation-name:wyrd-bike-tire}
+@keyframes wyrd-bike-body{from{stroke-dashoffset:79}33%,67%{stroke-dashoffset:0}to{stroke-dashoffset:-79}}
+@keyframes wyrd-bike-front{from{stroke-dashoffset:19}33%,67%{stroke-dashoffset:0}to{stroke-dashoffset:-19}}
+@keyframes wyrd-bike-handle{from{stroke-dashoffset:10}33%,67%{stroke-dashoffset:0}to{stroke-dashoffset:-10}}
+@keyframes wyrd-bike-pedals{from{stroke-dashoffset:-25.133}33%,67%{stroke-dashoffset:-21.991}to{stroke-dashoffset:-25.133}}
+@keyframes wyrd-bike-pedal-spin{from{transform:rotate(.1875turn)}to{transform:rotate(3.1875turn)}}
+@keyframes wyrd-bike-seat{from{stroke-dashoffset:5}33%,67%{stroke-dashoffset:0}to{stroke-dashoffset:-5}}
+@keyframes wyrd-bike-spokes{from{stroke-dashoffset:-31.416}33%,67%{stroke-dashoffset:-23.562}to{stroke-dashoffset:-31.416}}
+@keyframes wyrd-bike-spoke-spin{from{transform:rotate(0)}to{transform:rotate(3turn)}}
+@keyframes wyrd-bike-tire{from{stroke-dashoffset:56.549;transform:rotate(0)}33%{stroke-dashoffset:0;transform:rotate(.33turn)}67%{stroke-dashoffset:0;transform:rotate(.67turn)}to{stroke-dashoffset:-56.549;transform:rotate(1turn)}}
+
+/* Finance — bouncing, rotating 3D cube and its soft shadow. */
+.launch-cube{perspective:850px}
+.launch-cube .cube-shadow{position:absolute;bottom:27px;width:112px;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--launch-accent) 35%,transparent);filter:blur(13px);transform:rotateX(72deg) scale(.9);animation:wyrd-cube-shadow 2.6s .25s infinite}
+.launch-cube .cube-jumper{animation:wyrd-cube-jump 2.6s .25s infinite}
+.launch-cube .cube-spinner{animation:wyrd-cube-spin 2.6s .25s infinite}
+.launch-cube .cube-scaler{width:112px;aspect-ratio:1;animation:wyrd-cube-squash 2.6s .25s infinite}
+.launch-cube .cube-solid{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:wyrd-cube-squash 2.6s .25s infinite}
+.launch-cube .cube-solid i{position:absolute;inset:0;background:var(--launch-accent);border:1px solid color-mix(in srgb,var(--launch-accent) 60%,white);backface-visibility:visible}
+.launch-cube .cube-solid i:nth-child(1){transform:rotateX(90deg) translateZ(56px);filter:brightness(1.18)}
+.launch-cube .cube-solid i:nth-child(2){transform:rotateY(90deg) translateZ(56px);filter:brightness(.88)}
+.launch-cube .cube-solid i:nth-child(3){transform:rotateX(-90deg) translateZ(56px);filter:brightness(.72)}
+.launch-cube .cube-solid i:nth-child(4){transform:rotateY(-90deg) translateZ(56px);filter:brightness(.8)}
+.launch-cube .cube-solid i:nth-child(5){transform:translateZ(56px);filter:brightness(1.08)}
+.launch-cube .cube-solid i:nth-child(6){transform:rotateY(180deg) translateZ(56px);filter:brightness(.65)}
+@keyframes wyrd-cube-jump{0%,10%,35%,50%{transform:translateY(0)}25%{transform:translateY(-72px)}}
+@keyframes wyrd-cube-spin{0%,10%{transform:rotate(0)}30%,100%{transform:rotate(-360deg)}}
+@keyframes wyrd-cube-squash{0%,50%,60%{scale:1}10%,35%{scale:1.16 .82}25%{scale:.84 1.16}70%{scale:1 1 1.35}80%{scale:1.45 1 1.45}90%,100%{scale:1.35}}
+@keyframes wyrd-cube-shadow{0%,10%,40%,50%,60%,100%{opacity:.65;transform:rotateX(72deg) scale(.9)}25%{opacity:.25;transform:rotateX(72deg) scale(.58)}70%,100%{opacity:.8;transform:rotateX(72deg) scale(1.1)}}
+
+/* Hiring — original four-brick staircase sequence. */
+.launch-bricks svg{width:min(260px,68vw);height:auto;overflow:visible}
+.launch-bricks .brick{fill:var(--brick-fill)}
+.launch-bricks .brick--blue{--brick-fill:#3d83b9;--brick-left:#28618f;--brick-top:#70add8}
+.launch-bricks .brick--green{--brick-fill:#91bd3e;--brick-left:#6e962c;--brick-top:#b7d875}
+.launch-bricks .brick--orange{--brick-fill:#e58a32;--brick-left:#bd6420;--brick-top:#f3b56d}
+.launch-bricks .brick--red{--brick-fill:#d94d50;--brick-left:#ad3339;--brick-top:#ef8585}
+.launch-bricks .brick-group{animation:wyrd-brick-bounce 6s cubic-bezier(.37,0,.63,1) infinite}
+.launch-bricks .brick-group--1{animation-name:wyrd-brick-move-1}.launch-bricks .brick-group--2{animation-name:wyrd-brick-move-2}.launch-bricks .brick-group--3{animation-name:wyrd-brick-move-3}.launch-bricks .brick-group--4{animation-name:wyrd-brick-move-4}
+@keyframes wyrd-brick-bounce{from,12%,15%,27%,30%,42%,45%,62%,65%,77%,80%,92%,95%,to{transform:translate(0,0)}13.5%,28.5%,43.5%,63.5%,78.5%,93.5%{transform:translateY(6px)}}
+@keyframes wyrd-brick-move-1{from,4%,92%,to{transform:translate(0,0)}12%,19%,77%,84%{transform:translate(17.5px,10px)}27%,34%,62%,69%{transform:translate(35px,20px)}42%,54%{transform:translate(52.5px,30px)}}
+@keyframes wyrd-brick-move-2{from,92%,to{transform:translate(0,-47px)}4%{transform:translate(0,-87px)}8%{transform:translate(-35px,-87px)}12%,80%{transform:translate(-35px,-67px)}84%{transform:translate(-35px,-107px)}88%{transform:translate(0,-67px)}}
+@keyframes wyrd-brick-move-3{from,15%,77%,to{transform:translate(0,-47px)}19%{transform:translate(0,-87px)}23%{transform:translate(-35px,-87px)}27%,65%{transform:translate(-35px,-67px)}69%{transform:translate(-35px,-107px)}73%{transform:translate(0,-67px)}}
+@keyframes wyrd-brick-move-4{from,30%,62%,to{transform:translate(0,-47px)}34%{transform:translate(0,-87px)}38%{transform:translate(-35px,-87px)}42%,50%{transform:translate(-35px,-67px)}54%{transform:translate(-35px,-107px)}58%{transform:translate(0,-67px)}}
+
+/* Sales — sixteen metallic cuboids animate around a square path. */
+.launch-cuboids{perspective:900px}
+.launch-cuboids .cuboid-grid{position:relative;width:210px;height:210px;transform:rotateX(48deg) rotateZ(45deg);transform-style:preserve-3d}
+.launch-cuboids .launch-cuboid{--d:62px;position:absolute;left:calc((var(--n) * 25%));top:0;width:24px;height:24px;transform-style:preserve-3d;animation:wyrd-cuboid-rise 2s ease-in-out infinite;animation-delay:calc(var(--n)*-.125s);filter:hue-rotate(0deg)}
+.launch-cuboids .launch-cuboid:nth-child(n+5):nth-child(-n+8){left:75%;top:calc((var(--n) - 4)*25%)}
+.launch-cuboids .launch-cuboid:nth-child(n+9):nth-child(-n+12){left:calc((12 - var(--n))*25%);top:75%}
+.launch-cuboids .launch-cuboid:nth-child(n+13){left:0;top:calc((16 - var(--n))*25%)}
+.launch-cuboids .launch-cuboid i{position:absolute;inset:0;background:var(--launch-accent);border:1px solid color-mix(in srgb,var(--launch-accent) 50%,white);backface-visibility:visible}
+.launch-cuboids .launch-cuboid i:nth-child(1){transform:rotateX(90deg) translateZ(12px);filter:brightness(1.35)}
+.launch-cuboids .launch-cuboid i:nth-child(2){transform:rotateY(90deg) translateZ(12px);filter:brightness(.85)}
+.launch-cuboids .launch-cuboid i:nth-child(3){transform:rotateX(-90deg) translateZ(12px);filter:brightness(.72)}
+.launch-cuboids .launch-cuboid i:nth-child(4){transform:rotateY(-90deg) translateZ(12px);filter:brightness(.9)}
+.launch-cuboids .launch-cuboid i:nth-child(5){transform:translateZ(12px);filter:brightness(1.12)}
+.launch-cuboids .launch-cuboid i:nth-child(6){transform:rotateY(180deg) translateZ(12px);filter:brightness(.65)}
+@keyframes wyrd-cuboid-rise{0%,100%{transform:translateZ(16px);filter:hue-rotate(0deg)}50%{transform:translateZ(-28px);filter:hue-rotate(20deg)}}
+@media(max-width:620px){.app-launch-screen .launch-scene{height:220px}.launch-cuboids .cuboid-grid{transform:scale(.82) rotateX(48deg) rotateZ(45deg)}.launch-cube .cube-scaler{width:92px}.launch-cube .cube-solid i:nth-child(1){transform:rotateX(90deg) translateZ(46px)}.launch-cube .cube-solid i:nth-child(2){transform:rotateY(90deg) translateZ(46px)}.launch-cube .cube-solid i:nth-child(3){transform:rotateX(-90deg) translateZ(46px)}.launch-cube .cube-solid i:nth-child(4){transform:rotateY(-90deg) translateZ(46px)}.launch-cube .cube-solid i:nth-child(5){transform:translateZ(46px)}.launch-cube .cube-solid i:nth-child(6){transform:rotateY(180deg) translateZ(46px)}}
+@media(prefers-reduced-motion:reduce){.app-launch-screen .launch-art *{animation:none!important}}
