@@ -1814,7 +1814,7 @@
 .project-folder-name{font:650 13px Manrope;line-height:1.35}
 .project-folder>small{color:var(--muted);font-size:10px}
 .project-folder-progress{width:100%;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
-.project-folder-progress i{display:block;height:100%;background:#70a1ff}
+.project-folder-progress i{display:block;height:100%;background:#C8F169}
 .project-folder-foot{width:100%;display:flex;align-items:center;justify-content:space-between}
 .project-folder-foot>b{font:10px 'DM Mono';color:var(--muted)}
 @media(max-width:760px){.project-folder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}}
