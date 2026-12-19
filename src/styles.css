@@ -2651,3 +2651,42 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 
 /* Fixed navigation must not be clipped by the application shell. */
 .app-shell{overflow:visible!important}
+
+/* Use the same calm Vanta atmosphere behind the login dialog and the studio. */
+.login-overlay{position:fixed!important;isolation:isolate!important;overflow:hidden!important;background:rgba(8,9,5,.34)!important;backdrop-filter:none!important}
+.login-atmosphere{position:absolute!important;inset:0!important;z-index:0!important;overflow:hidden!important;pointer-events:none!important;filter:none!important;background:transparent!important;transform:none!important;animation:none!important}
+.login-atmosphere canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;transform:none!important;animation:none!important}
+.login-atmosphere:before,.login-atmosphere:after,.login-atmosphere>i,.login-orbit,.login-fog-canvas{display:none!important;content:none!important;background:none!important;animation:none!important;filter:none!important}
+.login-modal{position:relative!important;z-index:2!important}
+
+/* Keep the Vanta canvas full-bleed and stable; no drifting CSS fog panel. */
+.app-shell .main-area{min-height:100vh!important}
+.app-shell .dashboard-vanta{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;transform:none!important;animation:none!important}
+.app-shell .dashboard-vanta canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;animation:none!important}
+.app-shell[data-theme="light"] .dashboard-vanta{opacity:.72!important}
+
+/* Make the studio-wide summary unmistakable in dark mode. */
+.app-shell[data-theme="dark"] .os-overview-strip{background:linear-gradient(105deg,#293322 0%,#222a22 58%,#252431 100%)!important;border-color:#65764c!important;box-shadow:0 10px 30px #0003,inset 0 1px #ffffff14!important}
+.app-shell[data-theme="dark"] .os-overview-lead,.app-shell[data-theme="dark"] .os-overview-stats span{color:#e1e8d4!important}
+.app-shell[data-theme="dark"] .os-overview-stats b{color:#d9f79a!important}
+.app-shell[data-theme="dark"] .os-live-dot{background:#c8f169!important;box-shadow:0 0 0 4px #c8f16930,0 0 15px #c8f16988!important}
+
+/* Keep the Projects folder and its papers still until hover. */
+.app-shell[data-app="home"] .app-glyph-folder i{animation:none!important}
+.app-shell[data-app="home"] .app-glyph-folder{animation:none!important}
+.app-shell[data-app="home"] .app-glyph-folder i:nth-child(2){transform:rotate(-5deg) translateY(-2px)!important}
+.app-shell[data-app="home"] .app-glyph-folder i:nth-child(3){transform:rotate(5deg) translateY(-4px)!important}
+
+/* Give the collapse control its own row so it never sits on the W mark. */
+.sidebar.sidebar-collapsed .brand{position:relative!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:0 0 18px!important}
+.sidebar.sidebar-collapsed .brand .collapse{position:static!important;inset:auto!important;margin:0!important;width:34px!important;height:30px!important;background:transparent!important;border:1px solid var(--line)!important;border-radius:7px!important}
+.sidebar.sidebar-collapsed .brand .collapse svg{transform:none!important}
+.sidebar.sidebar-collapsed .brand-symbol{flex:0 0 38px!important}
+
+/* Brighter department accent controls. */
+.app-shell[data-app="projects"]{--accent:#BCE36B!important;--app-accent:#BCE36B!important}
+.app-shell[data-app="clients"]{--accent:#F18FA8!important;--app-accent:#F18FA8!important}
+.app-shell[data-app="finance"]{--accent:#62C7B5!important;--app-accent:#62C7B5!important}
+.app-shell[data-app="hiring"]{--accent:#F2B66F!important;--app-accent:#F2B66F!important}
+.app-shell[data-app="sales"]{--accent:#8F9FF5!important;--app-accent:#8F9FF5!important}
+.app-shell .primary-btn,.app-shell .landing-enter,.app-shell .landing-login{transition:background-color .2s ease,border-color .2s ease,filter .2s ease,transform .2s ease}
