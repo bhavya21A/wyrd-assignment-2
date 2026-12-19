@@ -260,7 +260,7 @@ function Login({onLogin,error,onOpenDesignSystem}) {
         if(!reduceMotion)fogEffectRef.current=window.VANTA.FOG({
           el:fogRef.current,THREE:window.THREE,mouseControls:true,touchControls:true,gyroControls:false,
           minHeight:200,minWidth:200,highlightColor:0xc8f169,midtoneColor:0xf05a9d,
-          lowlightColor:0x315d3d,baseColor:0x160f19,blurFactor:0.34, speed:1.45, zoom:1.18
+          lowlightColor:0x315d3d,baseColor:0x160f19,blurFactor:0.82, speed:0.48, zoom:0.86
         });
       }catch(error){console.warn('Wyrd fog background unavailable; using CSS atmosphere.',error);}
     })();
