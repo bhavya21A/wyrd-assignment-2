@@ -1473,3 +1473,130 @@
  .metric-card,.panel,.project-library,.project-deliverables>div,.project-task-row,.task-row,.os-work-row,.os-attention-row,.os-activity-row{transition:none}
  .metric-card:hover,.project-deliverables>div:hover,.project-task-row:hover,.task-row:hover,.os-work-row:hover,.os-attention-row:hover,.os-activity-row:hover{transform:none}
 }
+
+
+/* Wyrd: make the workspace feel like a living colour field, not a static glass UI. */
+.app-shell{background:#10120f;isolation:isolate}
+.app-shell:before,.app-shell:after{content:none}
+.main-area{isolation:isolate;background:transparent}
+.main-area:before,.main-area:after{
+ content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:48%;
+ width:110vw;height:92vh;min-width:760px;min-height:620px;filter:blur(76px);
+ opacity:.38;mix-blend-mode:screen;will-change:transform,background-position;
+}
+.main-area:before{
+ left:-22vw;top:-28vh;
+ background:
+  radial-gradient(ellipse at 22% 38%,#c8f169b8 0%,transparent 31%),
+  radial-gradient(ellipse at 65% 24%,#8b79e9b0 0%,transparent 34%),
+  radial-gradient(ellipse at 80% 78%,#ee83b1a0 0%,transparent 30%),
+  radial-gradient(ellipse at 40% 78%,#65c7b5a0 0%,transparent 33%);
+ background-size:160% 160%;
+ animation:wyrd-colour-sea 24s ease-in-out infinite alternate;
+}
+.main-area:after{
+ left:-8vw;top:18vh;width:100vw;height:110vh;opacity:.3;
+ background:
+  radial-gradient(ellipse at 18% 68%,#8a9af0b0 0%,transparent 32%),
+  radial-gradient(ellipse at 58% 36%,#e5a0c2a0 0%,transparent 34%),
+  radial-gradient(ellipse at 82% 64%,#b8dc79a0 0%,transparent 31%),
+  radial-gradient(ellipse at 46% 88%,#68b6cda0 0%,transparent 30%);
+ background-size:170% 170%;
+ animation:wyrd-colour-tide 31s ease-in-out infinite alternate;
+}
+.sidebar{background:linear-gradient(160deg,#151813d9,#10120fe8);backdrop-filter:blur(34px) saturate(165%)}
+.topbar{background:linear-gradient(90deg,#151813a8,#15181372);backdrop-filter:blur(30px) saturate(165%)}
+@keyframes wyrd-colour-sea{
+ 0%{transform:translate3d(-8vw,-5vh,0) rotate(-8deg) scale(.94);background-position:0% 20%}
+ 35%{transform:translate3d(8vw,8vh,0) rotate(5deg) scale(1.12);background-position:55% 80%}
+ 70%{transform:translate3d(15vw,-3vh,0) rotate(-3deg) scale(1.04);background-position:100% 30%}
+ 100%{transform:translate3d(-2vw,12vh,0) rotate(7deg) scale(1.16);background-position:25% 100%}
+}
+@keyframes wyrd-colour-tide{
+ 0%{transform:translate3d(8vw,8vh,0) rotate(9deg) scale(1.08);background-position:100% 0%}
+ 50%{transform:translate3d(-12vw,-7vh,0) rotate(-7deg) scale(.92);background-position:15% 85%}
+ 100%{transform:translate3d(4vw,-14vh,0) rotate(4deg) scale(1.14);background-position:80% 25%}
+}
+
+/* The app launcher is a compact row of identities: logo + typewritten name. */
+.app-shell[data-app="home"] .os-app-grid{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:9px}
+.app-shell[data-app="home"] .os-app-card{
+ min-height:76px;height:76px;padding:12px 13px;display:grid;
+ grid-template-columns:38px minmax(0,1fr) 14px;align-items:center;gap:10px;
+ border-radius:7px;background:linear-gradient(135deg,#ffffff0b,#ffffff03);
+ border-color:color-mix(in srgb,var(--app-color) 26%,#ffffff14);
+ box-shadow:inset 0 1px 0 #ffffff10,0 8px 22px #00000012;
+}
+.app-shell[data-app="home"] .os-app-card-top{display:contents}
+.app-shell[data-app="home"] .os-app-logo{
+ width:36px;height:36px;flex:0 0 36px;border-radius:9px;
+ background:color-mix(in srgb,var(--app-color) 15%,#171a16);
+ box-shadow:inset 0 1px 0 #ffffff16,0 4px 14px color-mix(in srgb,var(--app-color) 10%,transparent);
+}
+.app-shell[data-app="home"] .os-app-logo svg{width:20px;height:20px}
+.app-shell[data-app="home"] .os-app-name{font:600 10px 'DM Mono',monospace;letter-spacing:.045em;text-transform:uppercase}
+.app-shell[data-app="home"] .os-app-arrow{display:grid;place-items:center;opacity:.55}
+.app-shell[data-app="home"] .os-app-description,.app-shell[data-app="home"] .os-app-foot{display:none}
+.app-shell[data-app="home"] .os-app-card:hover{transform:translateY(-3px) scale(1.018);box-shadow:0 13px 30px #0004,0 0 22px color-mix(in srgb,var(--app-color) 16%,transparent)}
+@media(max-width:620px){.app-shell[data-app="home"] .os-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell[data-app="home"] .os-app-card{height:68px;min-height:68px;padding:10px;gap:8px}.app-shell[data-app="home"] .os-app-logo{width:33px;height:33px;flex-basis:33px}}
+
+/* Branded sign-in reveal: the W docks into the real sidebar mark and its
+   progress line becomes the sidebar's vertical spine. */
+.loading-screen--boot{
+ position:relative;overflow:hidden;isolation:isolate;gap:25px;
+ background:#0d100c;
+}
+.loading-screen--boot:before,.loading-screen--boot:after{
+ content:"";position:absolute;z-index:-1;inset:-30%;filter:blur(70px);opacity:.7;
+ background:
+  radial-gradient(ellipse at 28% 35%,#c8f16990,transparent 28%),
+  radial-gradient(ellipse at 68% 28%,#9c7deba0,transparent 32%),
+  radial-gradient(ellipse at 74% 74%,#ec82b390,transparent 28%),
+  radial-gradient(ellipse at 34% 78%,#61c9b5a0,transparent 32%);
+ animation:wyrd-boot-sea 12s ease-in-out infinite alternate;
+}
+.loading-screen--boot:after{opacity:.38;transform:rotate(28deg);animation-duration:17s;animation-direction:alternate-reverse}
+@keyframes wyrd-boot-sea{0%{transform:translate(-8%,5%) rotate(-8deg) scale(.9)}50%{transform:translate(9%,-5%) rotate(8deg) scale(1.12)}100%{transform:translate(-2%,8%) rotate(-3deg) scale(1.04)}}
+.loading-screen--boot .loader-mark{
+ font:800 76px/1 Manrope;color:#e9f8cf;letter-spacing:-8px;
+ text-shadow:0 0 24px #c8f16966,0 0 70px #a7e77c55;
+ animation:wyrd-boot-mark 1.8s ease-in-out infinite alternate;
+}
+.loading-screen--boot .loader-track{width:min(38vw,300px);height:3px;border-radius:9px;background:#ffffff24;box-shadow:0 0 24px #c8f16922}
+.loading-screen--boot .loader-track span{width:42%;border-radius:9px;background:linear-gradient(90deg,#c8f169,#a3e3bb,#a99af1,#f08cb6);box-shadow:0 0 18px #c8f16988;animation:load 1.35s ease-in-out infinite}
+.loading-screen--boot .loader-atmosphere{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#ffffff08,transparent 42%);pointer-events:none}
+@keyframes wyrd-boot-mark{from{transform:scale(.94);filter:blur(.2px)}to{transform:scale(1.06);filter:drop-shadow(0 0 18px #c8f16988)}}
+.entry-transition{position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;background:#0d100c;animation:wyrd-entry-fade 1.9s ease forwards}
+.entry-atmosphere{position:absolute;inset:-28%;filter:blur(74px);opacity:.72;
+ background:
+  radial-gradient(ellipse at 24% 36%,#c8f1699c,transparent 29%),
+  radial-gradient(ellipse at 68% 28%,#9b83e9a8,transparent 32%),
+  radial-gradient(ellipse at 76% 76%,#ed83b2a0,transparent 29%),
+  radial-gradient(ellipse at 35% 78%,#64c7b5a0,transparent 32%);
+ animation:wyrd-boot-sea 1.9s ease-in-out both;
+}
+.entry-w{position:absolute;left:50%;top:50%;width:88px;height:88px;display:grid;place-items:center;
+ color:#efffd8;font:800 82px/1 Manrope;letter-spacing:-8px;text-shadow:0 0 24px #c8f169aa,0 0 80px #9fdc85;
+ transform:translate(-50%,-50%) scale(1.5);animation:wyrd-w-dock 1.82s cubic-bezier(.72,0,.18,1) forwards;
+}
+@keyframes wyrd-w-dock{
+ 0%{transform:translate(-50%,-50%) scale(1.5);filter:blur(0);opacity:1}
+ 58%{transform:translate(calc(-50% + var(--dock-x,0px)*.72),calc(-50% + var(--dock-y,0px)*.72)) scale(calc(1.5 - (1.5 - var(--dock-scale,.4))*.72));filter:blur(0);opacity:1}
+ 100%{transform:translate(calc(-50% + var(--dock-x,0px)),calc(-50% + var(--dock-y,0px))) scale(var(--dock-scale,.4));filter:blur(.2px);opacity:1}
+}
+.entry-track{position:absolute;left:50%;top:68%;width:min(44vw,480px);height:3px;border-radius:10px;
+ background:linear-gradient(90deg,#c8f169,#8dd8bb,#a99af1,#f08cb6);box-shadow:0 0 24px #a8df9b99;
+ transform:translateX(-50%);animation:wyrd-track-dock 1.82s cubic-bezier(.72,0,.18,1) forwards;overflow:hidden}
+.entry-track i{display:block;width:100%;height:100%;background:linear-gradient(90deg,transparent,#ffffffb8,transparent);animation:wyrd-track-glint .65s ease-in-out infinite}
+@keyframes wyrd-track-dock{
+ 0%{left:50%;top:68%;width:min(44vw,480px);height:3px;transform:translateX(-50%);border-radius:10px}
+ 62%{left:calc(50% + (var(--rail-x,250px) - 50vw)*.78);top:18%;width:calc(3px + (min(44vw,480px) - 3px)*.22);height:82vh;transform:translateX(-50%);border-radius:8px}
+ 100%{left:var(--rail-x,250px);top:0;width:2px;height:100vh;transform:translateX(-50%);border-radius:0}
+}
+@keyframes wyrd-track-glint{0%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+@keyframes wyrd-entry-fade{0%,82%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .main-area:before,.main-area:after,.loading-screen--boot:before,.loading-screen--boot:after,.entry-atmosphere,.entry-w,.entry-track,.entry-track i{animation:none!important}
+ .entry-transition{display:none}
+ .loading-screen--boot .loader-mark{animation:none}
+}
