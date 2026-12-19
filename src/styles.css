@@ -2700,3 +2700,11 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .app-shell[data-app="home"] .department-logo-image{display:block;width:76px;height:76px;flex:0 0 76px;background-image:url('/department-marks.webp');background-size:200% 200%;background-repeat:no-repeat;object-fit:initial;filter:drop-shadow(0 7px 7px #0002);transform:translateY(0);transition:transform .2s ease}
 .app-shell[data-app="home"] .os-app-card:hover .department-logo-image{transform:translateY(-4px) scale(1.035)}
 .app-shell[data-theme="light"] .department-logo-image{filter:drop-shadow(0 6px 7px #46513a20)}
+
+/* Design-system screen contract */
+.ds-screen-contract{margin:26px 0 18px;padding:22px 24px;background:var(--surface-raised,#20211C);border:1px solid var(--border,#30312B);border-radius:8px}
+.ds-screen-contract>.eyebrow{display:block;margin-bottom:14px;color:var(--text-muted,#8E9085);font:500 10px 'DM Mono',monospace;letter-spacing:.1em}
+.ds-screen-contract ul{margin:0;padding-left:19px;display:grid;gap:12px;color:var(--text-secondary,#B9BAAF);line-height:1.65}
+.ds-screen-contract li{padding-left:4px}
+.ds-screen-contract li b{color:var(--text-primary,#F0F0E9)}
+@media(max-width:560px){.ds-screen-contract{padding:17px 16px}.ds-screen-contract ul{padding-left:17px}}
