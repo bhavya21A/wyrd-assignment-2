@@ -1761,3 +1761,30 @@
 .login-fog-canvas{opacity:1}
 .login-atmosphere:after{background:linear-gradient(125deg,rgba(215,255,69,.14),transparent 32%,rgba(243,232,91,.16) 66%,rgba(120,184,42,.12));mix-blend-mode:screen}
 .login-modal{box-shadow:0 30px 120px #000c,0 0 70px rgba(215,255,69,.12),0 0 90px rgba(243,232,91,.1)}
+
+
+/* More visible animated colour field behind the authenticated dashboard. */
+.app-shell{position:relative;isolation:isolate;overflow:hidden}
+.app-shell::before{
+  content:"";
+  position:fixed;
+  inset:-24%;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 24%,rgba(215,255,69,.20),transparent 34%),
+    radial-gradient(ellipse at 78% 28%,rgba(243,232,91,.17),transparent 33%),
+    radial-gradient(ellipse at 62% 82%,rgba(120,184,42,.16),transparent 38%),
+    radial-gradient(ellipse at 5% 88%,rgba(215,255,69,.10),transparent 30%);
+  filter:blur(34px);
+  opacity:.95;
+  animation:wyrd-dashboard-colour-drift 19s ease-in-out infinite alternate;
+}
+@keyframes wyrd-dashboard-colour-drift{
+  0%{transform:translate3d(-2.5%,1.5%,0) scale(.98) rotate(-2deg)}
+  50%{transform:translate3d(2%, -1%,0) scale(1.04) rotate(1deg)}
+  100%{transform:translate3d(-1%,2%,0) scale(1.01) rotate(3deg)}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell::before{animation:none}
+}
