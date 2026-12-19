@@ -215,24 +215,17 @@ function App() {
   </div>;
 }
 function EntryTransition({onComplete}) {
-  const markRef=useRef(null);
-  const railRef=useRef(null);
   useEffect(()=>{
-    const target=document.querySelector('.sidebar .brand-symbol');
-    if(target){
-      const rect=target.getBoundingClientRect();
-      const dx=rect.left+rect.width/2-window.innerWidth/2;
-      const dy=rect.top+rect.height/2-window.innerHeight/2;
-      const scale=Math.max(.24,Math.min(.48,rect.width/88));
-      markRef.current?.style.setProperty('--dock-x',dx+'px');
-      markRef.current?.style.setProperty('--dock-y',dy+'px');
-      markRef.current?.style.setProperty('--dock-scale',String(scale));
-      railRef.current?.style.setProperty('--rail-x',(rect.left+rect.width/2)+'px');
-    }
-    const timer=window.setTimeout(onComplete,1050);
+    const timer=window.setTimeout(onComplete,1650);
     return()=>window.clearTimeout(timer);
   },[onComplete]);
-  return <div className="entry-transition" aria-hidden="true"><div className="entry-atmosphere"/><div className="entry-w" ref={markRef}>W</div><div className="entry-track" ref={railRef}><i/></div></div>;
+  return <div className="entry-transition" aria-hidden="true">
+    <svg className="entry-cutout" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <defs><mask id="entry-w-cutout"><rect width="1000" height="1000" fill="white"/><text className="entry-cutout-letter" x="500" y="640" textAnchor="middle" fill="black">W</text></mask></defs>
+      <rect width="1000" height="1000" fill="#11120f" mask="url(#entry-w-cutout)"/>
+    </svg>
+    <div className="entry-atmosphere"/>
+  </div>;
 }
 function Login({onLogin,error,onOpenDesignSystem}) {
   const [modalOpen,setModalOpen]=useState(false);
@@ -365,7 +358,7 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
           const kind=app.name.toLowerCase();
           return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)} aria-label={'Open '+app.name}>
             <span className={'os-app-logo os-app-logo--'+kind} aria-hidden="true">
-              {kind==='projects'?<span className="app-glyph-folder"><i/><i/><i/></span>:
+              {kind==='projects'?<span className="app-glyph-folder"><i/><i/><i/><b className="app-glyph-folder-front"/></span>:
                kind==='finance'?<span className="app-glyph-wallet"><i/></span>:
                kind==='sales'?<span className="app-glyph-sales"><i/><i/><i/><b/></span>:
                kind==='clients'?<span className="app-glyph-clients"><i/><i/></span>:
@@ -409,8 +402,8 @@ function ClientCall({data,clients,onOpen,note,setNote,onSave,saving,role,onUpdat
   const developer=role==='developer';
   const tabs=developer?['Overview','Product & technical','Questions','Activity']:role==='operations-manager'?['Overview','Projects','Finance','People & sales','Activity']:role==='account-manager'?['Overview','Projects','Sales','Questions','Activity']:role==='talent-manager'?['Overview','Projects','People','Questions','Activity']:['Overview','Projects','Questions','Activity'];
   useEffect(()=>{if(!tabs.includes(tab))setTab('Overview');},[role]);
-  if(!clients.length)return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">CLIENT INTELLIGENCE</div><h1>Before the client call<span className="heading-period">.</span></h1><p>Prepare for a useful conversation about the work.</p></div></div><div className="panel empty-state">No client-linked projects are available to your role yet.</div></div>;
-  if(!current)return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">CLIENT INTELLIGENCE</div><h1>Before the client call<span className="heading-period">.</span></h1><p>{developer?'Product context, delivery status and decisions to clarify.':'The relationship, the work and what needs a decision.'}</p></div></div><div className="panel loading-panel">Gathering client context…</div></div>;
+  if(!clients.length)return <div className="page-stack client-intelligence"><div className="page-heading"><div><div className="eyebrow">CLIENT INTELLIGENCE</div><h1>Before the client call<span className="heading-period">.</span></h1><p>Prepare for a useful conversation about the work.</p></div></div><div className="panel empty-state">No client-linked projects are available to your role yet.</div></div>;
+  if(!current)return <div className="page-stack client-intelligence"><div className="page-heading"><div><div className="eyebrow">CLIENT INTELLIGENCE</div><h1>Before the client call<span className="heading-period">.</span></h1><p>{developer?'Product context, delivery status and decisions to clarify.':'The relationship, the work and what needs a decision.'}</p></div></div><div className="panel loading-panel">Gathering client context…</div></div>;
   const c=current.client;
   const projects=current.projects||[], tasks=current.tasks||[], activities=current.activities||[], invoices=current.invoices||[];
   const messages=current.messages||[];
@@ -432,7 +425,7 @@ function ClientCall({data,clients,onOpen,note,setNote,onSave,saving,role,onUpdat
     'Are there new needs, opportunities or stakeholders to include?',
     'What does a successful next step look like for the client?'
   ];
-  return <div className="page-stack">
+  return <div className="page-stack client-intelligence">
     <div className="page-heading"><div><div className="eyebrow">{developer?'PRODUCT DISCUSSION / PRE-CALL BRIEF':'CLIENT INTELLIGENCE / PRE-CALL BRIEF'}</div><h1>{developer?'Build the right thing.':'Know before'}<br/><em>{developer?'Ask the right questions.':'you go in.'}</em></h1><p>{developer?'A practical brief for discussing the live product, requested changes and technical decisions.':'A connected view of the relationship, delivery and decisions.'}</p></div><span className="count-stamp">{projects.length}<small>LINKED PROJECTS</small></span></div>
     <div className="client-selector"><span className="eyebrow">CLIENT / PROJECT</span><select value={clientId} onChange={e=>setClientId(e.target.value)}>{clients.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select><span className="client-selector-meta"><Status>{c.health||'Healthy'}</Status><span>Lead: <b>{c.owner||'Unassigned'}</b></span></span></div>
     <div className="client-hero"><div className="client-monogram">{c.initials||c.name.slice(0,2).toUpperCase()}</div><div className="client-identity"><span className="eyebrow">{(c.industry||'CLIENT').toUpperCase()} / {developer?'PRODUCT PARTNER':'CLIENT ACCOUNT'}</span><h2>{c.name}</h2><div className="client-contact"><span><Mail size={13}/>{c.email||'No email recorded'}</span><span><Clock3 size={13}/>Last contact {c.last_contact||'Not recorded'}</span></div></div><div className="next-call"><span className="eyebrow">{developer?'DISCUSSION FOCUS':'NEXT SCHEDULED CALL'}</span><b>{developer?'Product changes & scope':c.next_meeting||'Not scheduled'}</b><small>{developer?'Confirm priorities before estimating':'Workspace meeting details'}</small></div></div>
