@@ -110,6 +110,7 @@ app.get('/api/brief/clients/:id', auth, async (req,res) => {
       ['operations-manager','talent-manager'].includes(req.user.role) ? all('candidates') : Promise.resolve([])
     ]);
     const projects = filterDepartment(allProjects,req.user.role);
+    if (!projects.length) return res.status(403).json({error:'No project access for this client.'});
     const projectIds = projects.map(p=>p.id);
     const tasks = filterDepartment(allTasks,req.user.role).filter(t=>projectIds.includes(t.project_id));
     const activities = allActivities.filter(a=>visibleDepartments(req.user.role).includes(a.department));
@@ -158,6 +159,10 @@ app.post('/api/clients/:id/notes', auth, async (req,res) => {
   try {
     const client = await one('clients',{id:`eq.${req.params.id}`});
     if (!client) return res.status(404).json({error:'Client not found'});
+    if (req.user.role==='developer') {
+      const linkedProject = await one('projects',{client_id:`eq.${client.id}`,department:'eq.Projects'},'id');
+      if (!linkedProject) return res.status(403).json({error:'No project access for this client.'});
+    }
     const note = String(req.body.note || '').trim();
     if (!note || note.length > 1000) return res.status(400).json({error:'Add a note under 1000 characters.'});
     const noteDepartment = req.user.role==='developer' ? 'Projects' : 'Clients';
