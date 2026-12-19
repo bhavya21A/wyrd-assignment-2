@@ -14,11 +14,11 @@ Colour is an orientation tool, not an access-control mechanism. Permissions are 
 
 | Department | Colour | Hex |
 |---|---|---|
-| Projects | Acid pistachio | `#C8F169` |
-| Clients | Pink | `#F08CB6` |
-| Finance | Money green | `#79C99A` |
-| Hiring | Warm gold | `#EBCB69` |
-| Sales | Periwinkle blue | `#929BFA` |
+| Projects | Acid pistachio | `#BCE36B` |
+| Clients | Soft coral pink | `#F18FA8` |
+| Finance | Turquoise | `#62C7B5` |
+| Hiring | Warm amber | `#F2B66F` |
+| Sales | Periwinkle | `#8F9FF5` |
 
 Department colours identify navigation, metrics, activity and related context. Do not reuse them arbitrarily for status meaning.
 
@@ -49,25 +49,42 @@ The role accent is used for role-level cues on the shared home surface. Inside a
 | Warning | `#E6C66A` |
 | Critical | `#ED927B` |
 
-Core CSS variables live in `src/styles.css`. Department definitions live near the top of `src/App.jsx`; role access lists are also defined by the API in `server/index.js`. Each application has a distinct launch animation built from CSS shapes and its own accent colour.
+Core CSS variables live in `src/styles.css`. Department definitions live near the top of `src/App.jsx`; role access lists are also defined by the API in `server/index.js`. Each application has a distinct launch animation built from CSS shapes and its own accent colour. Font files are loaded from Google Fonts in `index.html`; the current families are Space Grotesk, Inter, DM Mono and Source Serif 4.
 
 ## 5. Typography
 
 | Purpose | Typeface | Use |
 |---|---|---|
-| Display | Manrope, 700–800 | Landing and editorial headlines |
-| Page heading | Manrope, 700 | Page titles |
-| Section heading | Manrope, 600 | Panel and section hierarchy |
-| Body/interface | DM Sans, 400–600 | Descriptions, controls and data |
-| Utility | DM Mono, 400–500 | Labels, metadata, dates and compact details |
+| Display | Space Grotesk, 700–800 | Landing and editorial headlines, brand and hero moments |
+| Page heading | Space Grotesk, 700 | Page titles and workspace headings |
+| Section heading | Space Grotesk, 600 | Panel and section hierarchy |
+| Body/interface | Inter, 400–800 | Descriptions, controls, forms, tables and data |
+| Utility | DM Mono, 400–500 | Labels, metadata, dates, indices and compact details |
+| Editorial accent | Source Serif 4, 400–600 | Selective serif emphasis and editorial contrast |
 
 Keep utility labels short and legible. Avoid using display typography for dense data.
 
-## 6. Spacing rhythm
+## 6. Theme modes
+
+The workspace supports dark and light themes. The department accent remains the same in both modes; only neutral surfaces, borders and text values change.
+
+| Token | Dark | Light |
+|---|---|---|
+| Canvas | `#11120F` | `#F4F3ED` |
+| Primary surface | `#191A16` | `#FFFFFF` |
+| Raised surface | `#20211C` | `#EEEE E7` |
+| Border | `#30312B` | `#DEDED4` |
+| Primary text | `#F0F0E9` | `#24261F` |
+| Secondary text | `#B9BAAF` | `#5D6057` |
+| Muted text | `#8E9085` | `#77796F` |
+
+Use theme-aware variables rather than hard-coding a dark surface or text colour into a component. In-app department navigation uses a high-contrast label colour in each mode, while the active state retains the department accent.
+
+## 7. Spacing rhythm
 
 The reference scale is 4, 8, 12, 16, 24, 32, 48 and 64 pixels. Use the scale to create consistent gaps and padding. Existing component-specific spacing is expressed in CSS and has not yet been extracted into a token package.
 
-## 7. Surfaces, shape and layout
+## 8. Surfaces, shape and layout
 
 - Canvas: `#11120F`; primary panels: `#191A16`; raised surfaces: `#20211C`.
 - Thin borders separate content; avoid decorative heavy outlines.
@@ -76,15 +93,15 @@ The reference scale is 4, 8, 12, 16, 24, 32, 48 and 64 pixels. Use the scale to 
 - Prioritise readable metrics, task queues, tables and activity over decoration.
 - Dense data regions may scroll horizontally on narrow screens.
 
-## 8. Status language
+## 9. Status language
 
 Status colours are semantic and consistent: green for complete/healthy, pistachio for active work, lilac for waiting, saffron for warnings and warm red/orange for blocked or critical states. Always pair colour with a readable text label and indicator; never rely on colour alone.
 
-## 9. Components
+## 10. Components
 
 Components are individual reusable interface elements. They solve one focused interaction need and should be built from the foundations above. Each documented component should eventually include its purpose, anatomy, variants, states, accessibility requirements, responsive behaviour, do/don't examples and implementation reference.
 
-## 10. Reusable component vocabulary
+## 11. Reusable component vocabulary
 
 The current documented UI vocabulary includes:
 
@@ -99,24 +116,37 @@ The current documented UI vocabulary includes:
 
 These are currently implemented as shared styling conventions and reusable React helpers/patterns in `src/App.jsx` and `src/styles.css`. They are not yet a separately published component package.
 
-## 11. Patterns
+## 12. Motion and interaction
+
+Motion should communicate state and preserve the character of each workspace without getting in the way of work.
+
+- **Welcome reveal:** a slow, cinematic logo zoom and lime-green glow settle into a translucent blurred layer, revealing the landing page beneath. Do not add a dark full-screen overlay.
+- **Department launch:** each app has its own short, bespoke launch scene and then transitions into its workspace.
+- **Project folders:** preserve the folder-opening movement and the animated paper layers. Pointer-following tilt is intentionally disabled; hover lift and folder personality remain.
+- **Project dialog:** the project media/deliverables library opens in a viewport-centred dialog. Render the dialog at the document level so transformed workspace ancestors cannot redefine its fixed-position containing block.
+- **Profile popover:** clicking the account avatar opens a compact account panel; outside click and Escape dismiss it. Save feedback must distinguish success from validation or server errors.
+- **Reduced motion:** respect `prefers-reduced-motion` and avoid making animation the only way to understand a state.
+
+## 13. Patterns
 
 Patterns combine components into repeatable solutions to user tasks. Wyrd's documented patterns include:
 
-- Authentication: fields, validation, error feedback and recovery.
+- Authentication and account settings: username/password sign-in, field validation, profile editing, current-password confirmation for account changes and optional password change.
 - Search and filtering: query input, filters, result count, empty state and clear action.
 - Task management: task row, owner, due date, status control and activity update.
+- Project library: animated folder trigger, viewport-centred dialog, project metadata and linked deliverables.
+- Account menu: avatar trigger, identity summary, editable profile fields, password controls and sign-out.
 - Client briefing: client selector, context, project signals, questions and notes.
 - Pagination and data tables: page size, range, navigation, loading and empty states.
 - Approval workflow: review status, reviewer, feedback, decision and audit trail.
 
 A pattern should describe the sequence, behaviour, permissions, edge cases and recovery—not only its appearance.
 
-## 12. Guidelines
+## 13. Guidelines
 
 Use clear language, accessible contrast, visible keyboard focus, labelled controls, meaningful empty/error/loading states and responsive layouts. Never use colour alone to communicate status. Check role permissions at the API, not only by hiding navigation. Document the expected behaviour and any known limitations beside each component or pattern.
 
-## 13. Responsive behaviour
+## 14. Responsive behaviour
 
 - **Desktop:** full workspace shell, sidebar, top bar and multi-column dashboards.
 - **Tablet:** multi-column briefing and component layouts collapse into simpler stacks around 800px.
@@ -125,7 +155,7 @@ Use clear language, accessible contrast, visible keyboard focus, labelled contro
 
 Respect reduced-motion preferences. Interactive controls should provide hover, focus, selected and disabled feedback where relevant.
 
-## 14. Component playground
+## 15. Component playground
 
 The in-app playground is a visual experiment area for a button, status tag and metric card. It lets a user change the preview component, accent colour, label, corner radius, density and (for buttons) primary/secondary style.
 
@@ -142,9 +172,9 @@ The in-app playground is a visual experiment area for a button, status tag and m
 
 The playground is a visual sandbox, not a code editor, component registry or one-click publish tool.
 
-## 15. Source locations
+## 16. Source locations
 
-- `src/App.jsx` — department configuration, role-aware app shell, pages, shared UI helpers, design-system documentation and playground.
+- `src/App.jsx` — department configuration, role-aware app shell, pages, shared UI helpers, viewport-level project dialog, profile settings, design-system documentation and playground.
 - `src/styles.css` — foundation variables, component styles, responsive rules and motion.
 - `server/index.js` — role definitions and API-side department permissions.
 - `server/db.js` — Supabase data access, password hashing and initial demo data.
