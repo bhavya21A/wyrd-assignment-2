@@ -75,7 +75,7 @@ function AppLaunchScreen({department}) {
 function App() {
   const [siteIntro,setSiteIntro]=useState(true);
   // Keep the final translucent green-glass atmosphere over the landing page.
-  const [token,setToken]=useState(localStorage.getItem('wyrd-token')||'');
+  const [token,setToken]=useState('');
   const [user,setUser]=useState(null);
   const [dashboard,setDashboard]=useState(null);
   const [page,setPage]=useState('Home');
@@ -118,7 +118,9 @@ function App() {
     } catch(e) { setError(e.message); setToken(''); setUser(null); setDashboard(null); localStorage.removeItem('wyrd-token'); }
     finally {setLoading(false);}
   }
-  useEffect(()=>{load();},[]);
+  // Require an explicit sign-in on every fresh page load. Never restore an old
+  // browser token as an automatic login.
+  useEffect(()=>{localStorage.removeItem('wyrd-token');setLoading(false);},[]);
   useEffect(()=>{if(searchOpen)searchInputRef.current?.focus();},[searchOpen]);
   useEffect(()=>{
     const onShortcut=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearchOpen(true);setUpdatesOpen(false);}if(e.key==='Escape'){setSearchOpen(false);setUpdatesOpen(false);}};
@@ -151,7 +153,6 @@ function App() {
         tasks:[],projects:[],clients:[],invoices:[],candidates:[],activities:[],opportunities:[]
       };
       setEntryTransition(true);
-      localStorage.setItem('wyrd-token',data.token);
       setToken(data.token);
       setUser(data.user);
       setDashboard(initialWorkspace);
