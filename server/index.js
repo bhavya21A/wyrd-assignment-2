@@ -91,7 +91,7 @@ app.get('/api/dashboard', auth, async (req,res) => {
 });
 
 app.get('/api/brief/clients', auth, async (req,res) => {
-  if (!['operations-manager','creative-editor','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Client access denied'});
+  if (!['operations-manager','creative-editor','account-manager','developer'].includes(req.user.role)) return res.status(403).json({error:'Client access denied'});
   try {
     const projects = filterDepartment(await all('projects'),req.user.role);
     const ids = [...new Set(projects.map(p=>p.client_id).filter(Boolean))];
@@ -100,7 +100,7 @@ app.get('/api/brief/clients', auth, async (req,res) => {
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to load briefing clients.'}); }
 });
 app.get('/api/brief/clients/:id', auth, async (req,res) => {
-  if (!['operations-manager','creative-editor','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Client brief access denied'});
+  if (!['operations-manager','creative-editor','account-manager','developer'].includes(req.user.role)) return res.status(403).json({error:'Client brief access denied'});
   try {
     const client = await one('clients',{id:`eq.${req.params.id}`});
     if (!client) return res.status(404).json({error:'Client not found'});
