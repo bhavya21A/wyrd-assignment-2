@@ -229,7 +229,7 @@ function EntryTransition({onComplete}) {
       markRef.current?.style.setProperty('--dock-scale',String(scale));
       railRef.current?.style.setProperty('--rail-x',(rect.left+rect.width/2)+'px');
     }
-    const timer=window.setTimeout(onComplete,1900);
+    const timer=window.setTimeout(onComplete,1050);
     return()=>window.clearTimeout(timer);
   },[onComplete]);
   return <div className="entry-transition" aria-hidden="true"><div className="entry-atmosphere"/><div className="entry-w" ref={markRef}>W</div><div className="entry-track" ref={railRef}><i/></div></div>;
@@ -288,7 +288,7 @@ function Login({onLogin,error,onOpenDesignSystem}) {
     </section>
     <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span className="landing-footer-links"><button type="button" onClick={onOpenDesignSystem}>Design system <ArrowUpRight size={13}/></button><span>BUILT FOR WORK IN MOTION <b>↗</b></span></span></footer>
     {modalOpen&&<div className="login-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
-      <div className="login-atmosphere" aria-hidden="true"><div className="login-fog-canvas" ref={fogRef}/><span className="login-orbit login-orbit--one"/><span className="login-orbit login-orbit--two"/></div>
+      <div className="login-atmosphere" aria-hidden="true"/>
       <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
         <button className="login-close icon-btn" onClick={()=>setModalOpen(false)} aria-label="Close login"><X size={18}/></button>
         <div className="login-modal-mark">w.</div>
