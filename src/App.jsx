@@ -12,11 +12,11 @@ import {
 
 const API = '/api';
 const departments = [
-  {name:'Projects',color:'#C8F169',icon:FolderKanban,mark:'01'},
-  {name:'Clients',color:'#F08CB6',icon:Users,mark:'02'},
-  {name:'Finance',color:'#79C99A',icon:Wallet,mark:'03'},
-  {name:'Hiring',color:'#EBCB69',icon:UserRoundSearch,mark:'04'},
-  {name:'Sales',color:'#929BFA',icon:ArrowUpRight,mark:'05'}
+  {name:'Projects',color:'#BCE36B',icon:FolderKanban,mark:'01'},
+  {name:'Clients',color:'#F18FA8',icon:Users,mark:'02'},
+  {name:'Finance',color:'#62C7B5',icon:Wallet,mark:'03'},
+  {name:'Hiring',color:'#F2B66F',icon:UserRoundSearch,mark:'04'},
+  {name:'Sales',color:'#8F9FF5',icon:ArrowUpRight,mark:'05'}
 ];
 const statusClass = s => ({'Blocked':'blocked','Overdue':'blocked','At risk':'blocked','Needs attention':'warning','Waiting on client':'waiting','In progress':'progress','In review':'review','Done':'done','Paid':'done','Healthy':'healthy','Due soon':'warning','Needs review':'warning','Pending':'waiting'}[s] || 'neutral');
 const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n || 0);
@@ -98,7 +98,7 @@ function App() {
   const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
   const dashboardFogRef=useRef(null);
   const [theme,setTheme]=useState(()=>localStorage.getItem('wyrd-theme')||'dark');
-  useEffect(()=>{if(!user||!dashboardFogRef.current)return;let effect;try{effect=FOG({el:dashboardFogRef.current,THREE,mouseControls:false,touchControls:false,gyroControls:false,highlightColor:0xC8F169,midtoneColor:0x9B85E5,lowlightColor:0x79C99A,baseColor:theme==='light'?0xF1F3E9:0x11120F,blurFactor:0.62,speed:0.85,zoom:0.82});}catch(e){console.warn(e);}return()=>effect&&effect.destroy();},[user,theme]);
+  useEffect(()=>{if(!user||!dashboardFogRef.current)return;let effect;try{effect=FOG({el:dashboardFogRef.current,THREE,mouseControls:false,touchControls:false,gyroControls:false,highlightColor:theme==='light'?0x69BFEA:0xC8F169,midtoneColor:theme==='light'?0x879AF0:0x9B85E5,lowlightColor:theme==='light'?0xA7D9A2:0x79C99A,baseColor:theme==='light'?0xE8EEE3:0x11120F,blurFactor:0.48,speed:0.72,zoom:1.08,scale:1.15,scaleMobile:1.05});}catch(e){console.warn(e);}return()=>effect&&effect.destroy();},[user,theme]);
   function toggleTheme(){setTheme(current=>{const next=current==='dark'?'light':'dark';localStorage.setItem('wyrd-theme',next);return next;});}
   const role=user?.role || 'creative-editor';
   const allowed=dashboard?.role?.departments || (role==='creative-editor'?['Projects','Clients']:departments.map(d=>d.name));
@@ -239,7 +239,7 @@ function Login({onLogin,error,onOpenDesignSystem}) {
   const [busy,setBusy]=useState(false);
   const [formError,setFormError]=useState('');
   const fogRef=useRef(null);
-  useEffect(()=>{if(!modalOpen||!fogRef.current)return;let effect;try{effect=FOG({el:fogRef.current,THREE,mouseControls:false,touchControls:false,gyroControls:false,highlightColor:0xC8F169,midtoneColor:0x9B85E5,lowlightColor:0x79C99A,baseColor:0x11120F,blurFactor:0.58,speed:1.05,zoom:0.78});}catch(e){console.warn(e);}return()=>effect&&effect.destroy();},[modalOpen]);
+  useEffect(()=>{if(!modalOpen||!fogRef.current)return;let effect;try{effect=FOG({el:fogRef.current,THREE,mouseControls:false,touchControls:false,gyroControls:false,highlightColor:0xC8F169,midtoneColor:0x9B85E5,lowlightColor:0x79C99A,baseColor:0x11120F,blurFactor:0.48,speed:0.72,zoom:1.08,scale:1.15,scaleMobile:1.05});}catch(e){console.warn(e);}return()=>effect&&effect.destroy();},[modalOpen]);
   useEffect(()=>{
     if(!modalOpen)return;
     const closeOnEscape=e=>{if(e.key==='Escape')setModalOpen(false);};
