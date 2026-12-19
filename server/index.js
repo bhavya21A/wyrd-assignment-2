@@ -292,6 +292,23 @@ app.patch('/api/tasks/:id', auth, async (req,res) => {
     res.json(rows[0]||{...task,status:req.body.status});
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to update task.'}); }
 });
+app.post('/api/tasks', auth, async (req,res) => {
+  if (!visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Projects access denied'});
+  try {
+    const title=String(req.body.title||'').trim();
+    const projectId=String(req.body.project_id||'');
+    const dueDate=String(req.body.due_date||'');
+    const owner=String(req.body.owner||req.user.name).trim().slice(0,80);
+    const priority=['Low','Normal','High','Urgent'].includes(req.body.priority)?req.body.priority:'Normal';
+    if(!title||title.length>160||!projectId||!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return res.status(400).json({error:'Add a title, project and due date.'});
+    const project=await one('projects',{id:'eq.'+projectId,department:'eq.Projects'});
+    if(!project)return res.status(404).json({error:'Project not found.'});
+    const task={id:randomUUID(),title,department:'Projects',status:'Open',due_date:dueDate,owner,priority,project_id:project.id};
+    const rows=await insert('tasks',task);
+    await insert('activities',{id:randomUUID(),client_id:project.client_id,type:'project',title:'New deliverable added',detail:title+' added to '+project.name+'.',happened_at:new Date().toISOString(),department:'Projects'});
+    res.status(201).json(rows[0]||task);
+  } catch(error){console.error(error);res.status(500).json({error:'Unable to add deliverable.'});}
+});
 app.post('/api/clients/:id/notes', auth, async (req,res) => {
   if (!visibleDepartments(req.user.role).includes('Clients') && !visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Workspace access denied'});
   try {
