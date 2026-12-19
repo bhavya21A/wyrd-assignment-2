@@ -184,7 +184,7 @@ app.patch('/api/invoices/:id', auth, async (req,res) => {
     const invoice=await one('invoices',{id:`eq.${req.params.id}`});
     if(!invoice)return res.status(404).json({error:'Invoice not found.'});
     const rows=await update('invoices',{id:`eq.${invoice.id}`},{status});
-    await insert('activities',{id:randomUUID(),client_id:invoice.client_id,type:'finance',title:'Invoice status changed',detail invoice:number,detail:'Invoice '+invoice.number+' marked '+status+' by '+req.user.name+'.',happened_at:new Date().toISOString(),department:'Finance'});
+    await insert('activities',{id:randomUUID(),client_id:invoice.client_id,type:'finance',title:'Invoice status changed',detail:'Invoice '+invoice.number+' marked '+status+' by '+req.user.name+'.',happened_at:new Date().toISOString(),department:'Finance'});
     res.json(rows[0]||{...invoice,status});
   }catch(error){console.error(error);res.status(500).json({error:'Unable to update invoice.'});}
 });
