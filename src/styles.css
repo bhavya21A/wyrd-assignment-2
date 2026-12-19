@@ -1755,9 +1755,9 @@
 @media(prefers-reduced-motion:reduce){.login-fog-canvas{display:none}}
 
 
-/* Saturated lime + pink fog atmosphere; keep the background vivid instead of grey. */
-.login-overlay{background:rgba(8,7,12,.38);backdrop-filter:blur(5px)}
-.login-atmosphere{background:radial-gradient(ellipse at 20% 28%,rgba(200,241,105,.48),transparent 42%),radial-gradient(ellipse at 78% 38%,rgba(240,75,151,.44),transparent 43%),radial-gradient(ellipse at 55% 88%,rgba(71,155,91,.35),transparent 42%),linear-gradient(135deg,#15101b,#10170f 60%,#1b101b)}
+/* Lime, yellow and electric-lime colour family for the login fog. */
+.login-overlay{background:rgba(8,9,5,.38);backdrop-filter:blur(5px)}
+.login-atmosphere{background:radial-gradient(ellipse at 20% 28%,rgba(215,255,69,.48),transparent 42%),radial-gradient(ellipse at 78% 38%,rgba(243,232,91,.42),transparent 43%),radial-gradient(ellipse at 55% 88%,rgba(120,184,42,.35),transparent 42%),linear-gradient(135deg,#151a0d,#10170b 60%,#1b1b0c)}
 .login-fog-canvas{opacity:1}
-.login-atmosphere:after{background:linear-gradient(125deg,rgba(200,241,105,.14),transparent 32%,rgba(240,75,151,.16) 66%,rgba(74,165,96,.12));mix-blend-mode:screen}
-.login-modal{box-shadow:0 30px 120px #000c,0 0 70px rgba(200,241,105,.12),0 0 90px rgba(240,75,151,.1)}
+.login-atmosphere:after{background:linear-gradient(125deg,rgba(215,255,69,.14),transparent 32%,rgba(243,232,91,.16) 66%,rgba(120,184,42,.12));mix-blend-mode:screen}
+.login-modal{box-shadow:0 30px 120px #000c,0 0 70px rgba(215,255,69,.12),0 0 90px rgba(243,232,91,.1)}
