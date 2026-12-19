@@ -73,6 +73,8 @@ function AppLaunchScreen({department}) {
  return <div className={'app-launch-screen launch-'+department.name.toLowerCase()} style={{'--launch-accent':department.color}} role="status" aria-label={'Opening '+department.name}><div className="launch-scene"><div className="launch-scene-backdrop"/><LaunchArtwork name={department.name}/></div><div className="launch-progress"><i/></div></div>;
 }
 function App() {
+  const [siteIntro,setSiteIntro]=useState(true);
+  useEffect(()=>{const timer=window.setTimeout(()=>setSiteIntro(false),1650);return()=>window.clearTimeout(timer);},[]);
   const [token,setToken]=useState(localStorage.getItem('wyrd-token')||'');
   const [user,setUser]=useState(null);
   const [dashboard,setDashboard]=useState(null);
@@ -212,6 +214,7 @@ function App() {
   function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);setPage('Home');setError('');}
   const nav=[{label:'WYRD',items:[['Home',LayoutDashboard],...(role==='talent-manager'?[]:[['Before the client call',MessageCircle]])]}];
   const visibleNav=nav;
+  if(siteIntro) return <SiteIntro/>;
   if(publicDesignSystem) return <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/>;
   if(!token||!user) return <Login onLogin={signIn} error={error} onOpenDesignSystem={()=>setPublicDesignSystem(true)}/>;
   return <div className="app-shell" data-theme={theme} data-app={activeDepartment?.name.toLowerCase()||'home'} style={{'--accent':accent,'--app-accent':accent}}>
@@ -256,6 +259,11 @@ function EntryTransition({onComplete}) {
       <rect width="1000" height="1000" fill="#11120f" mask="url(#entry-w-cutout)"/>
     </svg>
     <div className="entry-atmosphere"/>
+  </div>;
+}
+function SiteIntro() {
+  return <div className="site-intro" role="status" aria-label="Loading Wyrd">
+    <span className="brand-symbol site-intro-mark" aria-hidden="true">w.</span>
   </div>;
 }
 function Login({onLogin,error,onOpenDesignSystem}) {
