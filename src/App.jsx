@@ -47,6 +47,7 @@ function App() {
   const [updatesOpen,setUpdatesOpen]=useState(false);
   const [note,setNote]=useState('');
   const [saving,setSaving]=useState(false);
+  const [savingMessage,setSavingMessage]=useState(false);
   const [toast,setToast]=useState('');
   const [mobileNav,setMobileNav]=useState(false);
   const [publicDesignSystem,setPublicDesignSystem]=useState(false);
@@ -115,6 +116,16 @@ function App() {
     } catch(e){setToast(e.message);}
     finally{setSaving(false);}
   }
+  async function saveClientMessage(clientId,payload) {
+    setSavingMessage(true);
+    try {
+      await request('/clients/'+clientId+'/messages',token,{method:'POST',body:JSON.stringify(payload)});
+      await openClient(clientId);
+      setToast('Client message saved');
+      return true;
+    } catch(e){setToast(e.message);return false;}
+    finally{setSavingMessage(false);}
+  }
   async function openClient(id) {
     try {const data=await request('/brief/clients/'+id,token);setSelectedClient(data);setPage('Before the client call');}
     catch(e){setToast(e.message);}
@@ -137,7 +148,7 @@ function App() {
       <header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileNav(!mobileNav)}><PanelLeftClose size={18}/></button><div className="breadcrumbs"><span>Wyrd Studio</span><i>/</i><b>{page}</b></div><div className="top-actions"><div className="global-search-wrap"><label className="search-box"><Search size={16}/><input value={search} onFocus={()=>setSearchOpen(true)} onChange={e=>{setSearch(e.target.value);setSearchOpen(true);}} onKeyDown={e=>{if(e.key==='Escape')setSearchOpen(false);if(e.key==='Enter'&&globalResults[0])openSearchResult(globalResults[0]);}} placeholder="Search anything..."/><kbd>⌘ K</kbd></label>{searchOpen&&search.trim().length>=2&&<div className="global-search-results">{searchLoading?<div className="global-search-empty">Searching your workspace…</div>:globalResults.length?globalResults.map(result=><button key={result.type+'-'+result.id} className="global-search-result" onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(result)}><span className={'global-search-type '+result.type}>{result.type}</span><span><b>{result.title}</b><small>{result.subtitle}</small></span><ArrowUpRight size={14}/></button>):<div className="global-search-empty">No matching records in your workspace.</div>}</div>}</div><div className="updates-wrap"><button className="icon-btn notification" aria-label="Recent updates" aria-expanded={updatesOpen} onClick={()=>{setUpdatesOpen(v=>!v);setSearchOpen(false);}}><Bell size={18}/>{(dashboard?.activities||[]).length>0&&<i/>}</button>{updatesOpen&&<div className="updates-popover"><div className="updates-popover-head"><b>Recent updates</b><span>{(dashboard?.activities||[]).length}</span></div>{(dashboard?.activities||[]).slice(0,6).map(item=><button key={item.id} onClick={()=>openUpdate(item)}><span className="updates-dot"/><span><b>{item.title}</b><small>{item.client?item.client+' · ':''}{item.detail}</small></span></button>)}{!(dashboard?.activities||[]).length&&<p>No updates yet.</p>}</div>}</div><button className="icon-btn theme-toggle" onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'} title={theme==='dark'?'Light theme':'Dark theme'}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button><Avatar name={user.name} small/><button className="top-logout" onClick={signOut}><LogOut size={15}/><span>Log out</span></button></div></header>
       <div className="content" onMouseDown={e=>{if(!e.target.closest('.global-search-wrap'))setSearchOpen(false);if(!e.target.closest('.updates-wrap'))setUpdatesOpen(false);}}>
         {page==='Home'&&<Home data={dashboard} user={user} role={role} onOpenClient={openClient} onUpdateTask={updateTask} onNavigate={setPage} onOpenDesignSystem={()=>setPublicDesignSystem(true)} search={search}/>}
-        {page==='Before the client call'&&<ClientCall data={selectedClient} clients={dashboard?.clients||[]} onOpen={openClient} note={note} setNote={setNote} onSave={addNote} saving={saving} role={role} onUpdateTask={updateTask}/>}
+        {page==='Before the client call'&&<ClientCall data={selectedClient} clients={dashboard?.clients||[]} onOpen={openClient} note={note} setNote={setNote} onSave={addNote} saving={saving} role={role} onUpdateTask={updateTask} onSaveMessage={saveClientMessage} savingMessage={savingMessage}/>}
         {page==='Projects'&&<DepartmentPage name="Projects" data={dashboard?.projects||[]} tasks={dashboard?.tasks||[]} search={search} onUpdateTask={updateTask}/>}
         {page==='Clients'&&<ClientsPage clients={dashboard?.clients||[]} onOpen={openClient} search={search}/>}
         {page==='Finance'&&<FinancePage invoices={dashboard?.invoices||[]} token={token} onRefresh={load} onToast={setToast}/>}
@@ -290,8 +301,14 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
   </div>;
 }
 function Metric({label,value,detail,icon:Icon,tone}) {return <div className="metric-card"><div className="metric-top"><span>{label}</span><span className={'metric-icon '+tone}><Icon size={16}/></span></div><strong>{value}</strong><small>{detail}</small></div>;}
-function ClientCall({data,clients,onOpen,note,setNote,onSave,saving,role,onUpdateTask}) {
+function ClientCall({data,clients,onOpen,note,setNote,onSave,saving,role,onUpdateTask,onSaveMessage,savingMessage}) {
   const [tab,setTab]=useState('Overview');
+  const [messageOpen,setMessageOpen]=useState(false);
+  const [messageDirection,setMessageDirection]=useState('inbound');
+  const [messageChannel,setMessageChannel]=useState('email');
+  const [messageSubject,setMessageSubject]=useState('');
+  const [messageBody,setMessageBody]=useState('');
+  const [messageSender,setMessageSender]=useState('');
   const [clientId,setClientId]=useState(data?.client?.id||clients[0]?.id||'');
   useEffect(()=>{if(data?.client?.id)setClientId(data.client.id);},[data?.client?.id]);
   useEffect(()=>{if(clientId&&(!data||data.client.id!==clientId))onOpen(clientId);},[clientId]);
@@ -327,6 +344,19 @@ function ClientCall({data,clients,onOpen,note,setNote,onSave,saving,role,onUpdat
     <div className="client-selector"><span className="eyebrow">CLIENT / PROJECT</span><select value={clientId} onChange={e=>setClientId(e.target.value)}>{clients.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select><span className="client-selector-meta"><Status>{c.health||'Healthy'}</Status><span>Lead: <b>{c.owner||'Unassigned'}</b></span></span></div>
     <div className="client-hero"><div className="client-monogram">{c.initials||c.name.slice(0,2).toUpperCase()}</div><div className="client-identity"><span className="eyebrow">{(c.industry||'CLIENT').toUpperCase()} / {developer?'PRODUCT PARTNER':'CLIENT ACCOUNT'}</span><h2>{c.name}</h2><div className="client-contact"><span><Mail size={13}/>{c.email||'No email recorded'}</span><span><Clock3 size={13}/>Last contact {c.last_contact||'Not recorded'}</span></div></div><div className="next-call"><span className="eyebrow">{developer?'DISCUSSION FOCUS':'NEXT SCHEDULED CALL'}</span><b>{developer?'Product changes & scope':c.next_meeting||'Not scheduled'}</b><small>{developer?'Confirm priorities before estimating':'Workspace meeting details'}</small></div></div>
     <section className="latest-client-message"><div className="latest-message-head"><span className="eyebrow">LATEST CLIENT MESSAGE</span><span className="mono">{latestClientMessage?messages.length+' RECORDED':'NO MESSAGE LOGGED'}</span></div>{latestClientMessage?<><div className="message-record-meta"><b>{latestClientMessage.direction==='inbound'?latestClientMessage.sender_name:'Sent by '+latestClientMessage.sender_name}</b><span>{latestClientMessage.channel} · {new Date(latestClientMessage.sent_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</span></div>{latestClientMessage.subject&&<h3>{latestClientMessage.subject}</h3>}<p>{latestClientMessage.body}</p><small>{latestClientMessage.sender_email||''} · {latestClientMessage.delivery_status}</small></>:<p>No client message has been recorded yet. Confirm the latest conversation before the call.</p>}</section>
+    <section className="message-composer panel">
+      <div className="message-composer-head"><div><span className="eyebrow">COMMUNICATION HISTORY</span><h3>Log a client message</h3><p>Keep the actual conversation attached to this account.</p></div><button className="secondary-btn" type="button" onClick={()=>setMessageOpen(v=>!v)}>{messageOpen?'Close':'Add message'} <Plus size={14}/></button></div>
+      {messageOpen&&<form className="message-composer-form" onSubmit={async e=>{e.preventDefault();const ok=await onSaveMessage(c.id,{direction:messageDirection,channel:messageChannel,subject:messageSubject,body:messageBody,sender_name:messageSender||undefined});if(ok){setMessageSubject('');setMessageBody('');setMessageSender('');setMessageOpen(false);}}}>
+        <div className="message-form-row">
+          <label>Direction<select value={messageDirection} onChange={e=>setMessageDirection(e.target.value)}><option value="inbound">Received from client</option><option value="outbound">Sent to client</option></select></label>
+          <label>Channel<select value={messageChannel} onChange={e=>setMessageChannel(e.target.value)}>{['email','whatsapp','call','meeting','other'].map(v=><option key={v} value={v}>{v[0].toUpperCase()+v.slice(1)}</option>)}</select></label>
+          <label>Sender name<input value={messageSender} onChange={e=>setMessageSender(e.target.value)} placeholder={messageDirection==='inbound'?'Client contact':'Your name'}/></label>
+        </div>
+        <label>Subject<input value={messageSubject} onChange={e=>setMessageSubject(e.target.value)} placeholder="What was this conversation about?"/></label>
+        <label>Message<textarea required maxLength={10000} rows={4} value={messageBody} onChange={e=>setMessageBody(e.target.value)} placeholder="Record the client's actual message or the message sent…"/></label>
+        <div className="message-form-foot"><small>This records the conversation in Wyrd; it does not send an email or WhatsApp message.</small><button className="primary-btn" type="submit" disabled={!messageBody.trim()||savingMessage}>{savingMessage?'Saving…':'Save message'} <ArrowRight size={14}/></button></div>
+      </form>}
+    </section>
     <div className="waiting-summary"><div className="waiting-client"><span>WAITING ON CLIENT</span><b>{waitingOnClient.length}</b><small>{waitingOnClient.length?waitingOnClient.slice(0,2).map(t=>t.title).join(' · '):'No client actions pending'}</small></div><div className="waiting-us"><span>WAITING ON US</span><b>{waitingOnUs.length}</b><small>{waitingOnUs.length?waitingOnUs.slice(0,2).map(t=>t.title).join(' · '):'No internal actions pending'}</small></div></div>
     <div className="call-alert"><div className="alert-symbol">{developer?<FolderKanban size={18}/>:<Zap size={18}/>}</div><div><b>{developer?'Product context':'What matters right now'}</b><p>{c.notes||'No additional context has been recorded yet.'}</p></div><span className="mono">{blocked.length?blocked.length+' OPEN RISKS':'BRIEF READY'}</span></div>
     <div className="brief-stat-grid"><div><small>LINKED PROJECTS</small><b>{projects.length}</b></div><div><small>OPEN WORK ITEMS</small><b>{openTasks.length}</b></div><div><small>NEEDS A DECISION</small><b>{blocked.length}</b></div><div><small>DELIVERED</small><b>{tasks.filter(t=>t.status==='Done').length}</b></div></div>
