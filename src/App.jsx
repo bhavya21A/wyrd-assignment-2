@@ -240,31 +240,6 @@ function Login({onLogin,error,onOpenDesignSystem}) {
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [formError,setFormError]=useState('');
-  const fogRef=useRef(null);
-  const fogEffectRef=useRef(null);
-  useEffect(()=>{
-    if(!modalOpen||!fogRef.current)return;
-    let cancelled=false;
-    const loadScript=(src)=>new Promise((resolve,reject)=>{
-      const existing=document.querySelector('script[data-wyrd-vanta="'+src+'"]');
-      if(existing){if(existing.dataset.loaded==='true'){resolve();return;}existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return;}
-      const script=document.createElement('script');script.src=src;script.async=true;script.dataset.wyrdVanta=src;script.onload=()=>{script.dataset.loaded='true';resolve();};script.onerror=reject;document.head.appendChild(script);
-    });
-    (async()=>{
-      try{
-        if(!window.THREE)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js');
-        if(!window.VANTA?.FOG)await loadScript('https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js');
-        if(cancelled||!fogRef.current||!window.VANTA?.FOG)return;
-        const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if(!reduceMotion)fogEffectRef.current=window.VANTA.FOG({
-          el:fogRef.current,THREE:window.THREE,mouseControls:true,touchControls:true,gyroControls:false,
-          minHeight:200,minWidth:200,highlightColor:0xd7ff45,midtoneColor:0xf3e85b,
-          lowlightColor:0x78b82a,baseColor:0x11120f,blurFactor:0.62, speed:1.15, zoom:1.08
-        });
-      }catch(error){console.warn('Wyrd fog background unavailable; using CSS atmosphere.',error);}
-    })();
-    return()=>{cancelled=true;if(fogEffectRef.current){fogEffectRef.current.destroy();fogEffectRef.current=null;}};
-  },[modalOpen]);
   useEffect(()=>{
     if(!modalOpen)return;
     const closeOnEscape=e=>{if(e.key==='Escape')setModalOpen(false);};
@@ -387,9 +362,15 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
       <div className="os-section-heading"><div><span className="eyebrow">YOUR APPLICATIONS</span><h2>Open a workspace.</h2></div><span className="os-app-count">{allowed.length} available</span></div>
       <div className="os-app-grid">
         {allowed.map(app=>{
-          const Icon=app.icon;
+          const kind=app.name.toLowerCase();
           return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)} aria-label={'Open '+app.name}>
-            <span className="os-app-logo"><Icon size={22}/></span><span className="os-app-name">{app.name}</span><span className="os-app-arrow"><ArrowUpRight size={15}/></span>
+            <span className={'os-app-logo os-app-logo--'+kind} aria-hidden="true">
+              {kind==='projects'?<span className="app-glyph-folder"><i/><i/><i/></span>:
+               kind==='finance'?<span className="app-glyph-wallet"><i/></span>:
+               kind==='sales'?<span className="app-glyph-sales"><i/><i/><i/><b/></span>:
+               kind==='clients'?<span className="app-glyph-clients"><i/><i/></span>:
+               <span className="app-glyph-hiring"><i/><i/><b/></span>}
+            </span><span className="os-app-name">{app.name}</span><span className="os-app-arrow"><ArrowUpRight size={15}/></span>
           </button>;
         })}
       </div>
