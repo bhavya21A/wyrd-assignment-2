@@ -1185,3 +1185,10 @@
 .app-shell[data-app="projects"] .metric-card small,.app-shell[data-app="clients"] .metric-card small,.app-shell[data-app="finance"] .metric-card small,.app-shell[data-app="hiring"] .metric-card small,.app-shell[data-app="sales"] .metric-card small{display:none}
 .os-overview-stats{flex-wrap:wrap}
 @media(max-width:620px){.os-overview-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:12px}.os-overview-stats>div{min-width:0}.os-overview-strip{align-items:flex-start;flex-direction:column}}
+
+
+.invoice-document-grid{display:grid;grid-template-columns:1fr auto;gap:10px 14px;margin-top:20px;padding:15px 0;border-top:1px solid var(--line);font-size:11px}
+.invoice-document-grid span{color:var(--muted)}
+.invoice-document-grid b{text-align:right;color:var(--white);font-weight:600}
+.invoice-print-copy h2{font-size:30px;letter-spacing:-1px}
+@media print{.invoice-print-copy:before{content:"WYRD STUDIO";font:800 25px Manrope;margin-bottom:20px}.invoice-print-copy h2{font:700 32px Arial;margin:0 0 26px}.invoice-document-grid{margin-top:0;padding:22px 0;border-color:#bbb;font:14px Arial}.invoice-document-grid span{color:#444}.invoice-document-grid b{color:#111}.invoice-print-total{margin-top:35px;padding:20px 0;border-color:#888;font:15px Arial}.invoice-print-total b{font:700 22px Arial}}
