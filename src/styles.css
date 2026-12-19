@@ -3933,30 +3933,6 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 }
 
 
-/* Project folders: keep the library tiles still and understated. */
-.app-shell[data-app="projects"] .project-folder,
-.app-shell[data-app="projects"] .project-folder:hover,
-.app-shell[data-app="projects"] .project-folder:focus-visible{
-  transform:none!important;
-  filter:none!important;
-  transition:border-color .18s ease,background .18s ease!important;
-}
-.app-shell[data-app="projects"] .project-folder:hover .folder,
-.app-shell[data-app="projects"] .project-folder:focus-visible .folder,
-.app-shell[data-app="projects"] .project-folder:hover .paper,
-.app-shell[data-app="projects"] .project-folder:focus-visible .paper,
-.app-shell[data-app="projects"] .project-folder:hover .folder__front,
-.app-shell[data-app="projects"] .project-folder:focus-visible .folder__front{
-  transform:none!important;
-  filter:none!important;
-}
-.app-shell[data-app="projects"] .project-folder:hover .project-folder-name{
-  color:inherit!important;
-}
-.app-shell[data-app="projects"] .project-folder:hover .project-folder-progress{
-  box-shadow:none!important;
-}
-
 /* Project library dialog: compact, viewport-centred, and scrolls internally. */
 .project-dialog-backdrop{
   position:fixed!important;
