@@ -41,6 +41,10 @@ function App() {
   const [loading,setLoading]=useState(true);
   const [error,setError]=useState('');
   const [search,setSearch]=useState('');
+  const [globalResults,setGlobalResults]=useState([]);
+  const [searchLoading,setSearchLoading]=useState(false);
+  const [searchOpen,setSearchOpen]=useState(false);
+  const [updatesOpen,setUpdatesOpen]=useState(false);
   const [note,setNote]=useState('');
   const [saving,setSaving]=useState(false);
   const [toast,setToast]=useState('');
@@ -61,6 +65,18 @@ function App() {
     finally {setLoading(false);}
   }
   useEffect(()=>{load();},[]);
+  useEffect(()=>{
+    const query=search.trim();
+    if(!token||query.length<2){setGlobalResults([]);setSearchLoading(false);return;}
+    let cancelled=false;
+    setSearchLoading(true);
+    const timer=setTimeout(async()=>{
+      try{const rows=await request('/search?q='+encodeURIComponent(query),token);if(!cancelled)setGlobalResults(rows);}
+      catch{if(!cancelled)setGlobalResults([]);}
+      finally{if(!cancelled)setSearchLoading(false);}
+    },220);
+    return()=>{cancelled=true;clearTimeout(timer);};
+  },[search,token]);
   async function signIn(username,password) {
     setLoading(true); setError('');
     try {
@@ -73,6 +89,16 @@ function App() {
   async function updateTask(task,status) {
     try {await request('/tasks/'+task.id,token,{method:'PATCH',body:JSON.stringify({status})});await load();setToast('Task updated');}
     catch(e){setToast(e.message);}
+  }
+  function openSearchResult(result){
+    setSearch('');setSearchOpen(false);
+    if(result.type==='client'&&result.clientId){openClient(result.clientId);return;}
+    setPage(result.department||'Home');
+  }
+  function openUpdate(item){
+    setUpdatesOpen(false);
+    if(item.client_id){openClient(item.client_id);return;}
+    setPage(item.department||'Home');
   }
   async function addNote() {
     const clientId=selectedClient?.client?.id;
@@ -105,8 +131,8 @@ function App() {
       <div className="sidebar-bottom"><div className="storage"><div className="storage-head"><span>WORKSPACE HEALTH</span><span>86%</span></div><div className="storage-bar"><i/></div><small>All systems operational</small></div><button className="nav-item" onClick={()=>{setPublicDesignSystem(true);setMobileNav(false);}}><Settings2 size={17}/><span>Design system</span></button><button className="nav-item" title="Help & support"><LifeBuoy size={17}/><span>Help & support</span></button><div className="profile"><Avatar name={user.name}/><div><b>{user.name}</b><small>{dashboard?.role?.label}</small></div><button className="icon-btn" onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileNav(!mobileNav)}><PanelLeftClose size={18}/></button><div className="breadcrumbs"><span>Wyrd Studio</span><i>/</i><b>{page}</b></div><div className="top-actions"><label className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search anything..."/><kbd>⌘ K</kbd></label><button className="icon-btn notification" aria-label="Notifications"><Bell size={18}/><i/></button><Avatar name={user.name} small/><button className="top-logout" onClick={signOut}><LogOut size={15}/><span>Log out</span></button></div></header>
-      <div className="content">
+      <header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileNav(!mobileNav)}><PanelLeftClose size={18}/></button><div className="breadcrumbs"><span>Wyrd Studio</span><i>/</i><b>{page}</b></div><div className="top-actions"><div className="global-search-wrap"><label className="search-box"><Search size={16}/><input value={search} onFocus={()=>setSearchOpen(true)} onChange={e=>{setSearch(e.target.value);setSearchOpen(true);}} onKeyDown={e=>{if(e.key==='Escape')setSearchOpen(false);if(e.key==='Enter'&&globalResults[0])openSearchResult(globalResults[0]);}} placeholder="Search anything..."/><kbd>⌘ K</kbd></label>{searchOpen&&search.trim().length>=2&&<div className="global-search-results">{searchLoading?<div className="global-search-empty">Searching your workspace…</div>:globalResults.length?globalResults.map(result=><button key={result.type+'-'+result.id} className="global-search-result" onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(result)}><span className={'global-search-type '+result.type}>{result.type}</span><span><b>{result.title}</b><small>{result.subtitle}</small></span><ArrowUpRight size={14}/></button>):<div className="global-search-empty">No matching records in your workspace.</div>}</div>}</div><div className="updates-wrap"><button className="icon-btn notification" aria-label="Recent updates" aria-expanded={updatesOpen} onClick={()=>{setUpdatesOpen(v=>!v);setSearchOpen(false);}}><Bell size={18}/>{(dashboard?.activities||[]).length>0&&<i/>}</button>{updatesOpen&&<div className="updates-popover"><div className="updates-popover-head"><b>Recent updates</b><span>{(dashboard?.activities||[]).length}</span></div>{(dashboard?.activities||[]).slice(0,6).map(item=><button key={item.id} onClick={()=>openUpdate(item)}><span className="updates-dot"/><span><b>{item.title}</b><small>{item.client?item.client+' · ':''}{item.detail}</small></span></button>)}{!(dashboard?.activities||[]).length&&<p>No updates yet.</p>}</div>}</div><Avatar name={user.name} small/><button className="top-logout" onClick={signOut}><LogOut size={15}/><span>Log out</span></button></div></header>
+      <div className="content" onMouseDown={e=>{if(!e.target.closest('.global-search-wrap'))setSearchOpen(false);if(!e.target.closest('.updates-wrap'))setUpdatesOpen(false);}}>
         {page==='Home'&&<Home data={dashboard} user={user} role={role} onOpenClient={openClient} onUpdateTask={updateTask} onNavigate={setPage} onOpenDesignSystem={()=>setPublicDesignSystem(true)} search={search}/>}
         {page==='Before the client call'&&<ClientCall data={selectedClient} clients={dashboard?.clients||[]} onOpen={openClient} note={note} setNote={setNote} onSave={addNote} saving={saving} role={role} onUpdateTask={updateTask}/>}
         {page==='Projects'&&<DepartmentPage name="Projects" data={dashboard?.projects||[]} search={search} onUpdateTask={updateTask}/>}
