@@ -3526,3 +3526,45 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
     transform:none!important;
   }
 }
+
+
+/* Project folders: give each tile breathing room and align its copy beneath
+   the folder artwork instead of flush against the card edge. */
+.app-shell[data-app="Projects"] .project-library{
+  overflow:visible!important;
+  padding-left:8px!important;
+  padding-right:8px!important;
+  box-sizing:border-box!important;
+}
+.app-shell[data-app="Projects"] .project-folder-grid{
+  width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding:8px 8px 12px!important;
+  gap:18px!important;
+}
+.app-shell[data-app="Projects"] .project-folder{
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding:18px 20px 16px!important;
+  overflow:visible!important;
+}
+.app-shell[data-app="Projects"] .project-folder-name,
+.app-shell[data-app="Projects"] .project-folder>small,
+.app-shell[data-app="Projects"] .project-folder-progress,
+.app-shell[data-app="Projects"] .project-folder-foot{
+  margin-left:4px!important;
+  width:calc(100% - 4px)!important;
+}
+.app-shell[data-app="Projects"] .project-folder-name{
+  margin-top:3px!important;
+}
+@media(max-width:620px){
+  .app-shell[data-app="Projects"] .project-library{padding-left:4px!important;padding-right:4px!important}
+  .app-shell[data-app="Projects"] .project-folder-grid{padding:8px 5px 12px!important;gap:16px 12px!important}
+  .app-shell[data-app="Projects"] .project-folder{padding:15px 14px 14px!important}
+  .app-shell[data-app="Projects"] .project-folder-name,
+  .app-shell[data-app="Projects"] .project-folder>small,
+  .app-shell[data-app="Projects"] .project-folder-progress,
+  .app-shell[data-app="Projects"] .project-folder-foot{margin-left:3px!important;width:calc(100% - 3px)!important}
+}
