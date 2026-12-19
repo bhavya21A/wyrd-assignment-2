@@ -14,9 +14,9 @@ const SECRET = process.env.JWT_SECRET || 'local-development-secret-change-me';
 const roles = {
   'creative-editor': { label: 'Creative Editor', departments: ['Projects','Clients'], accent: '#C8F169' },
   'developer': { label: 'Developer', departments: ['Projects'], accent: '#B9A5D6' },
-  'account-manager': { label: 'Account Manager', departments: ['Projects','Clients','Sales'], accent: '#E9A4A0' },
+  'account-manager': { label: 'Account Manager', departments: ['Clients','Sales'], accent: '#E9A4A0' },
   'operations-manager': { label: 'Operations Manager', departments: ['Projects','Clients','Finance','Hiring','Sales'], accent: '#E6C66A' },
-  'talent-manager': { label: 'Talent Manager', departments: ['Projects','Clients','Hiring'], accent: '#D0B9E8' }
+  'talent-manager': { label: 'Talent Manager', departments: ['Hiring'], accent: '#D0B9E8' }
 };
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: process.env.CLIENT_ORIGIN?.split(',') || true }));
@@ -91,16 +91,16 @@ app.get('/api/dashboard', auth, async (req,res) => {
 });
 
 app.get('/api/brief/clients', auth, async (req,res) => {
-  if (!visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Project access denied'});
+  if (!['operations-manager','creative-editor','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Client access denied'});
   try {
     const projects = filterDepartment(await all('projects'),req.user.role);
     const ids = [...new Set(projects.map(p=>p.client_id).filter(Boolean))];
     const clients = await all('clients',{order:'name.asc'});
-    res.json(clients.filter(c=>ids.includes(c.id)).map(({id,name,initials,industry,owner,email,health,last_contact,next_meeting,notes})=>({id,name,initials,industry,owner,email,health,last_contact,next_meeting,notes})));
+    res.json(clients.filter(c=>visibleDepartments(req.user.role).includes('Clients') || ids.includes(c.id)).map(({id,name,initials,industry,owner,email,health,last_contact,next_meeting,notes})=>({id,name,initials,industry,owner,email,health,last_contact,next_meeting,notes})));
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to load briefing clients.'}); }
 });
 app.get('/api/brief/clients/:id', auth, async (req,res) => {
-  if (!visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Project access denied'});
+  if (!['operations-manager','creative-editor','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Client brief access denied'});
   try {
     const client = await one('clients',{id:`eq.${req.params.id}`});
     if (!client) return res.status(404).json({error:'Client not found'});
@@ -110,15 +110,15 @@ app.get('/api/brief/clients/:id', auth, async (req,res) => {
       all('activities',{filters:{client_id:`eq.${client.id}`},order:'happened_at.desc'}),
       ['operations-manager','talent-manager'].includes(req.user.role) ? all('candidates') : Promise.resolve([])
     ]);
-    const projects = filterDepartment(allProjects,req.user.role);
-    if (!projects.length) return res.status(403).json({error:'No project access for this client.'});
+    const projects = visibleDepartments(req.user.role).includes('Projects') ? filterDepartment(allProjects,req.user.role) : [];
+    if (!projects.length && !visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'No access for this client.'});
     const projectIds = projects.map(p=>p.id);
-    const tasks = filterDepartment(allTasks,req.user.role).filter(t=>projectIds.includes(t.project_id));
-    const activities = allActivities.filter(a=>visibleDepartments(req.user.role).includes(a.department));
+    const tasks = visibleDepartments(req.user.role).includes('Projects') ? filterDepartment(allTasks,req.user.role).filter(t=>projectIds.includes(t.project_id)) : [];
+    const activities = allActivities.filter(a=>visibleDepartments(req.user.role).includes(a.department) || (visibleDepartments(req.user.role).includes('Clients') && a.client_id===client.id));
     const invoices = req.user.role==='operations-manager' ? await all('invoices',{filters:{client_id:`eq.${client.id}`}}) : [];
     const briefClient = {id:client.id,name:client.name,initials:client.initials,industry:client.industry,owner:client.owner,email:client.email,phone:client.phone,health:client.health,last_contact:client.last_contact,next_meeting:client.next_meeting,notes:client.notes};
     const salesContext = visibleDepartments(req.user.role).includes('Sales') ? {accountHealth:client.health,accountOwner:client.owner,lastContact:client.last_contact,nextMeeting:client.next_meeting,activeProjectCount:projects.filter(p=>p.status!=='Completed').length} : null;
-    res.json({client:briefClient,projects,tasks,activities,invoices,candidates:candidateRows,salesContext,permissions:{projects:true,clients:visibleDepartments(req.user.role).includes('Clients'),finance:req.user.role==='operations-manager',hiring:['operations-manager','talent-manager'].includes(req.user.role),sales:['operations-manager','account-manager'].includes(req.user.role)}});
+    res.json({client:briefClient,projects,tasks,activities,invoices,candidates:candidateRows,salesContext,permissions:{projects:visibleDepartments(req.user.role).includes('Projects'),clients:visibleDepartments(req.user.role).includes('Clients'),finance:req.user.role==='operations-manager',hiring:['operations-manager','talent-manager'].includes(req.user.role),sales:['operations-manager','account-manager'].includes(req.user.role)}});
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to assemble this client brief.'}); }
 });
 
