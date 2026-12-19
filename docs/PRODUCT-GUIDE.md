@@ -23,13 +23,13 @@ The product is organised around five departments: Projects, Clients, Finance, Hi
 - Home combines accessible-app counts, role-filtered priorities, My Work, shared attention signals and recent activity.
 
 ### Departments
-- **Projects:** active project list, progress, owner, due dates and task status updates.
-- **Clients:** client directory and client/project context.
-- **Finance:** invoice register, totals, paid and overdue status; available to Operations Manager.
-- **Hiring:** candidate pipeline and availability; available to Operations Manager and Talent Manager.
-- **Sales:** active client relationships and account context; available to Account Manager and Operations Manager.
+- **Projects:** folder-based project portfolio, linked deliverables, owner/due-date tracking, task status updates and progress recalculated from completed deliverables.
+- **Clients:** searchable client directory, client creation, communication history and client/project context.
+- **Finance:** invoice registration, totals, paid and overdue status, print preview and print output; available to Operations Manager.
+- **Hiring:** candidate creation, pipeline stages and availability; available to Operations Manager and Talent Manager.
+- **Sales:** opportunity creation, weighted pipeline and stage movement; available to Account Manager and Operations Manager.
 
-Each department now opens inside a dedicated application frame with its own accent, identity, internal navigation and a direct return to Wyrd Home. The internal links navigate to the real sections already present in that workspace (task board, client directory, invoice register, candidate pipeline and sales pipeline). Entry and content transitions respect reduced-motion preferences.
+Each department now opens inside a dedicated application frame with its own accent, identity, internal navigation, bespoke animated launch scene and a direct return to Wyrd Home. Projects, clients, finance, hiring and sales use distinct pistachio, pink, money-green, warm-gold and periwinkle-blue identities. The internal links navigate to the real sections already present in that workspace (task board, client directory, invoice register, candidate pipeline and sales pipeline). Entry and content transitions respect reduced-motion preferences.
 
 ### Before the client call
 A contextual briefing assembles relevant client and project information for the selected client. The current client-facing roles are Creative Editor, Account Manager and Operations Manager. The API filters the returned content according to the authenticated role. Permitted notes and structured message records are persisted to the client activity history. Logging a message records it in Wyrd; it does not send email or WhatsApp messages.
@@ -54,9 +54,9 @@ The API derives the role from the authenticated user and filters protected data 
 1. **Sign in:** enter the assigned username and password; the server validates the account and returns a signed session token.
 2. **Review the day:** open Home to see role-specific priorities, metrics and task queue.
 3. **Open an application:** choose an available app from the Home launcher; only role-permitted apps are shown. Use that app's own navigation to jump between its workspace sections, or return to Wyrd Home.
-4. **Update work:** change an authorised task's status; the API checks access before persisting the update.
+4. **Update work:** add project deliverables, change authorised task status and see project progress recalculate from completed work.
 5. **Prepare for a client call:** open a client brief to review role-filtered project, task and activity context.
-6. **Add a note:** write a client/project note where permitted; the note is persisted and appears in client activity.
+6. **Create records:** add a client, invoice, candidate, opportunity or deliverable from the relevant application; server-side role checks protect every write.
 7. **Review the design system:** open the public Design system page from the landing-page footer; explore the component playground without affecting production UI.
 
 ## Technology and architecture
