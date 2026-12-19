@@ -1,50 +1,157 @@
 # Wyrd — Agency Operating System
 
-A full-stack agency workspace built around five department identities and role-based experiences.
+Wyrd is a role-aware operating workspace for a creative agency. It brings project delivery and the business around it into one place, while giving each team member a focused view of the information they need.
 
-## Stack
-- React + Vite frontend
-- Express REST API
-- Supabase Postgres persistence through the Supabase Data API
-- Username/password authentication with salted scrypt password hashes
-- JWT sessions and server-side role/department authorization
+The product is organised around five departments — Projects, Clients, Finance, Hiring and Sales — with a distinct colour identity for each. Signing in opens a private workspace whose navigation and data are shaped by the authenticated user's role.
+
+**Live app:** https://wyrd-agency-os.vercel.app
+
+## What the product includes
+
+- Public landing page with username/password sign-in.
+- Role-aware home dashboard with priorities, metrics, task queues and recent activity.
+- Five department workspaces: Projects, Clients, Finance, Hiring and Sales.
+- A contextual **Before the client call** brief that changes by role and only includes permitted information.
+- Task status updates and client/project notes.
+- In-app design-system documentation for the visual and interaction rules used by the product.
+- Responsive workspace shell with collapsible desktop navigation and a mobile navigation drawer.
+
+## Demo login accounts
+
+All five evaluator accounts currently use the same demo password. Select the username for the role you want to review.
+
+| Role | Username | Password | Workspace access |
+|---|---|---|---|
+| Creative Editor | `creative.editor` | `WyrdDemo26!` | Projects, Clients |
+| Developer | `developer` | `WyrdDemo26!` | Projects and technical client brief |
+| Account Manager | `account.manager` | `WyrdDemo26!` | Projects, Clients, Sales |
+| Operations Manager | `operations` | `WyrdDemo26!` | All five departments |
+| Talent Manager | `talent.manager` | `WyrdDemo26!` | Projects, Clients, Hiring |
+
+**Important:** These are public demo credentials for assignment evaluation only. Do not reuse them for real accounts or production data. Change or disable them before any real-world deployment.
+
+## Role-aware client briefing
+
+The **Before the client call** page is available to roles with project access. Its contents are tailored to the role:
+
+- **Creative Editor:** client context, creative projects, delivery and review questions.
+- **Developer:** product and technical context, build/task status, scope questions, dependencies and product-call notes.
+- **Account Manager:** relationship health, delivery context, sales/account information and client questions.
+- **Operations Manager:** cross-department context including projects, finance, hiring and sales where available.
+- **Talent Manager:** project context, team/capacity signals and hiring-related information.
+
+The API assembles the brief and filters department data according to the authenticated user's permissions.
+
+## Design direction
+
+Wyrd uses a shared dark studio interface with department-specific colour identities:
+
+| Department | Colour | Hex |
+|---|---|---|
+| Projects | Acid pistachio | `#C8F169` |
+| Clients | Dusty rose | `#E9A4A0` |
+| Finance | Saffron | `#E6C66A` |
+| Hiring | Muted lilac | `#B9A5D6` |
+| Sales | Terracotta | `#E58B62` |
+
+A separate accent is assigned to each role. It changes the active workspace atmosphere without changing department identities. Typography uses Manrope for display/headings, DM Sans for body/interface text, and DM Mono for metadata and utility labels.
+
+The in-app **Design system** page documents department colours, role accents, foundation palette, typography, spacing reference, surfaces and layout, status semantics, eight reusable UI components, responsive behaviour and interaction principles. The implementation lives primarily in `src/styles.css` and shared React components in `src/App.jsx`.
+
+## Technology
+
+- Frontend: React 18, Vite 6 and Lucide icons
+- Backend: Node.js 22 and Express 4
+- Database: Supabase Postgres through the Supabase Data API
+- Authentication: username/password, salted scrypt password hashes and signed JWT sessions
+- Hosting: Vercel
 
 ## Run locally
-1. Install Node.js 22.
-2. Install dependencies: `npm install`
-3. Create a `.env` file with:
-   - `SUPABASE_URL` — your Supabase project URL
-   - `SUPABASE_SECRET_KEY` — a server-side Supabase secret key (never expose this to the browser)
-   - `JWT_SECRET` — a long, random signing secret
-4. Start frontend and backend: `npm run dev`
-5. Open http://localhost:5173
 
-The API runs on http://localhost:4000. The first API request seeds the demo workspace data if the clients table is empty. Existing workspace records are preserved on later cold starts.
+### Requirements
 
-## Demo accounts
+- Node.js 22.x
+- npm
+- Supabase project configured with the application tables
 
-All five accounts use the temporary evaluator password `WyrdDemo26!`. Each username signs into its own role; users cannot choose or change their role from the interface.
+### Install dependencies
 
-| Role | Username |
-|---|---|
-| Creative Editor | `creative.editor` |
-| Developer | `developer` |
-| Account Manager | `account.manager` |
-| Operations Manager | `operations` |
-| Talent Manager | `talent.manager` |
+```bash
+npm install
+```
 
-Passwords are stored as salted scrypt hashes in Supabase, not as plaintext. Change these demo credentials before using the app with real users.
+Create a `.env` file in the project root:
 
-## API
-- `GET /api/health`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `GET /api/dashboard`
-- `GET /api/clients`
-- `GET /api/clients/:id`
-- `POST /api/clients/:id/notes`
-- `GET /api/tasks`
-- `PATCH /api/tasks/:id`
+```env
+SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+SUPABASE_SECRET_KEY=your_server_side_supabase_secret_key
+JWT_SECRET=replace_with_a_long_random_secret
+PORT=4000
+```
 
-## Deployment
-Configure `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and `JWT_SECRET` in the hosting provider's server environment. Keep `SUPABASE_SECRET_KEY` server-side only; do not prefix it with `VITE_` or expose it in frontend code. The database tables use row-level security and are accessed by the server with the secret key.
+Start the frontend and API:
+
+```bash
+npm run dev
+```
+
+- Frontend: http://localhost:5173
+- API: http://localhost:4000
+
+The server initialises demo workspace data when the database is empty. Existing records are retained on later starts.
+
+### Production build
+
+```bash
+npm run build
+npm start
+```
+
+## API overview
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/health` | API health check |
+| POST | `/api/auth/login` | Authenticate with username and password |
+| GET | `/api/auth/me` | Return authenticated user and role permissions |
+| GET | `/api/dashboard` | Role-filtered dashboard data |
+| GET | `/api/brief/clients` | Clients linked to projects visible to the current role |
+| GET | `/api/brief/clients/:id` | Assemble a role-aware client briefing |
+| GET | `/api/clients` | Client directory for roles with Clients access |
+| GET | `/api/clients/:id` | Client detail |
+| POST | `/api/clients/:id/notes` | Save a permitted client/project note |
+| GET | `/api/tasks` | Role-filtered task list |
+| PATCH | `/api/tasks/:id` | Update an authorised task status |
+
+## Security notes
+
+- Passwords are stored as salted scrypt hashes; the demo password is not stored as plaintext.
+- The API resolves the user's role from the authenticated account and checks department permissions on protected routes.
+- Keep `SUPABASE_SECRET_KEY` and `JWT_SECRET` in server-side environment variables only. Never prefix either secret with `VITE_`.
+- Demo accounts and sample data are for evaluation. Replace credentials, rotate secrets and review access policies before using real client information.
+
+## Project structure
+
+```text
+.
+├── api/                 # Vercel API entry point
+├── public/images/       # Public visual assets
+├── server/
+│   ├── db.js            # Supabase data access and seed logic
+│   └── index.js         # Express API, auth and authorization
+├── src/
+│   ├── App.jsx          # App shell, pages and shared UI components
+│   ├── main.jsx         # React entry point
+│   └── styles.css       # Design tokens and interface styling
+├── index.html
+├── package.json
+└── vite.config.js
+```
+
+## Assignment coverage
+
+- Five connected departments with role-filtered navigation and data.
+- Home dashboard showing cross-workspace attention and priorities.
+- Role-specific **Before the client call** brief drawing on relevant department data.
+- Documented design system and reusable component examples.
+- Backend authentication, persistence and permission checks.
