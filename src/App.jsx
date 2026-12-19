@@ -366,7 +366,7 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
           return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)} aria-label={'Open '+app.name}>
             <span className={'os-app-logo os-app-logo--'+kind} aria-hidden="true">
               {kind==='projects'?<span className="app-glyph-folder"><i/><i/><i/><b className="app-glyph-folder-front"/></span>:
-               <img className="department-logo-image" src={'/'+kind+'-mark.svg'} alt=""/>}
+               <span className="department-logo-image" style={{backgroundPosition:kind==='clients'?'0% 0%':kind==='finance'?'100% 0%':kind==='hiring'?'0% 100%':'100% 100%'}} aria-hidden="true"/>}
             </span><span className="os-app-name">{app.name}</span><span className="os-app-arrow"><ArrowUpRight size={15}/></span>
           </button>;
         })}
