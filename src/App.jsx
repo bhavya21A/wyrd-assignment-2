@@ -259,8 +259,8 @@ function Login({onLogin,error,onOpenDesignSystem}) {
         const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if(!reduceMotion)fogEffectRef.current=window.VANTA.FOG({
           el:fogRef.current,THREE:window.THREE,mouseControls:true,touchControls:true,gyroControls:false,
-          minHeight:200,minWidth:200,highlightColor:0xd7e5a0,midtoneColor:0x9285c7,
-          lowlightColor:0x405b54,baseColor:0x11120f,blurFactor:0.62, speed:1.15, zoom:1.08
+          minHeight:200,minWidth:200,highlightColor:0xc8f169,midtoneColor:0xf05a9d,
+          lowlightColor:0x315d3d,baseColor:0x160f19,blurFactor:0.34, speed:1.45, zoom:1.18
         });
       }catch(error){console.warn('Wyrd fog background unavailable; using CSS atmosphere.',error);}
     })();
