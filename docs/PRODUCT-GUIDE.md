@@ -87,6 +87,7 @@ The API derives the role from the authenticated user and filters protected data 
 | GET | `/api/brief/clients/:id` | Assemble a role-aware client briefing |
 | GET | `/api/clients` | Client directory for permitted roles |
 | GET | `/api/clients/:id` | Client detail |
+| POST | `/api/projects` | Create a project folder |
 | POST | `/api/tasks` | Create a project deliverable |
 | POST | `/api/invoices` | Register an invoice (Operations Manager) |
 | POST | `/api/candidates` | Add a candidate (Operations/Talent Manager) |
