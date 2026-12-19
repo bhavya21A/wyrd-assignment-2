@@ -124,6 +124,7 @@ npm start
 | GET | `/api/clients/:id` | Client detail |
 | GET | `/api/clients/:id/messages` | Structured client communication history |
 | POST | `/api/clients` | Create a client account |
+| POST | `/api/projects` | Create a project folder |
 | POST | `/api/tasks` | Create a project deliverable |
 | POST | `/api/invoices` | Register an invoice (Operations Manager) |
 | POST | `/api/candidates` | Add a candidate (Operations/Talent Manager) |
