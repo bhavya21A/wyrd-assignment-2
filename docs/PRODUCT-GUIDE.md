@@ -14,14 +14,14 @@ The product is organised around five departments: Projects, Clients, Finance, Hi
 ### Public landing and access
 - Public landing page introduces Wyrd and provides the sign-in entry point.
 - Login uses assigned username/password credentials.
-- A public Design system link opens the visual and interaction documentation without signing in.
+- A prominent public Design system link opens the product-wide documentation without signing in; the link is available directly from the landing page.
 - The landing page includes a moving identity ticker on supported mobile layouts and a decorative orbit sticker.
 
 ### Signed-in workspace
 - Persistent workspace shell with sidebar navigation, top bar, search field, user profile and sign-out.
 - Sidebar can collapse on desktop and becomes a drawer on mobile.
 - Navigation is filtered according to the signed-in user's department permissions.
-- Home dashboard shows role-specific messaging, priorities, metrics, tasks and recent activity.
+- Home dashboard shows role-specific messaging, priorities, metrics, tasks and recent activity, plus a direct link to the shared design-system documentation.
 
 ### Departments
 - **Projects:** active project list, progress, owner, due dates and task status updates.
@@ -34,7 +34,7 @@ The product is organised around five departments: Projects, Clients, Finance, Hi
 A contextual briefing assembles relevant client and project information for the selected client. The content is filtered according to the signed-in role and includes only permitted context. Users with project access can open the briefing from relevant client/project flows. Permitted client/project notes can be saved to the activity stream.
 
 ### Design system
-The Design system page documents product principles, department and role colours, foundation palette, typography, spacing, layout, status semantics, reusable UI patterns, responsive behaviour and interaction principles. The component playground allows safe visual experiments; it does not publish changes to the shared UI.
+The Design system is a product-wide reference, not a department feature. It is accessible from the public landing page, the signed-in Home page and the workspace sidebar for every role. It documents why the system exists, foundations, components, patterns, responsive/accessibility guidance and a safe preview-only component playground. The component playground allows safe visual experiments; it does not publish changes to the shared UI.
 
 ## Role and permission matrix
 
