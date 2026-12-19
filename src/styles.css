@@ -1739,3 +1739,17 @@
 @media(prefers-reduced-motion:reduce){
  .login-atmosphere>i,.login-modal,.login-modal-mark{animation:none!important}
 }
+
+
+/* Vanta FOG is the primary login atmosphere; CSS remains the resilient fallback. */
+.login-atmosphere{filter:none;background:
+ radial-gradient(ellipse at 24% 30%,#c8f16930,transparent 38%),
+ radial-gradient(ellipse at 78% 65%,#9b85e52b,transparent 42%),
+ radial-gradient(ellipse at 55% 85%,#ed8db41c,transparent 36%);
+}
+.login-fog-canvas{position:absolute;inset:0;overflow:hidden;opacity:.88}
+.login-fog-canvas canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block}
+.login-atmosphere:after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#c8f16913,transparent 36%,#9b85e51c 70%,#ed8db411);mix-blend-mode:screen;pointer-events:none}
+.login-orbit{z-index:1;pointer-events:none}
+.login-modal{z-index:2}
+@media(prefers-reduced-motion:reduce){.login-fog-canvas{display:none}}
