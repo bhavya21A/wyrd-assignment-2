@@ -205,6 +205,21 @@ app.patch('/api/invoices/:id', auth, async (req,res) => {
     res.json(rows[0]||{...invoice,status});
   }catch(error){console.error(error);res.status(500).json({error:'Unable to update invoice.'});}
 });
+app.post('/api/candidates', auth, async (req,res) => {
+  if(!['operations-manager','talent-manager'].includes(req.user.role))return res.status(403).json({error:'Hiring access denied'});
+  try{
+    const name=String(req.body.name||'').trim();
+    const role=String(req.body.role||'').trim();
+    const stage=String(req.body.stage||'Screening');
+    const availability=String(req.body.availability||'To be confirmed').trim().slice(0,80);
+    const score=Math.max(0,Math.min(100,Number(req.body.score)||0));
+    if(!name||name.length>100||!role||role.length>120||!['Screening','Shortlisted','Final interview','Offer','Hired','Rejected'].includes(stage))return res.status(400).json({error:'Add a candidate name, role and valid stage.'});
+    const candidate={id:randomUUID(),name,role,stage,availability,score};
+    const rows=await insert('candidates',candidate);
+    await insert('activities',{id:randomUUID(),client_id:null,type:'hiring',title:'Candidate added',detail:name+' added to the '+role+' pipeline.',happened_at:new Date().toISOString(),department:'Hiring'});
+    res.status(201).json(rows[0]||candidate);
+  }catch(error){console.error(error);res.status(500).json({error:'Unable to add candidate.'});}
+});
 app.patch('/api/candidates/:id', auth, async (req,res) => {
   if(!['operations-manager','talent-manager'].includes(req.user.role))return res.status(403).json({error:'Hiring access denied'});
   const stage=String(req.body.stage||'');
