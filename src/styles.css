@@ -1221,7 +1221,7 @@
 @keyframes wyrd-bike-tire{from{stroke-dashoffset:56.549;transform:rotate(0)}33%{stroke-dashoffset:0;transform:rotate(.33turn)}67%{stroke-dashoffset:0;transform:rotate(.67turn)}to{stroke-dashoffset:-56.549;transform:rotate(1turn)}}
 
 /* Finance — bouncing, rotating 3D cube and its soft shadow. */
-.launch-cube{perspective:850px}
+.launch-cube{perspective:850px;position:relative;transform-style:preserve-3d}.launch-cube .cube-jumper,.launch-cube .cube-spinner,.launch-cube .cube-scaler,.launch-cube .cube-loader{transform-style:preserve-3d}.launch-cube .cube-loader{position:relative;width:100%;height:100%;transform-style:preserve-3d;}
 .launch-cube .cube-shadow{position:absolute;bottom:27px;width:112px;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--launch-accent) 35%,transparent);filter:blur(13px);transform:rotateX(72deg) scale(.9);animation:wyrd-cube-shadow 2.6s .25s infinite}
 .launch-cube .cube-jumper{animation:wyrd-cube-jump 2.6s .25s infinite}
 .launch-cube .cube-spinner{animation:wyrd-cube-spin 2.6s .25s infinite}
