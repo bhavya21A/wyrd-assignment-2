@@ -762,3 +762,86 @@
 .updates-dot{width:6px;height:6px;margin-top:4px;border-radius:50%;background:#c8f169}
 .updates-popover>p{padding:10px;color:var(--muted);font-size:11px}
 @media(max-width:620px){.global-search-results{right:-40px}.updates-popover{right:-38px}.global-search-result{grid-template-columns:55px minmax(0,1fr) 14px;padding:10px 7px}.global-search-type{font-size:7px}}
+
+
+/* Theme system: department accents stay unchanged in both modes. */
+.app-shell[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f3ed;--panel:#ffffff;--panel-2:#eeeee7;--line:#deded4;
+  --muted:#77796f;--soft:#5d6057;--white:#24261f;
+  background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--accent) 9%,transparent),transparent 38%),var(--bg);
+  color:var(--white);
+}
+.app-shell[data-theme="light"] .sidebar{background:#fafaf6;border-color:var(--line)}
+.app-shell[data-theme="light"] .topbar{background:rgba(250,250,246,.9);border-color:var(--line)}
+.app-shell[data-theme="light"] .workspace-switch,
+.app-shell[data-theme="light"] .search-box,
+.app-shell[data-theme="light"] .outline-btn,
+.app-shell[data-theme="light"] .ops-tile,
+.app-shell[data-theme="light"] .client-selector,
+.app-shell[data-theme="light"] .client-hero,
+.app-shell[data-theme="light"] .client-card,
+.app-shell[data-theme="light"] .ds-card,
+.app-shell[data-theme="light"] .panel,
+.app-shell[data-theme="light"] .metric-card,
+.app-shell[data-theme="light"] .overview-panel,
+.app-shell[data-theme="light"] .app-tile,
+.app-shell[data-theme="light"] .attention-item,
+.app-shell[data-theme="light"] .task-row,
+.app-shell[data-theme="light"] .updates-popover,
+.app-shell[data-theme="light"] .global-search-results{background:#fff;border-color:var(--line);color:var(--white)}
+.app-shell[data-theme="light"] .workspace-avatar{background:#e8eadb;color:#56652b}
+.app-shell[data-theme="light"] .nav-item{color:#686b60}
+.app-shell[data-theme="light"] .nav-item:hover{background:#eeefe8;color:#24261f}
+.app-shell[data-theme="light"] .nav-item.active{background:color-mix(in srgb,var(--accent) 22%,#fff);color:#303426}
+.app-shell[data-theme="light"] .profile,
+.app-shell[data-theme="light"] .storage,
+.app-shell[data-theme="light"] .project-row,
+.app-shell[data-theme="light"] .activity-row,
+.app-shell[data-theme="light"] .client-project,
+.app-shell[data-theme="light"] .signal-row,
+.app-shell[data-theme="light"] .invoice-row,
+.app-shell[data-theme="light"] .tabs{border-color:var(--line)}
+.app-shell[data-theme="light"] .search-box input,
+.app-shell[data-theme="light"] .client-selector select,
+.app-shell[data-theme="light"] .client-selector select option,
+.app-shell[data-theme="light"] .note-input textarea,
+.app-shell[data-theme="light"] input,
+.app-shell[data-theme="light"] select,
+.app-shell[data-theme="light"] textarea{color:var(--white)}
+.app-shell[data-theme="light"] .note-input textarea,
+.app-shell[data-theme="light"] .role-picker select{background:#fff;border-color:var(--line)}
+.app-shell[data-theme="light"] .role-picker select option{background:#fff;color:#24261f}
+.app-shell[data-theme="light"] .project-row,
+.app-shell[data-theme="light"] .invoice-row{color:#606258}
+.app-shell[data-theme="light"] .project-row>b,
+.app-shell[data-theme="light"] .invoice-row b,
+.app-shell[data-theme="light"] .invoice-row strong,
+.app-shell[data-theme="light"] .client-identity h2,
+.app-shell[data-theme="light"] .client-card h3,
+.app-shell[data-theme="light"] .task-main b,
+.app-shell[data-theme="light"] .activity-row b,
+.app-shell[data-theme="light"] .ops-tile b{color:#24261f}
+.app-shell[data-theme="light"] .hero-strip{background:linear-gradient(110deg,#e9edda,#f1f1e9 58%,#e9eee1);border-color:#d9dfc7}
+.app-shell[data-theme="light"] .hero-copy .eyebrow,
+.app-shell[data-theme="light"] .hero-copy p,
+.app-shell[data-theme="light"] .hero-copy h2{color:#303629}
+.app-shell[data-theme="light"] .hero-copy h2 em{color:#657d2c}
+.app-shell[data-theme="light"] .graphic-label,
+.app-shell[data-theme="light"] .graphic-coord{color:#657d2c}
+.app-shell[data-theme="light"] .graphic-ring{border-color:#89965c88}
+.app-shell[data-theme="light"] .graphic-cross{color:#718b35}
+.app-shell[data-theme="light"] .avatar{background:#e8e8df;color:#34362e}
+.app-shell[data-theme="light"] .activity-icon{background:#eaf1d8;color:#607b2b}
+.app-shell[data-theme="light"] .activity-icon.clients{background:#f8e9e7;color:#a45e59}
+.app-shell[data-theme="light"] .activity-icon.finance{background:#f7f0d9;color:#947629}
+.app-shell[data-theme="light"] .client-monogram{background:#f8e9e7}
+.app-shell[data-theme="light"] .locked-panel,
+.app-shell[data-theme="light"] .ds-empty{background:#fff;border-color:var(--line)}
+.app-shell[data-theme="light"] .app-footer{border-color:var(--line);color:#77796f}
+.app-shell[data-theme="light"] .tabs button.active{color:#24261f}
+.app-shell[data-theme="light"] .search-box kbd{color:#77796f;border-color:#d8d9cf}
+.app-shell[data-theme="light"] .theme-toggle{color:#55594d}
+.theme-toggle{width:32px;height:32px;border:1px solid var(--line);border-radius:7px}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){.theme-toggle{transition:background .18s,border-color .18s,color .18s}}
