@@ -29,6 +29,8 @@ The product is organised around five departments: Projects, Clients, Finance, Hi
 - **Hiring:** candidate pipeline and availability; available to Operations Manager and Talent Manager.
 - **Sales:** active client relationships and account context; available to Account Manager and Operations Manager.
 
+Each department now opens inside a dedicated application frame with its own accent, identity, internal navigation and a direct return to Wyrd Home. The internal links navigate to the real sections already present in that workspace (task board, client directory, invoice register, candidate pipeline and sales pipeline). Entry and content transitions respect reduced-motion preferences.
+
 ### Before the client call
 A contextual briefing assembles relevant client and project information for the selected client. The current client-facing roles are Creative Editor, Account Manager and Operations Manager. The API filters the returned content according to the authenticated role. Permitted notes and structured message records are persisted to the client activity history. Logging a message records it in Wyrd; it does not send email or WhatsApp messages.
 
@@ -51,7 +53,7 @@ The API derives the role from the authenticated user and filters protected data 
 
 1. **Sign in:** enter the assigned username and password; the server validates the account and returns a signed session token.
 2. **Review the day:** open Home to see role-specific priorities, metrics and task queue.
-3. **Open an application:** choose an available app from the Home launcher; only role-permitted apps are shown.
+3. **Open an application:** choose an available app from the Home launcher; only role-permitted apps are shown. Use that app's own navigation to jump between its workspace sections, or return to Wyrd Home.
 4. **Update work:** change an authorised task's status; the API checks access before persisting the update.
 5. **Prepare for a client call:** open a client brief to review role-filtered project, task and activity context.
 6. **Add a note:** write a client/project note where permitted; the note is persisted and appears in client activity.
