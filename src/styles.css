@@ -1480,7 +1480,7 @@
 .app-shell:before,.app-shell:after{content:none}
 .main-area{isolation:isolate;background:transparent}
 .main-area:before,.main-area:after{
- content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:48%;
+ content:"";position:fixed;z-index:0;pointer-events:none;border-radius:48%;
  width:110vw;height:92vh;min-width:760px;min-height:620px;filter:blur(76px);
  opacity:.38;mix-blend-mode:screen;will-change:transform,background-position;
 }
