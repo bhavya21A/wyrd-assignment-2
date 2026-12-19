@@ -50,6 +50,7 @@ function App() {
   const [toast,setToast]=useState('');
   const [mobileNav,setMobileNav]=useState(false);
   const [publicDesignSystem,setPublicDesignSystem]=useState(false);
+  const [helpOpen,setHelpOpen]=useState(false);
   const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
   const [theme,setTheme]=useState(()=>localStorage.getItem('wyrd-theme')||'dark');
   function toggleTheme(){setTheme(current=>{const next=current==='dark'?'light':'dark';localStorage.setItem('wyrd-theme',next);return next;});}
@@ -130,7 +131,7 @@ function App() {
       <div className="workspace-switch"><div className="workspace-avatar">W</div><div><b>Wyrd Studio</b></div><ChevronDown size={15}/></div>
       
       <nav className="nav-groups">{visibleNav.map(group=><div className="nav-group" key={group.label}>{group.items.map(([name,Icon])=><button key={name} className={'nav-item '+(page===name?'active':'')} onClick={()=>{setPage(name);setSelectedClient(null);setMobileNav(false);}}><Icon size={17}/><span>{name}</span>{name==='Clients'&&<em>{dashboard?.clients?.length||0}</em>}</button>)}</div>)}</nav>
-      <div className="sidebar-bottom"><div className="storage"><div className="storage-head"><span>WORKSPACE HEALTH</span><span>86%</span></div><div className="storage-bar"><i/></div><small>All systems operational</small></div><button className="nav-item" onClick={()=>{setPublicDesignSystem(true);setMobileNav(false);}}><Settings2 size={17}/><span>Design system</span></button><button className="nav-item" title="Help & support"><LifeBuoy size={17}/><span>Help & support</span></button><div className="profile"><Avatar name={user.name}/><div><b>{user.name}</b><small>{dashboard?.role?.label}</small></div><button className="icon-btn" onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></div>
+      <div className="sidebar-bottom"><div className="storage"><div className="storage-head"><span>WORKSPACE STATUS</span><span className="connected-label"><i/> Connected</span></div><small>Live studio workspace</small></div><button className="nav-item" onClick={()=>{setHelpOpen(true);setMobileNav(false);}} title="Help & support"><LifeBuoy size={17}/><span>Help & support</span></button><div className="profile"><Avatar name={user.name}/><div><b>{user.name}</b><small>{dashboard?.role?.label}</small></div><button className="icon-btn" onClick={signOut} title="Sign out"><LogOut size={16}/></button></div></div>
     </aside>
     <main className="main-area">
       <header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileNav(!mobileNav)}><PanelLeftClose size={18}/></button><div className="breadcrumbs"><span>Wyrd Studio</span><i>/</i><b>{page}</b></div><div className="top-actions"><div className="global-search-wrap"><label className="search-box"><Search size={16}/><input value={search} onFocus={()=>setSearchOpen(true)} onChange={e=>{setSearch(e.target.value);setSearchOpen(true);}} onKeyDown={e=>{if(e.key==='Escape')setSearchOpen(false);if(e.key==='Enter'&&globalResults[0])openSearchResult(globalResults[0]);}} placeholder="Search anything..."/><kbd>⌘ K</kbd></label>{searchOpen&&search.trim().length>=2&&<div className="global-search-results">{searchLoading?<div className="global-search-empty">Searching your workspace…</div>:globalResults.length?globalResults.map(result=><button key={result.type+'-'+result.id} className="global-search-result" onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(result)}><span className={'global-search-type '+result.type}>{result.type}</span><span><b>{result.title}</b><small>{result.subtitle}</small></span><ArrowUpRight size={14}/></button>):<div className="global-search-empty">No matching records in your workspace.</div>}</div>}</div><div className="updates-wrap"><button className="icon-btn notification" aria-label="Recent updates" aria-expanded={updatesOpen} onClick={()=>{setUpdatesOpen(v=>!v);setSearchOpen(false);}}><Bell size={18}/>{(dashboard?.activities||[]).length>0&&<i/>}</button>{updatesOpen&&<div className="updates-popover"><div className="updates-popover-head"><b>Recent updates</b><span>{(dashboard?.activities||[]).length}</span></div>{(dashboard?.activities||[]).slice(0,6).map(item=><button key={item.id} onClick={()=>openUpdate(item)}><span className="updates-dot"/><span><b>{item.title}</b><small>{item.client?item.client+' · ':''}{item.detail}</small></span></button>)}{!(dashboard?.activities||[]).length&&<p>No updates yet.</p>}</div>}</div><button className="icon-btn theme-toggle" onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'} title={theme==='dark'?'Light theme':'Dark theme'}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button><Avatar name={user.name} small/><button className="top-logout" onClick={signOut}><LogOut size={15}/><span>Log out</span></button></div></header>
@@ -145,6 +146,7 @@ function App() {
       </div>
       <footer className="app-footer"><span>WYRD OPERATING SYSTEM <i>•</i> BUILD 01.26</span><span>MADE FOR WORK IN MOTION <Sparkles size={12}/></span></footer>
     </main>
+    {helpOpen&&<HelpSupport user={user} roleLabel={dashboard?.role?.label} onClose={()=>setHelpOpen(false)} onCopy={()=>setToast('Support details copied')}/>}
     {toast&&<button className="toast" onClick={()=>setToast('')}><Check size={15}/>{toast}<X size={14}/></button>}
   </div>;
 }
@@ -261,10 +263,10 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
         {allowed.map((app,index)=>{
           const Icon=app.icon,summary=appSummary[app.name]||{value:0,unit:'records',detail:'Open workspace'};
           return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)}>
-            <div className="os-app-card-top"><span className="os-app-logo"><Icon size={21}/></span><span className="os-app-arrow"><ArrowUpRight size={17}/></span></div>
+            <div className="os-app-card-top"><span className="os-app-logo"><Icon size={24}/></span><span className="os-app-index">{app.mark}</span><span className="os-app-arrow"><ArrowUpRight size={18}/></span></div>
             <div className="os-app-name">{app.name}</div>
             <div className="os-app-description">{({Projects:'Plan, track and deliver work.',Clients:'Keep relationships and briefs connected.',Finance:'Understand invoices and cash flow.',Hiring:'Manage candidates and team capacity.',Sales:'Move leads and opportunities forward.'})[app.name]}</div>
-            <div className="os-app-foot"><span><b>{summary.value}</b> {summary.unit}</span><small>{summary.detail}</small></div>
+            <div className="os-app-foot"><span><b>{summary.value}</b> {summary.unit}</span><small>{summary.detail}</small><span className="os-app-launch">Open workspace <ArrowUpRight size={13}/></span></div>
           </button>;
         })}
       </div>
@@ -272,7 +274,7 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
 
     <section className="os-work-grid">
       <div className="panel os-my-work">
-        <div className="os-section-heading"><div><span className="eyebrow">PERSONAL WORKSPACE</span><h2>{myQueue.title}</h2><p>{myQueue.description}</p></div><span className="os-count-pill">{assigned.length}</span></div>
+        <div className="os-section-heading"><div><span className="eyebrow">PERSONAL WORKSPACE</span><h2>{myQueue.title}</h2><p>{myQueue.description}</p></div><span className="os-count-pill">{Math.min(assigned.length,6)} of {assigned.length}</span></div>
         {assigned.length?<div className="os-work-list">{assigned.slice(0,6).map(task=><div className="os-work-row" key={task.id}><span className={'task-dept-dot '+task.department.toLowerCase()}/><div className="os-work-main"><b>{task.title}</b><span>{task.department} · Due {dateLabel(task.due_date)}</span></div><Status>{task.status}</Status><select aria-label={'Update '+task.title} value={task.status} onChange={e=>onUpdateTask(task,e.target.value)}><option>{task.status}</option>{['Open','In progress','Waiting on client','Blocked','Done','Needs review'].filter(s=>s!==task.status).map(s=><option key={s}>{s}</option>)}</select></div>)}</div>:<div className="os-empty-work"><span className="os-empty-icon"><CheckCheck size={19}/></span><div><b>You're up to date</b><p>New tasks assigned to you will appear here, whatever application they come from.</p></div></div>}
       </div>
       <div className="panel os-attention">
@@ -338,13 +340,16 @@ function ClientCall({data,clients,onOpen,note,setNote,onSave,saving,role,onUpdat
 function ClientsPage({clients,onOpen,search}) {const list=clients.filter(c=>(c.name+' '+c.industry+' '+c.owner).toLowerCase().includes(search.toLowerCase()));return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">RELATIONSHIPS / 02</div><h1>People make<br/><em>the work.</em></h1><p>Every relationship, with the context to move it forward.</p></div><span className="count-stamp">{list.length}<small>ACCOUNTS</small></span></div><div className="client-grid">{list.map(c=><button className="client-card" key={c.id} onClick={()=>onOpen(c.id)}><div className="client-card-top"><span className="client-monogram small">{c.initials}</span><Status>{c.health}</Status></div><h3>{c.name}</h3><p>{c.industry}</p><div className="client-card-foot"><span>{c.owner}</span><ArrowUpRight size={16}/></div></button>)}</div></div>;}
 function DepartmentPage({name,data,tasks=[],search,onUpdateTask}) {
  const [filter,setFilter]=useState('All');
+ const [taskPage,setTaskPage]=useState(0);
+ const pageSize=10;
  const rows=data.filter(x=>(x.name+' '+(x.title||'')+' '+x.owner).toLowerCase().includes(search.toLowerCase())).filter(x=>filter==='All'||x.status===filter);
  const taskRows=tasks.filter(t=>(t.title+' '+t.owner+' '+t.status).toLowerCase().includes(search.toLowerCase()));
+ const visibleTasks=taskRows.slice(taskPage*pageSize,(taskPage+1)*pageSize);
  return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">DEPARTMENT / {departments.find(d=>d.name===name)?.mark}</div><h1>{name}<span className="heading-period">.</span></h1><p>Projects, deliverables and the work moving each account forward.</p></div><span className="count-stamp">{data.length}<small>PROJECTS</small></span></div>
  <div className="metric-grid"><Metric label="ACTIVE PROJECTS" value={data.filter(p=>p.status!=='Completed').length} detail="Across accessible accounts" icon={FolderKanban} tone="pistachio"/><Metric label="TASKS IN MOTION" value={tasks.filter(t=>!['Done','Completed'].includes(t.status)).length} detail="Open project actions" icon={Activity} tone="lilac"/><Metric label="NEEDS ATTENTION" value={tasks.filter(t=>['Blocked','Needs review','Waiting on client'].includes(t.status)).length} detail="Review or unblock" icon={CircleAlert} tone="terracotta"/><Metric label="COMPLETION" value={(data.length?Math.round(data.reduce((s,p)=>s+Number(p.progress||0),0)/data.length):0)+'%'} detail="Average project progress" icon={CheckCheck} tone="saffron"/></div>
  <div className="filter-row"><span className="eyebrow">PROJECT STATUS</span>{['All',...new Set(data.map(x=>x.status))].map(s=><button className={filter===s?'active':''} onClick={()=>setFilter(s)} key={s}>{s}</button>)}</div>
  <div className="panel"><SectionTitle eyebrow="DELIVERY / 01" title="Project portfolio"/><div className="project-table"><div className="table-head"><span>PROJECT</span><span>OWNER</span><span>STATUS</span><span>PROGRESS</span><span>DUE</span></div>{rows.map(x=><div className="project-row" key={x.id}><b>{x.name||x.title}</b><span>{x.owner}</span><Status>{x.status}</Status><span>{x.progress!==undefined?x.progress+'%':x.priority}</span><span className="mono">{dateLabel(x.due_date)}</span></div>)}</div>{!rows.length&&<div className="empty-state">No projects match this filter.</div>}</div>
- <div className="panel projects-task-panel"><SectionTitle eyebrow="EXECUTION / 02" title="Project task board"/><div className="task-board-list">{taskRows.map(t=><div className="project-task-row" key={t.id}><div><b>{t.title}</b><small>{t.owner} · Due {dateLabel(t.due_date)}</small></div><Status>{t.status}</Status><select aria-label={'Update '+t.title} value={t.status} onChange={e=>onUpdateTask(t,e.target.value)}>{['Open','In progress','Waiting on client','Blocked','Needs review','Done'].map(s=><option key={s}>{s}</option>)}</select></div>)}</div>{!taskRows.length&&<div className="empty-state">No project tasks match this search.</div>}</div>
+ <div className="panel projects-task-panel"><SectionTitle eyebrow="EXECUTION / 02" title="Project task board"/><div className="task-board-list">{visibleTasks.map(t=><div className="project-task-row" key={t.id}><div><b>{t.title}</b><small>{t.owner} · Due {dateLabel(t.due_date)}</small></div><Status>{t.status}</Status><select aria-label={'Update '+t.title} value={t.status} onChange={e=>onUpdateTask(t,e.target.value)}>{['Open','In progress','Waiting on client','Blocked','Needs review','Done'].map(s=><option key={s}>{s}</option>)}</select></div>)}</div>{taskRows.length>pageSize&&<div className="task-pagination"><span>{taskPage*pageSize+1}–{Math.min((taskPage+1)*pageSize,taskRows.length)} of {taskRows.length} tasks</span><div><button type="button" disabled={taskPage===0} onClick={()=>setTaskPage(p=>Math.max(0,p-1))}><ChevronLeft size={14}/> Previous</button><button type="button" disabled={(taskPage+1)*pageSize>=taskRows.length} onClick={()=>setTaskPage(p=>p+1)}>Next <ChevronRight size={14}/></button></div></div>}{!taskRows.length&&<div className="empty-state">No project tasks match this search.</div>}</div>
  </div>;
 }
 function FinancePage({invoices,token,onRefresh,onToast}) {
@@ -393,7 +398,31 @@ function SalesPage({clients,opportunities,token,onRefresh,onToast}) {
   </div>;
 }
 
-function PublicDesignSystem({onBack}) { return <div className="public-design-system"><header className="public-ds-header"><a className="landing-brand" href="/" onClick={e=>{e.preventDefault();onBack();}}><span className="brand-symbol">w.</span><span><strong>wyrd<span>®</span></strong><small>AGENCY OPERATING SYSTEM</small></span></a><button className="landing-login" onClick={onBack}>Back to home <ArrowUpRight size={15}/></button></header><DesignSystem/><footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><button className="ds-back-link" onClick={onBack}>Back to homepage</button></footer></div>; }
+function HelpSupport({user,roleLabel,onClose,onCopy}) {
+  const [copied,setCopied]=useState(false);
+  async function copyDetails(){
+    const details='Wyrd Studio support context\\nUser: '+(user?.name||'Unknown')+'\\nRole: '+(roleLabel||'Unknown')+'\\nBrowser: '+navigator.userAgent+'\\nPage: '+window.location.pathname;
+    try{await navigator.clipboard.writeText(details);setCopied(true);onCopy?.();}
+    catch{setCopied(false);}
+  }
+  useEffect(()=>{const close=e=>{if(e.key==='Escape')onClose();};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[onClose]);
+  return <div className="help-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
+    <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <button className="icon-btn help-close" onClick={onClose} aria-label="Close help"><X size={18}/></button>
+      <span className="help-mark"><LifeBuoy size={21}/></span>
+      <span className="eyebrow">WYRD STUDIO</span>
+      <h2 id="help-title">How can we help?</h2>
+      <p className="help-intro">Quick guidance for the most common workspace questions.</p>
+      <div className="help-topics">
+        <article><b>Can't see an application?</b><p>Your app access is determined by your assigned role. Ask your workspace administrator to review your permissions.</p></article>
+        <article><b>A task won't update?</b><p>Check your connection and try again. If it continues, copy the support details below so the issue can be diagnosed.</p></article>
+        <article><b>Client or project information looks wrong?</b><p>Changes are shared across Wyrd. Confirm the record and its latest activity with the person responsible for that workspace.</p></article>
+      </div>
+      <div className="help-dialog-foot"><span>{user?.name||'Workspace member'} · {roleLabel||'Team member'}</span><button className="primary-btn" onClick={copyDetails}><FileText size={15}/>{copied?'Copied':'Copy support details'}</button></div>
+    </section>
+  </div>;
+}
+\nfunction PublicDesignSystem({onBack}) { return <div className="public-design-system"><header className="public-ds-header"><a className="landing-brand" href="/" onClick={e=>{e.preventDefault();onBack();}}><span className="brand-symbol">w.</span><span><strong>wyrd<span>®</span></strong><small>AGENCY OPERATING SYSTEM</small></span></a><button className="landing-login" onClick={onBack}>Back to home <ArrowUpRight size={15}/></button></header><DesignSystem/><footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><button className="ds-back-link" onClick={onBack}>Back to homepage</button></footer></div>; }
 function DesignSystem() {
   const spacing=[['4','4px'],['8','8px'],['12','12px'],['16','16px'],['24','24px'],['32','32px'],['48','48px'],['64','64px']];
   const roles=[['Creative Editor','#C8F169','Creative review, craft and client feedback.'],['Developer','#B9A5D6','Build progress, technical decisions and blockers.'],['Account Manager','#E9A4A0','Client health, commitments and conversations.'],['Operations Manager','#E6C66A','Studio-wide visibility, finance and dependencies.'],['Talent Manager','#D0B9E8','People pipeline, hiring activity and team needs.']];
