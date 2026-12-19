@@ -341,6 +341,23 @@ app.patch('/api/tasks/:id', auth, async (req,res) => {
     res.json(rows[0]||{...task,status:req.body.status});
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to update task.'}); }
 });
+app.post('/api/projects', auth, async (req,res) => {
+  if(!visibleDepartments(req.user.role).includes('Projects'))return res.status(403).json({error:'Projects access denied'});
+  try{
+    const name=String(req.body.name||'').trim();
+    const clientId=String(req.body.client_id||'').trim()||null;
+    const owner=String(req.body.owner||req.user.name).trim().slice(0,80);
+    const dueDate=String(req.body.due_date||'');
+    const priority=['Low','Normal','High','Urgent'].includes(req.body.priority)?req.body.priority:'Normal';
+    if(!name||name.length>160||!/^\d{4}-\d{2}-\d{2}$/.test(dueDate))return res.status(400).json({error:'Add a project name and due date.'});
+    let client=null;
+    if(clientId){client=await one('clients',{id:'eq.'+clientId},'id,name');if(!client)return res.status(400).json({error:'Choose a valid client.'});}
+    const project={id:randomUUID(),client_id:clientId,name,department:'Projects',status:'In progress',progress:0,due_date:dueDate,owner,priority};
+    const rows=await insert('projects',project);
+    await insert('activities',{id:randomUUID(),client_id:clientId,type:'project',title:'Project opened',detail:name+' added to the project library.',happened_at:new Date().toISOString(),department:'Projects'});
+    res.status(201).json(rows[0]||project);
+  }catch(error){console.error(error);res.status(500).json({error:'Unable to create project.'});}
+});
 app.post('/api/tasks', auth, async (req,res) => {
   if (!visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Projects access denied'});
   try {
