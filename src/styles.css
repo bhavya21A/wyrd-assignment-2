@@ -3728,7 +3728,7 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 }
 
 
-/* Cinematic welcome transition: continuous logo movement dissolves into the live landing page. */
+/* Transparent welcome reveal: a soft pistachio haze clears to the landing page. */
 .site-intro{
   position:fixed;
   inset:0;
@@ -3737,22 +3737,33 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   place-items:center;
   overflow:hidden;
   isolation:isolate;
-  background:#11120f;
-  animation:site-intro-to-landing 2.65s cubic-bezier(.42,0,.2,1) both!important;
-  will-change:opacity,backdrop-filter;
+  background:transparent!important;
+  pointer-events:none;
+  animation:site-intro-clear 2.65s ease-out both!important;
+  will-change:opacity;
 }
 .site-intro:before{
   content:"";
   position:absolute;
+  inset:0;
+  background:rgba(190,226,112,.13);
+  -webkit-backdrop-filter:blur(13px);
+  backdrop-filter:blur(13px);
+  animation:site-green-glass-clear 2.65s cubic-bezier(.35,.02,.18,1) both;
+  pointer-events:none;
+}
+.site-intro:after{
+  content:"";
+  position:absolute;
   left:50%;
   top:50%;
-  width:min(62vw,600px);
-  height:min(62vw,600px);
+  width:min(68vw,660px);
+  height:min(68vw,660px);
   border-radius:50%;
   transform:translate(-50%,-50%);
-  background:radial-gradient(circle,#c8f16955 0%,#c8f16924 34%,#c8f16908 58%,transparent 74%);
-  filter:blur(24px);
-  opacity:.9;
+  background:radial-gradient(circle,#c8f16962 0%,#c8f16932 30%,#c8f16912 58%,transparent 74%);
+  filter:blur(30px);
+  opacity:.95;
   animation:site-intro-aura 2.65s ease-out both;
   pointer-events:none;
 }
@@ -3778,17 +3789,21 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   100%{transform:translate3d(0,0,0) scale(23);opacity:0;filter:blur(11px) drop-shadow(0 0 48px #c8f169)}
 }
 @keyframes site-intro-aura{
-  0%,15%{opacity:.65;scale:.72}
-  65%{opacity:1;scale:1.12}
+  0%,15%{opacity:.75;scale:.72}
+  65%{opacity:.9;scale:1.12}
   100%{opacity:0;scale:1.8}
 }
-@keyframes site-intro-to-landing{
-  0%,58%{opacity:1;background:rgba(17,18,15,1);backdrop-filter:blur(0)}
-  78%{opacity:.92;background:rgba(17,18,15,.72);backdrop-filter:blur(5px)}
-  100%{opacity:0;background:rgba(17,18,15,0);backdrop-filter:blur(0);visibility:hidden}
+@keyframes site-green-glass-clear{
+  0%,15%{opacity:1;background:rgba(190,226,112,.16);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
+  65%{opacity:.72;background:rgba(190,226,112,.09);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  100%{opacity:0;background:rgba(190,226,112,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+}
+@keyframes site-intro-clear{
+  0%,94%{opacity:1}
+  100%{opacity:0;visibility:hidden}
 }
 @media(prefers-reduced-motion:reduce){
   .site-intro{animation-duration:.01ms!important;animation-delay:0ms!important}
   .site-intro-mark{animation-duration:.01ms!important;transform:scale(1);opacity:0!important}
-  .site-intro:before{animation:none!important}
+  .site-intro:before,.site-intro:after{animation:none!important;opacity:0!important}
 }
