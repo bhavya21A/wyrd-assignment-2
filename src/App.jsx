@@ -180,28 +180,75 @@ function Login({onLogin,error,onOpenDesignSystem}) {
     </div>}
   </div>;
 }
-function Home({data,user,role,onOpenClient,onUpdateTask,onNavigate,onOpenDesignSystem,search}) {
+function Home({data,user,role,onUpdateTask,onNavigate,search}) {
   if(!data)return null;
+  const allowed=departments.filter(d=>(data.role?.departments||[]).includes(d.name));
   const tasks=(data.tasks||[]).filter(t=>(t.title+' '+t.owner+' '+t.department).toLowerCase().includes(search.toLowerCase()));
+  const assigned=tasks.filter(t=>t.owner?.toLowerCase()===user.name?.toLowerCase()).sort((a,b)=>String(a.due_date).localeCompare(String(b.due_date)));
   const attention=tasks.filter(t=>['Blocked','Needs review','Waiting on client'].includes(t.status)||t.priority==='Urgent');
-  const roleViews = {
-    'creative-editor': {eyebrow:'CREATIVE DESK',title:'Make the work worth looking at.',description:'Creative projects, review queue and client feedback.',items:[['IN REVIEW',data.projects.filter(p=>p.status==='In review').length,'Projects'],['CREATIVE TASKS',tasks.filter(t=>t.department==='Projects').length,'Projects'],['CLIENT TOUCHPOINTS',data.activities.filter(a=>a.department==='Clients').length,'Clients']]},
-    'developer': {eyebrow:'BUILD DESK',title:'Ship clean. Keep things moving.',description:'Build work, delivery progress and technical blockers.',items:[['ACTIVE BUILDS',data.projects.filter(p=>p.status!=='Completed').length,'Projects'],['OPEN TASKS',tasks.length,'Projects'],['BLOCKED ITEMS',tasks.filter(t=>t.status==='Blocked').length,'Projects']]},
-    'account-manager': {eyebrow:'CLIENT DESK',title:'Keep every relationship moving.',description:'Client health, delivery commitments and conversations.',items:[['CLIENT ACCOUNTS',data.clients.length,'Clients'],['AT-RISK CLIENTS',data.clients.filter(c=>['At risk','Needs attention'].includes(c.health)).length,'Clients'],['OPEN PROJECTS',data.projects.filter(p=>p.status!=='Completed').length,'Projects']]},
-    'operations-manager': {eyebrow:'OPERATIONS DESK',title:'See the whole studio clearly.',description:'A cross-department view of delivery, money and people.',items:[['BLOCKED WORK',data.stats.blocked,'Projects'],['OVERDUE INVOICES',data.stats.overdueInvoices,'Finance'],['HIRING PIPELINE',data.candidates.length,'Hiring']]},
-    'talent-manager': {eyebrow:'PEOPLE DESK',title:'Build the team behind the work.',description:'Candidate pipeline, hiring activity and delivery needs.',items:[['CANDIDATES',data.candidates.length,'Hiring'],['HIRING TASKS',tasks.filter(t=>t.department==='Hiring').length,'Hiring'],['ACTIVE PROJECTS',data.projects.length,'Projects']]}
+  const recent=(data.activities||[]).slice(0,5);
+  const taskCount=name=>tasks.filter(t=>t.department===name&&t.status!=='Done').length;
+  const appSummary={
+    Projects:{value:data.projects?.filter(p=>p.status!=='Completed').length||0,unit:'active projects',detail:taskCount('Projects')+' open work items'},
+    Clients:{value:data.clients?.length||0,unit:'client accounts',detail:(data.clients||[]).filter(c=>['At risk','Needs attention'].includes(c.health)).length+' need attention'},
+    Finance:{value:data.invoices?.length||0,unit:'invoices',detail:(data.invoices||[]).filter(i=>['Overdue','Pending'].includes(i.status)).length+' need follow-up'},
+    Hiring:{value:data.candidates?.length||0,unit:'candidates',detail:taskCount('Hiring')+' open hiring tasks'},
+    Sales:{value:taskCount('Sales'),unit:'open sales actions',detail:'Follow-ups and account activity'}
   };
-  const focus=roleViews[role]||roleViews['creative-editor'];
-  return <div className="page-stack">
-    <div className="page-heading"><div><h1>Good morning, {user.name.split(' ')[0]}<span className="heading-period">.</span></h1><p>{focus.description}</p></div></div>
-    <button className="home-documentation-link" type="button" onClick={onOpenDesignSystem}><span className="home-doc-icon"><FileText size={18}/></span><span className="home-doc-copy"><b>Design system & interface documentation</b><em>Foundations, components, patterns and usage guidance</em></span><span className="home-doc-action"><ArrowUpRight size={14}/></span></button>
-    <section className="panel role-focus-panel"><div className="role-focus-copy"><h2>{focus.title}</h2><p>{focus.description}</p></div><div className="role-focus-metrics">{focus.items.map(([label,value,target])=><button className="role-focus-metric" key={label} onClick={()=>onNavigate(target)}><small>{label}</small><strong>{value}</strong><span>Open {target} ↗</span></button>)}</div></section>
-    <div className="hero-strip"><div className="hero-copy"><h2>{attention.length} things need<br/>your <em>attention.</em></h2><p>{data.stats.blocked} blocked project{data.stats.blocked===1?'':'s'} · {data.stats.dueToday} tasks due today · {role==='operations-manager'?data.stats.overdueInvoices+' overdue invoices':'Client feedback pending'}</p></div><div className="hero-graphic"><div className="graphic-ring ring-a"/><div className="graphic-ring ring-b"/></div></div>
-    <div className="metric-grid"><Metric label="ACTIVE PROJECTS" value={data.stats.activeProjects} detail="Across your workspace" icon={FolderKanban} tone="pistachio"/><Metric label="DUE TODAY" value={data.stats.dueToday} detail="Tasks need a decision" icon={CalendarDays} tone="rose"/><Metric label="BLOCKED WORK" value={data.stats.blocked} detail="Needs an unblock" icon={CircleAlert} tone="terracotta"/>{role==='operations-manager'?<Metric label="OVERDUE INVOICES" value={data.stats.overdueInvoices} detail="Finance needs a look" icon={CircleDollarSign} tone="saffron"/>:<Metric label="CLIENT ACCOUNTS" value={data.stats.clients} detail="Across active work" icon={Users} tone="lilac"/>}</div>
-    <div className="home-columns"><section className="panel task-panel"><SectionTitle eyebrow="PRIORITY QUEUE / 01" title="Needs attention" action={<button className="text-btn" onClick={()=>onNavigate('Projects')}>All work <ArrowRight size={14}/></button>}/><div className="task-list">{attention.slice(0,5).map(task=><div className="task-row" key={task.id}><span className={'task-dept-dot '+task.department.toLowerCase()}/><div className="task-main"><b>{task.title}</b><small>{task.department} <i>·</i> {task.owner}</small></div><div className="task-meta"><Status>{task.status}</Status><small>{dateLabel(task.due_date)}</small></div><select aria-label="Update task status" value={task.status} onChange={e=>onUpdateTask(task,e.target.value)}><option>{task.status}</option>{['Open','In progress','Waiting on client','Blocked','Done','Needs review'].filter(s=>s!==task.status).map(s=><option key={s}>{s}</option>)}</select></div>)}{!attention.length&&<div className="empty-state">Nothing urgent. You're in a good place.</div>}</div></section>
-    <section className="panel activity-panel"><SectionTitle eyebrow="CROSS-DEPARTMENT / 02" title="Recent activity" action={<span className="live-tag"><i/> LIVE</span>}/><div className="activity-list">{(data.activities||[]).slice(0,5).map(a=><div className="activity-row" key={a.id}><div className={'activity-icon '+a.department.toLowerCase()}>{a.type==='message'?<MessageCircle size={15}/>:a.type==='finance'?<Wallet size={15}/>:<FolderKanban size={15}/>}</div><div><b>{a.title}</b><p>{a.client} — {a.detail}</p><small>{a.happened_at}</small></div></div>)}</div></section></div>
-    <section className="panel projects-panel"><SectionTitle eyebrow="IN MOTION / 03" title="Project pulse" action={<button className="text-btn" onClick={()=>onNavigate('Projects')}>View projects <ArrowRight size={14}/></button>}/><div className="project-table"><div className="table-head"><span>PROJECT</span><span>CLIENT</span><span>STATUS</span><span>PROGRESS</span><span>DUE DATE</span></div>{data.projects.slice(0,5).map(p=><div className="project-row" key={p.id}><b>{p.name}</b><span>{data.clients.find(c=>c.id===p.client_id)?.name}</span><Status>{p.status}</Status><div className="progress-cell"><div className="progress-track"><i style={{width:p.progress+'%'}}/></div><small>{p.progress}%</small></div><span className="mono">{dateLabel(p.due_date)}</span></div>)}</div></section>
-    {role==='operations-manager'&&<div className="ops-bottom"><button className="ops-tile" onClick={()=>onNavigate('Finance')}><span className="tile-icon saffron"><Wallet size={18}/></span><span><small>FINANCE / 04</small><b>{money(data.invoices.filter(i=>i.status==='Overdue').reduce((s,i)=>s+i.amount,0))} overdue</b></span><ArrowUpRight size={17}/></button><button className="ops-tile" onClick={()=>onNavigate('Hiring')}><span className="tile-icon lilac"><UserRoundSearch size={18}/></span><span><small>HIRING / 05</small><b>{data.candidates.length} candidates in pipeline</b></span><ArrowUpRight size={17}/></button></div>}
+  const totalAttention=attention.length+(role==='operations-manager'?(data.stats?.overdueInvoices||0):0);
+  const intro={
+    'creative-editor':'Your projects and client work, together.',
+    'developer':'Build work and project decisions in one place.',
+    'account-manager':'Your client relationships and opportunities, connected.',
+    'operations-manager':'A live view across the whole studio.',
+    'talent-manager':'Your people pipeline and delivery context, together.'
+  };
+  return <div className="page-stack os-overview">
+    <div className="os-welcome">
+      <div><span className="eyebrow">WYRD WORKSPACE</span><h1>Good morning, {user.name.split(' ')[0]}<span className="heading-period">.</span></h1><p>{intro[role]||'Your work, connected across Wyrd.'}</p></div>
+      <div className="os-date"><span>{new Intl.DateTimeFormat('en-US',{weekday:'long'}).format(new Date())}</span><b>{new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric'}).format(new Date())}</b></div>
+    </div>
+
+    <section className="os-overview-strip">
+      <div className="os-overview-lead"><span className="os-live-dot"/><span>Across your workspace</span></div>
+      <div className="os-overview-stats">
+        <div><b>{allowed.length}</b><span>Applications</span></div>
+        <div><b>{data.projects?.filter(p=>p.status!=='Completed').length||0}</b><span>Active projects</span></div>
+        <div><b>{totalAttention}</b><span>Need attention</span></div>
+        <div><b>{recent.length}</b><span>Recent updates</span></div>
+      </div>
+    </section>
+
+    <section className="os-app-section">
+      <div className="os-section-heading"><div><span className="eyebrow">YOUR APPLICATIONS</span><h2>Pick up where work happens.</h2></div><span className="os-app-count">{allowed.length} available</span></div>
+      <div className="os-app-grid">
+        {allowed.map((app,index)=>{
+          const Icon=app.icon,summary=appSummary[app.name]||{value:0,unit:'records',detail:'Open workspace'};
+          return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)}>
+            <div className="os-app-card-top"><span className="os-app-logo"><Icon size={21}/></span><span className="os-app-arrow"><ArrowUpRight size={17}/></span></div>
+            <div className="os-app-name">{app.name}</div>
+            <div className="os-app-description">{({Projects:'Plan, track and deliver work.',Clients:'Keep relationships and briefs connected.',Finance:'Understand invoices and cash flow.',Hiring:'Manage candidates and team capacity.',Sales:'Move leads and opportunities forward.'})[app.name]}</div>
+            <div className="os-app-foot"><span><b>{summary.value}</b> {summary.unit}</span><small>{summary.detail}</small></div>
+          </button>;
+        })}
+      </div>
+    </section>
+
+    <section className="os-work-grid">
+      <div className="panel os-my-work">
+        <div className="os-section-heading"><div><span className="eyebrow">PERSONAL WORKSPACE</span><h2>My work</h2><p>Tasks assigned to you across your applications.</p></div><span className="os-count-pill">{assigned.length}</span></div>
+        {assigned.length?<div className="os-work-list">{assigned.slice(0,6).map(task=><div className="os-work-row" key={task.id}><span className={'task-dept-dot '+task.department.toLowerCase()}/><div className="os-work-main"><b>{task.title}</b><span>{task.department} · Due {dateLabel(task.due_date)}</span></div><Status>{task.status}</Status><select aria-label={'Update '+task.title} value={task.status} onChange={e=>onUpdateTask(task,e.target.value)}><option>{task.status}</option>{['Open','In progress','Waiting on client','Blocked','Done','Needs review'].filter(s=>s!==task.status).map(s=><option key={s}>{s}</option>)}</select></div>)}</div>:<div className="os-empty-work"><span className="os-empty-icon"><CheckCheck size={19}/></span><div><b>You're up to date</b><p>New tasks assigned to you will appear here, whatever application they come from.</p></div></div>}
+      </div>
+      <div className="panel os-attention">
+        <div className="os-section-heading"><div><span className="eyebrow">SHARED SIGNALS</span><h2>Needs attention</h2><p>Items that need a decision across your apps.</p></div><span className="os-count-pill">{attention.length}</span></div>
+        {attention.length?<div className="os-attention-list">{attention.slice(0,5).map(task=><button className="os-attention-row" key={task.id} onClick={()=>onNavigate(task.department)}><span className={'task-dept-dot '+task.department.toLowerCase()}/><span><b>{task.title}</b><small>{task.department} · {task.owner}</small></span><Status>{task.status}</Status><ArrowUpRight size={14}/></button>)}</div>:<div className="os-empty-work"><span className="os-empty-icon"><CheckCheck size={19}/></span><div><b>No urgent items</b><p>Work needing a decision will show up here.</p></div></div>}
+      </div>
+    </section>
+
+    <section className="panel os-activity-panel">
+      <div className="os-section-heading"><div><span className="eyebrow">CONNECTED ACTIVITY</span><h2>What's changed</h2><p>Recent updates from the applications you can access.</p></div></div>
+      {recent.length?<div className="os-activity-list">{recent.map((item,index)=>{const app=departments.find(d=>d.name===item.department);const Icon=app?.icon||Activity;return <button className="os-activity-row" key={item.id||index} onClick={()=>app&&onNavigate(app.name)}><span className="os-activity-icon" style={{'--app-color':app?.color||'#C8F169'}}><Icon size={16}/></span><span className="os-activity-copy"><b>{item.title}</b><small>{item.client?item.client+' · ':''}{item.detail}</small></span><span className="os-activity-source">{item.department}</span><ArrowUpRight size={14}/></button>;})}</div>:<div className="os-empty-work"><span className="os-empty-icon"><Activity size={19}/></span><div><b>No updates yet</b><p>Changes across your applications will appear here.</p></div></div>}
+    </section>
   </div>;
 }
 function Metric({label,value,detail,icon:Icon,tone}) {return <div className="metric-card"><div className="metric-top"><span>{label}</span><span className={'metric-icon '+tone}><Icon size={16}/></span></div><strong>{value}</strong><small>{detail}</small></div>;}
