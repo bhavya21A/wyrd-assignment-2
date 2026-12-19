@@ -101,7 +101,7 @@ function App() {
       <header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileNav(!mobileNav)}><PanelLeftClose size={18}/></button><div className="breadcrumbs"><span>Wyrd Studio</span><i>/</i><b>{page}</b></div><div className="top-actions"><label className="search-box"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search anything..."/><kbd>⌘ K</kbd></label><button className="icon-btn notification" aria-label="Notifications"><Bell size={18}/><i/></button><Avatar name={user.name} small/><button className="top-logout" onClick={signOut}><LogOut size={15}/><span>Log out</span></button></div></header>
       <div className="content">
         {page==='Home'&&<Home data={dashboard} user={user} role={role} onOpenClient={openClient} onUpdateTask={updateTask} onNavigate={setPage} search={search}/>}
-        {page==='Before the client call'&&<ClientCall data={selectedClient} clients={dashboard?.clients||[]} onOpen={openClient} note={note} setNote={setNote} onSave={addNote} saving={saving} role={role} onUpdateTask={updateTask}/ >}
+        {page==='Before the client call'&&<ClientCall data={selectedClient} clients={dashboard?.clients||[]} onOpen={openClient} note={note} setNote={setNote} onSave={addNote} saving={saving} role={role} onUpdateTask={updateTask}/>}
         {page==='Design system'&&<DesignSystem/>}
         {page==='Projects'&&<DepartmentPage name="Projects" data={dashboard?.projects||[]} search={search} onUpdateTask={updateTask}/>}
         {page==='Clients'&&<ClientsPage clients={dashboard?.clients||[]} onOpen={openClient} search={search}/>}
