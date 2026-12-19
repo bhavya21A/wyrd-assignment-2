@@ -208,3 +208,51 @@
 @media(max-width:800px){.brief-columns{grid-template-columns:1fr}.brief-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.type-row{grid-template-columns:90px 1fr}.type-row code{grid-column:2}.component-library{grid-template-columns:1fr}.design-system-page .token-colours{grid-template-columns:1fr 1fr}}
 @media(max-width:500px){.brief-stat-grid{gap:7px}.brief-stat-grid>div{padding:11px}.brief-stat-grid b{font-size:21px}.design-system-page .token-colours,.spacing-scale{grid-template-columns:1fr}.type-row{grid-template-columns:75px 1fr;gap:8px;padding:11px}.type-row>b{font-size:15px!important}}
 .brief-sales-stat{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:11px}.brief-sales-stat>span{color:var(--muted)}.brief-sales-stat>b{font-weight:600}
+
+
+/* Dashboard motion: subtle entrance, progressive data reveal and reduced-motion support */
+@keyframes wyrd-rise-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes wyrd-progress-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.page-stack > * {
+  animation: wyrd-rise-in .48s cubic-bezier(.2,.7,.2,1) both;
+}
+.page-stack > *:nth-child(1) { animation-delay: 0ms; }
+.page-stack > *:nth-child(2) { animation-delay: 55ms; }
+.page-stack > *:nth-child(3) { animation-delay: 105ms; }
+.page-stack > *:nth-child(4) { animation-delay: 155ms; }
+.page-stack > *:nth-child(5) { animation-delay: 205ms; }
+.page-stack > *:nth-child(n+6) { animation-delay: 245ms; }
+.metric-card, .role-focus-metric, .panel, .client-card, .candidate-card {
+  transition: border-color .22s ease, background-color .22s ease, transform .22s ease, box-shadow .22s ease;
+}
+.metric-card:hover, .client-card:hover, .candidate-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+.progress-track i {
+  transform-origin: left center;
+  animation: wyrd-progress-in .9s cubic-bezier(.2,.7,.2,1) both;
+}
+.metric-card > strong {
+  animation: wyrd-rise-in .55s .12s both;
+}
+.task-row, .activity-row, .project-row {
+  transition: background-color .18s ease, border-color .18s ease;
+}
+.task-row:hover, .activity-row:hover, .project-row:hover {
+  background: #ffffff04;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
