@@ -1256,11 +1256,8 @@
 
 /* Sales — sixteen metallic cuboids animate around a square path. */
 .launch-cuboids{perspective:900px}
-.launch-cuboids .cuboid-grid{position:relative;width:210px;height:210px;transform:rotateX(48deg) rotateZ(45deg);transform-style:preserve-3d}
-.launch-cuboids .launch-cuboid{--d:62px;position:absolute;left:calc((var(--n) * 25%));top:0;width:24px;height:24px;transform-style:preserve-3d;animation:wyrd-cuboid-rise 2s ease-in-out infinite;animation-delay:calc(var(--n)*-.125s);filter:hue-rotate(0deg)}
-.launch-cuboids .launch-cuboid:nth-child(n+5):nth-child(-n+8){left:75%;top:calc((var(--n) - 4)*25%)}
-.launch-cuboids .launch-cuboid:nth-child(n+9):nth-child(-n+12){left:calc((12 - var(--n))*25%);top:75%}
-.launch-cuboids .launch-cuboid:nth-child(n+13){left:0;top:calc((16 - var(--n))*25%)}
+.launch-cuboids .cuboid-grid{position:relative;display:grid;grid-template-columns:repeat(4,24px);grid-template-rows:repeat(4,24px);gap:28px;width:180px;height:180px;transform:rotateX(48deg) rotateZ(45deg);transform-style:preserve-3d;align-content:center;justify-content:center}
+.launch-cuboids .launch-cuboid{position:relative;width:24px;height:24px;transform-style:preserve-3d;animation:wyrd-cuboid-rise 2s ease-in-out infinite;animation-delay:calc(var(--n)*-.125s);filter:hue-rotate(0deg)}
 .launch-cuboids .launch-cuboid i{position:absolute;inset:0;background:var(--launch-accent);border:1px solid color-mix(in srgb,var(--launch-accent) 50%,white);backface-visibility:visible}
 .launch-cuboids .launch-cuboid i:nth-child(1){transform:rotateX(90deg) translateZ(12px);filter:brightness(1.35)}
 .launch-cuboids .launch-cuboid i:nth-child(2){transform:rotateY(90deg) translateZ(12px);filter:brightness(.85)}
