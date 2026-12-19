@@ -3687,3 +3687,28 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   .app-shell[data-app="projects"] .project-folder-name{font-size:14px!important}
   .app-shell[data-app="projects"] .project-folder > small{font-size:10.5px!important}
 }
+
+
+/* Projects page: style the actual "Project folders" section heading,
+   not the individual folder names. */
+.app-shell[data-app="projects"] .project-library > .section-title{
+  margin:10px 0 18px!important;
+  padding:8px 0 0 12px!important;
+  box-sizing:border-box!important;
+}
+.app-shell[data-app="projects"] .project-library > .section-title h2{
+  font-size:22px!important;
+  line-height:1.2!important;
+  letter-spacing:-.65px!important;
+  margin:7px 0 0!important;
+  font-weight:650!important;
+}
+@media(max-width:760px){
+  .app-shell[data-app="projects"] .project-library > .section-title{
+    margin:8px 0 15px!important;
+    padding:7px 0 0 9px!important;
+  }
+  .app-shell[data-app="projects"] .project-library > .section-title h2{
+    font-size:19px!important;
+  }
+}
