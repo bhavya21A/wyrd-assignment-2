@@ -1047,3 +1047,84 @@
 .invoice-print-copy{align-self:center}.invoice-print-copy h2{margin:8px 0;font:700 26px Manrope}.invoice-print-copy p{color:var(--muted);font-size:11px}.invoice-print-total{display:flex;justify-content:space-between;gap:10px;margin:22px 0;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11px}.invoice-print-total b{font:700 16px Manrope}.invoice-print-copy .primary-btn{display:flex;align-items:center;gap:8px}
 @media(max-width:760px){.project-folder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.invoice-print-dialog{grid-template-columns:1fr;gap:12px;padding:24px}.printer-machine{min-height:205px}.project-dialog{padding:21px 16px}}@media(max-width:420px){.project-folder-grid{grid-template-columns:1fr}.project-dialog-meta{flex-wrap:wrap}}
 @media print{body *{visibility:hidden!important}.invoice-print-backdrop,.invoice-print-backdrop *{visibility:visible!important}.invoice-print-backdrop{position:absolute;inset:0;background:#fff;padding:0}.invoice-print-dialog{display:block;width:100%;border:0;box-shadow:none;background:#fff;color:#111}.invoice-print-close,.printer-machine,.invoice-print-copy .primary-btn{display:none!important}.invoice-print-copy{display:block!important;color:#111}.invoice-print-copy:before{content:"WYRD STUDIO · INVOICE";display:block;font:700 20px Arial;margin-bottom:40px}.invoice-print-total{border-color:#aaa}}
+
+
+/* Phase 3–5: department-owned visual systems and bespoke launch scenes */
+.app-shell[data-app="projects"]{--app-accent:#C8F169;--accent:#C8F169}
+.app-shell[data-app="clients"]{--app-accent:#F08CB6;--accent:#F08CB6}
+.app-shell[data-app="finance"]{--app-accent:#79C99A;--accent:#79C99A}
+.app-shell[data-app="hiring"]{--app-accent:#EBCB69;--accent:#EBCB69}
+.app-shell[data-app="sales"]{--app-accent:#929BFA;--accent:#929BFA}
+.app-shell[data-app="projects"] .app-workspace-launch,.app-shell[data-app="projects"] .panel{border-color:color-mix(in srgb,#C8F169 25%,var(--line))}
+.app-shell[data-app="clients"] .app-workspace-launch,.app-shell[data-app="clients"] .panel{border-color:color-mix(in srgb,#F08CB6 25%,var(--line))}
+.app-shell[data-app="finance"] .app-workspace-launch,.app-shell[data-app="finance"] .panel{border-color:color-mix(in srgb,#79C99A 25%,var(--line))}
+.app-shell[data-app="hiring"] .app-workspace-launch,.app-shell[data-app="hiring"] .panel{border-color:color-mix(in srgb,#EBCB69 25%,var(--line))}
+.app-shell[data-app="sales"] .app-workspace-launch,.app-shell[data-app="sales"] .panel{border-color:color-mix(in srgb,#929BFA 25%,var(--line))}
+.app-shell[data-app="projects"] .app-workspace-launch{background:linear-gradient(115deg,#C8F16913,var(--panel) 70%)}
+.app-shell[data-app="clients"] .app-workspace-launch{background:linear-gradient(115deg,#F08CB613,var(--panel) 70%)}
+.app-shell[data-app="finance"] .app-workspace-launch{background:linear-gradient(115deg,#79C99A13,var(--panel) 70%)}
+.app-shell[data-app="hiring"] .app-workspace-launch{background:linear-gradient(115deg,#EBCB6913,var(--panel) 70%)}
+.app-shell[data-app="sales"] .app-workspace-launch{background:linear-gradient(115deg,#929BFA13,var(--panel) 70%)}
+.app-shell[data-app="projects"] .app-internal-nav button.active:after,.app-shell[data-app="projects"] .app-internal-nav button:hover:after{background:#C8F169}
+.app-shell[data-app="clients"] .app-internal-nav button.active:after,.app-shell[data-app="clients"] .app-internal-nav button:hover:after{background:#F08CB6}
+.app-shell[data-app="finance"] .app-internal-nav button.active:after,.app-shell[data-app="finance"] .app-internal-nav button:hover:after{background:#79C99A}
+.app-shell[data-app="hiring"] .app-internal-nav button.active:after,.app-shell[data-app="hiring"] .app-internal-nav button:hover:after{background:#EBCB69}
+.app-shell[data-app="sales"] .app-internal-nav button.active:after,.app-shell[data-app="sales"] .app-internal-nav button:hover:after{background:#929BFA}
+.app-shell[data-app="projects"] .project-folder-art,.app-shell[data-app="projects"] .project-dialog-folder{color:#C8F169}
+.app-shell[data-app="projects"] .project-folder:hover{border-color:#C8F169}
+.app-shell[data-app="projects"] .project-folder-progress i{background:#C8F169}
+.app-shell[data-app="clients"] .client-card:hover{border-color:#F08CB6}
+.app-shell[data-app="finance"] .invoice-print-trigger:hover{border-color:#79C99A;color:#79C99A}
+.app-shell[data-app="hiring"] .candidate-card:hover{border-color:#EBCB69}
+.app-shell[data-app="sales"] .opportunity-card:hover{border-color:#929BFA}
+.app-shell[data-app="clients"] .latest-client-message{border-left-color:#F08CB6;border-color:#F08CB655;background:#F08CB60b}
+.app-shell[data-app="clients"] .latest-client-message strong{color:#F08CB6}
+.app-shell[data-app="clients"] .message-composer-form input:focus,.app-shell[data-app="clients"] .message-composer-form select:focus,.app-shell[data-app="clients"] .message-composer-form textarea:focus{border-color:#F08CB6}
+.app-shell[data-app="finance"] .invoice-print-dialog{border-color:#79C99A55}
+.app-shell[data-app="hiring"] .candidate-stage-control select:focus{border-color:#EBCB69}
+.app-shell[data-app="sales"] .opportunity-stage-control select:focus{border-color:#929BFA}
+.app-shell[data-app="sales"] .opportunity-progress i{background:#929BFA}
+.app-shell[data-app="finance"] .invoice-row select:focus{border-color:#79C99A}
+.app-shell[data-app="hiring"] .candidate-score b{color:#EBCB69}
+.app-shell[data-app="sales"] .pipeline-column-head{border-color:#929BFA44}
+.app-shell[data-app="projects"] .page-heading .eyebrow,.app-shell[data-app="clients"] .page-heading .eyebrow,.app-shell[data-app="finance"] .page-heading .eyebrow,.app-shell[data-app="hiring"] .page-heading .eyebrow,.app-shell[data-app="sales"] .page-heading .eyebrow{display:none}
+.app-shell[data-app="projects"] .page-heading p,.app-shell[data-app="clients"] .page-heading p,.app-shell[data-app="finance"] .page-heading p,.app-shell[data-app="hiring"] .page-heading p,.app-shell[data-app="sales"] .page-heading p{display:none}
+.app-shell[data-app="projects"] .section-title .eyebrow,.app-shell[data-app="clients"] .section-title .eyebrow,.app-shell[data-app="finance"] .section-title .eyebrow,.app-shell[data-app="hiring"] .section-title .eyebrow,.app-shell[data-app="sales"] .section-title .eyebrow{display:none}
+.app-shell[data-app="projects"] .metric-grid .metric-detail,.app-shell[data-app="clients"] .metric-grid .metric-detail,.app-shell[data-app="finance"] .metric-grid .metric-detail,.app-shell[data-app="hiring"] .metric-grid .metric-detail,.app-shell[data-app="sales"] .metric-grid .metric-detail{display:none}
+.app-shell[data-app="projects"] .metric-grid,.app-shell[data-app="clients"] .metric-grid,.app-shell[data-app="finance"] .metric-grid,.app-shell[data-app="hiring"] .metric-grid,.app-shell[data-app="sales"] .metric-grid{margin-bottom:8px}
+.app-workspace-launch{padding-top:14px}
+.app-workspace-identity h2{font-size:19px}
+.app-internal-nav{margin-top:12px}
+.app-launch-screen{background:#11130f;overflow:hidden;gap:26px}
+.launch-scene{position:relative;width:min(340px,78vw);height:250px;display:grid;place-items:center}
+.launch-scene-backdrop{position:absolute;inset:12% 8%;border-radius:48%;background:radial-gradient(ellipse,color-mix(in srgb,var(--launch-accent) 16%,transparent),transparent 70%);filter:blur(16px)}
+.launch-scene-object{position:relative;z-index:2;width:112px;height:112px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--launch-accent) 70%,transparent);border-radius:24px;background:linear-gradient(145deg,color-mix(in srgb,var(--launch-accent) 20%,#171914),#171914);color:var(--launch-accent);box-shadow:0 22px 70px color-mix(in srgb,var(--launch-accent) 14%,transparent);animation:scene-object-in .8s cubic-bezier(.2,.8,.2,1) both}
+.launch-shape{position:absolute;border:1px solid color-mix(in srgb,var(--launch-accent) 38%,transparent);animation:scene-drift 4s ease-in-out infinite alternate}
+.launch-shape-a{width:190px;height:130px;border-radius:44% 56% 60% 40%;transform:rotate(-24deg)}
+.launch-shape-b{width:235px;height:180px;border-radius:50%;border-style:dashed;animation:scene-spin 16s linear infinite}
+.launch-projects .launch-scene-object{border-radius:14px;animation:folder-rise .85s cubic-bezier(.2,.8,.2,1) both}
+.launch-projects .launch-shape-a{width:150px;height:100px;border-radius:8px;transform:translate(-38px,20px) rotate(-12deg)}
+.launch-projects .launch-shape-b{width:174px;height:116px;border-radius:8px;transform:translate(38px,-18px) rotate(12deg);border-style:solid}
+.launch-clients .launch-scene-object{border-radius:50%;animation:portrait-pop .7s cubic-bezier(.2,.8,.2,1) both}
+.launch-clients .launch-shape-a{width:70px;height:70px;border-radius:50%;transform:translate(-88px,-38px)}
+.launch-clients .launch-shape-b{width:88px;height:88px;border-radius:50%;transform:translate(90px,40px);border-style:solid}
+.launch-finance .launch-scene-object{border-radius:8px;animation:paper-drop .8s ease-out both}
+.launch-finance .launch-shape-a{width:130px;height:170px;border-radius:4px;transform:translateY(-10px);background:linear-gradient(transparent 20%,color-mix(in srgb,var(--launch-accent) 9%,transparent) 21% 23%,transparent 24% 38%,color-mix(in srgb,var(--launch-accent) 9%,transparent) 39% 41%,transparent 42%)}
+.launch-finance .launch-shape-b{width:160px;height:200px;border-radius:4px;transform:translate(18px,10px);border-style:solid}
+.launch-hiring .launch-scene-object{border-radius:50% 50% 18px 18px;animation:portrait-pop .7s cubic-bezier(.2,.8,.2,1) both}
+.launch-hiring .launch-shape-a{width:180px;height:120px;border-radius:50% 50% 8px 8px;transform:translateY(34px)}
+.launch-hiring .launch-shape-b{width:212px;height:150px;border-radius:50% 50% 12px 12px;transform:translateY(34px)}
+.launch-sales .launch-scene-object{border-radius:18px;animation:chart-rise .75s cubic-bezier(.2,.8,.2,1) both}
+.launch-sales .launch-shape-a{width:230px;height:2px;border:0;border-top:1px solid var(--launch-accent);transform:rotate(-18deg)}
+.launch-sales .launch-shape-b{width:185px;height:110px;border:0;border-bottom:2px solid var(--launch-accent);border-left:2px solid var(--launch-accent);border-radius:0;transform:skewY(-18deg)}
+.launch-progress{position:relative;z-index:4;width:min(210px,54vw);height:3px;border-radius:8px;background:#ffffff1c;overflow:hidden}
+.launch-progress i{background:var(--launch-accent);box-shadow:0 0 16px var(--launch-accent);animation:launch-progress .72s cubic-bezier(.3,.6,.2,1) both}
+@keyframes scene-object-in{from{opacity:0;transform:translateY(16px) scale(.82) rotate(-8deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes folder-rise{0%{opacity:0;transform:perspective(600px) rotateX(-55deg) translateY(24px)}70%{transform:perspective(600px) rotateX(8deg)}100%{opacity:1;transform:perspective(600px) rotateX(0)}}
+@keyframes portrait-pop{from{opacity:0;transform:scale(.25)}to{opacity:1;transform:scale(1)}}
+@keyframes paper-drop{from{opacity:0;transform:translateY(-35px) scaleY(.7)}to{opacity:1;transform:translateY(0) scaleY(1)}}
+@keyframes chart-rise{from{opacity:0;transform:translateY(28px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes scene-drift{from{translate:0 -7px}to{translate:0 7px}}
+@keyframes scene-spin{to{rotate:360deg}}
+@media(prefers-reduced-motion:reduce){.launch-scene *,.launch-progress i{animation:none!important}}
+@media(max-width:620px){.launch-scene{height:210px}.launch-scene-object{width:90px;height:90px}.app-workspace-identity h2{font-size:17px}.app-return-home{padding:7px}}
