@@ -1167,3 +1167,11 @@
 .app-shell[data-app="sales"] .opportunity-card{background:linear-gradient(150deg,#929BFA0d,var(--panel-2) 65%)}
 @media(max-width:900px){.deliverable-form,.invoice-create-form,.candidate-create-form,.client-create-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.deliverable-form,.invoice-create-form,.candidate-create-form,.client-create-form{grid-template-columns:1fr}.deliverable-form .primary-btn,.invoice-create-form .primary-btn,.candidate-create-form .primary-btn,.client-create-form .primary-btn{width:100%}}
+
+
+.project-create-form{display:grid;grid-template-columns:1.4fr 1.2fr 1fr 1fr .8fr auto;gap:9px;align-items:center;margin:0 0 18px;padding:14px;border:1px solid #C8F16944;border-radius:8px;background:#C8F16909}
+.project-create-form input,.project-create-form select{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--white);font:11px 'DM Sans';outline:none}
+.project-create-form input:focus,.project-create-form select:focus{border-color:#C8F169}
+.project-create-form .primary-btn{white-space:nowrap}
+@media(max-width:900px){.project-create-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.project-create-form{grid-template-columns:1fr}.project-create-form .primary-btn{width:100%}}
