@@ -177,6 +177,22 @@ app.get('/api/search', auth, async (req,res) => {
   }
 });
 
+app.post('/api/invoices', auth, async (req,res) => {
+  if(req.user.role!=='operations-manager')return res.status(403).json({error:'Finance access denied'});
+  try{
+    const clientId=String(req.body.client_id||'');
+    const amount=Number(req.body.amount);
+    const dueDate=String(req.body.due_date||'');
+    if(!clientId||!Number.isFinite(amount)||amount<=0||amount>100000000||!/^\d{4}-\d{2}-\d{2}$/.test(dueDate))return res.status(400).json({error:'Choose a client, valid amount and due date.'});
+    const client=await one('clients',{id:'eq.'+clientId},'id,name');
+    if(!client)return res.status(400).json({error:'Choose a valid client.'});
+    const existing=await all('invoices');
+    const invoice={id:randomUUID(),client_id:clientId,number:'INV-'+new Date().getFullYear()+'-'+String(existing.length+1).padStart(3,'0'),amount,status:'Pending',due_date:dueDate};
+    const rows=await insert('invoices',invoice);
+    await insert('activities',{id:randomUUID(),client_id:clientId,type:'finance',title:'Invoice registered',detail:invoice.number+' created for '+client.name+'.',happened_at:new Date().toISOString(),department:'Finance'});
+    res.status(201).json(rows[0]||invoice);
+  }catch(error){console.error(error);res.status(500).json({error:'Unable to register invoice.'});}
+});
 app.patch('/api/invoices/:id', auth, async (req,res) => {
   if(req.user.role!=='operations-manager')return res.status(403).json({error:'Finance access denied'});
   const status=String(req.body.status||'');
