@@ -1032,7 +1032,24 @@
 .project-folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 0}
 .project-folder{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:16px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:var(--white);text-align:left;cursor:pointer;transition:border-color .18s,transform .18s,background .18s}
 .project-folder:hover{border-color:#C8F169;transform:translateY(-3px);background:color-mix(in srgb,#C8F169 6%,var(--panel-2))}
-.project-folder-art{position:relative;width:100%;height:74px;display:flex;align-items:center;padding-left:13px;color:#C8F169;background:linear-gradient(110deg,#C8F1691c,transparent);border-radius:6px}.project-folder-art i{position:absolute;right:12px;top:10px;font:10px 'DM Mono';font-style:normal;color:var(--muted)}
+.project-folder-art{position:relative;width:100%;height:94px;display:flex;align-items:center;justify-content:center;overflow:visible;color:#C8F169;background:radial-gradient(ellipse at 50% 80%,#C8F16917,transparent 68%);border-radius:6px;perspective:700px}
+.project-folder-index{position:absolute;right:10px;top:8px;font:10px 'DM Mono';font-style:normal;color:var(--muted)}
+.project-folder-art .folder{position:relative;z-index:1;transition:transform .28s ease-in}
+.project-folder-art .folder__back{position:relative;width:100px;height:68px;background:#9bbd42;border-radius:0 6px 6px 6px;box-shadow:0 9px 20px #0003;transform-style:preserve-3d}
+.project-folder-art .folder__back:after{position:absolute;bottom:98%;left:0;content:"";width:31px;height:9px;background:#9bbd42;border-radius:5px 5px 0 0}
+.project-folder-art .paper{position:absolute;bottom:10%;left:50%;width:70%;height:80%;background:#d8dfcc;border-radius:4px;transform:translate(-50%,10%);transition:transform .32s ease-in-out}
+.project-folder-art .paper:nth-child(2){width:80%;height:70%;background:#e8eddf}
+.project-folder-art .paper:nth-child(3){width:90%;height:60%;background:#fff}
+.project-folder-art .folder__front{position:absolute;inset:0;width:100%;height:100%;background:#C8F169;border-radius:5px;transform-origin:bottom;transition:transform .32s ease-in-out;box-shadow:inset 0 1px 0 #ffffff55}
+.project-folder-art .folder__front.right{background:#b7e653}
+.project-folder:hover .folder{transform:translateY(-8px) scale(1.025)}
+.project-folder:hover .paper{transform:translate(-50%,0%)}
+.project-folder:hover .folder__front:not(.right){transform:skew(15deg) scaleY(.6)}
+.project-folder:hover .folder__front.right{transform:skew(-15deg) scaleY(.6)}
+.project-folder:focus-visible .folder{transform:translateY(-5px)}
+.project-folder:focus-visible .paper{transform:translate(-50%,0%)}
+@media(hover:none){.project-folder .folder{transform:none}.project-folder .paper{transform:translate(-50%,10%)}}
+
 .project-folder-name{font:650 13px Manrope;line-height:1.35}.project-folder>small{color:var(--muted);font-size:10px}.project-folder-progress{width:100%;height:3px;background:var(--line);border-radius:3px;overflow:hidden}.project-folder-progress i{display:block;height:100%;background:#C8F169}.project-folder-foot{width:100%;display:flex;align-items:center;justify-content:space-between}.project-folder-foot>b{font:10px 'DM Mono';color:var(--muted)}
 .project-dialog-backdrop,.invoice-print-backdrop{position:fixed;inset:0;z-index:180;display:grid;place-items:center;padding:20px;background:#080907c9;backdrop-filter:blur(9px)}
 .project-dialog{position:relative;width:min(620px,100%);max-height:86vh;overflow:auto;padding:26px;border:1px solid #C8F16955;border-radius:13px;background:var(--panel);box-shadow:0 30px 100px #0009;animation:launch-folder-open .28s ease-out both}
