@@ -91,6 +91,12 @@ function App() {
   const [searchLoading,setSearchLoading]=useState(false);
   const [searchOpen,setSearchOpen]=useState(false);
   const [updatesOpen,setUpdatesOpen]=useState(false);
+  const [profileOpen,setProfileOpen]=useState(false);
+  const [profileBusy,setProfileBusy]=useState(false);
+  const [profileError,setProfileError]=useState('');
+  const [profileSuccess,setProfileSuccess]=useState('');
+  const [profileForm,setProfileForm]=useState({name:'',username:'',currentPassword:'',newPassword:''});
+  const profileMenuRef=useRef(null);
   const [note,setNote]=useState('');
   const [saving,setSaving]=useState(false);
   const [savingMessage,setSavingMessage]=useState(false);
@@ -124,7 +130,12 @@ function App() {
   useEffect(()=>{localStorage.removeItem('wyrd-token');setLoading(false);},[]);
   useEffect(()=>{if(searchOpen)searchInputRef.current?.focus();},[searchOpen]);
   useEffect(()=>{
-    const onShortcut=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearchOpen(true);setUpdatesOpen(false);}if(e.key==='Escape'){setSearchOpen(false);setUpdatesOpen(false);}};
+    const closeProfile=e=>{if(profileMenuRef.current&&!profileMenuRef.current.contains(e.target))setProfileOpen(false);};
+    document.addEventListener('mousedown',closeProfile);
+    return()=>document.removeEventListener('mousedown',closeProfile);
+  },[]);
+  useEffect(()=>{
+    const onShortcut=e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearchOpen(true);setUpdatesOpen(false);}if(e.key==='Escape'){setSearchOpen(false);setUpdatesOpen(false);setProfileOpen(false);}};
     window.addEventListener('keydown',onShortcut);
     return()=>window.removeEventListener('keydown',onShortcut);
   },[]);
@@ -214,6 +225,31 @@ function App() {
     catch(e){setToast(e.message);}
   }
   function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);setPage('Home');setError('');}
+  function toggleProfile(){
+    if(!profileOpen){
+      setProfileForm({name:user?.name||'',username:user?.username||'',currentPassword:'',newPassword:''});
+      setProfileError('');
+      setProfileSuccess('');
+      setSearchOpen(false);
+      setUpdatesOpen(false);
+    }
+    setProfileOpen(value=>!value);
+  }
+  async function saveProfile(e){
+    e.preventDefault();
+    setProfileBusy(true);
+    setProfileError('');
+    setProfileSuccess('');
+    try{
+      const result=await request('/auth/profile',token,{method:'PATCH',body:JSON.stringify(profileForm)});
+      setUser(result.user);
+      setDashboard(current=>current?{...current,user:result.user}:current);
+      setProfileForm(current=>({...current,currentPassword:'',newPassword:''}));
+      setProfileSuccess('Your account details have been updated.');
+      setToast('Account settings saved');
+    }catch(err){setProfileError(err.message||'Unable to save account settings.');}
+    finally{setProfileBusy(false);}
+  }
   const nav=[{label:'WYRD',items:[['Home',LayoutDashboard],...(role==='talent-manager'?[]:[['Before the client call',MessageCircle]])]}];
   const visibleNav=nav;
   if(siteIntro) return <SiteIntro/>;
@@ -229,7 +265,23 @@ function App() {
     </aside>
     <main className="main-area">
       <div className="dashboard-vanta" ref={dashboardFogRef} aria-hidden="true"/>
-      <header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileNav(!mobileNav)}>{mobileNav?<X size={19}/>:<Menu size={19}/>}</button><div className="breadcrumbs"><span>Wyrd Studio</span><i>/</i><b>{page}</b></div><div className="top-actions"><div className="global-search-wrap"><label className="search-box"><Search size={16}/><input ref={searchInputRef} value={search} onFocus={()=>setSearchOpen(true)} onChange={e=>{setSearch(e.target.value);setSearchOpen(true);}} onKeyDown={e=>{if(e.key==='Escape')setSearchOpen(false);if(e.key==='Enter'&&globalResults[0])openSearchResult(globalResults[0]);}} placeholder="Search anything..."/><kbd>⌘ K</kbd></label>{searchOpen&&search.trim().length>=2&&<div className="global-search-results">{searchLoading?<div className="global-search-empty">Searching your workspace…</div>:globalResults.length?globalResults.map(result=><button key={result.type+'-'+result.id} className="global-search-result" onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(result)}><span className={'global-search-type '+result.type}>{result.type}</span><span><b>{result.title}</b><small>{result.subtitle}</small></span><ArrowUpRight size={14}/></button>):<div className="global-search-empty">No matching records in your workspace.</div>}</div>}</div><div className="updates-wrap"><button className="icon-btn notification" aria-label="Recent updates" aria-expanded={updatesOpen} onClick={()=>{setUpdatesOpen(v=>!v);setSearchOpen(false);}}><Bell size={18}/>{(dashboard?.activities||[]).length>0&&<i/>}</button>{updatesOpen&&<div className="updates-popover"><div className="updates-popover-head"><b>Recent updates</b><span>{(dashboard?.activities||[]).length}</span></div>{(dashboard?.activities||[]).slice(0,6).map(item=><button key={item.id} onClick={()=>openUpdate(item)}><span className="updates-dot"/><span><b>{item.title}</b><small>{item.client?item.client+' · ':''}{item.detail}</small></span></button>)}{!(dashboard?.activities||[]).length&&<p>No updates yet.</p>}</div>}</div><button className="icon-btn theme-toggle" onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'} title={theme==='dark'?'Light theme':'Dark theme'}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button><Avatar name={user.name} small/><button className="top-logout" onClick={signOut}><LogOut size={15}/><span>Log out</span></button></div></header>
+      <header className="topbar"><button className="mobile-menu icon-btn" onClick={()=>setMobileNav(!mobileNav)}>{mobileNav?<X size={19}/>:<Menu size={19}/>}</button><div className="breadcrumbs"><span>Wyrd Studio</span><i>/</i><b>{page}</b></div><div className="top-actions"><div className="global-search-wrap"><label className="search-box"><Search size={16}/><input ref={searchInputRef} value={search} onFocus={()=>setSearchOpen(true)} onChange={e=>{setSearch(e.target.value);setSearchOpen(true);}} onKeyDown={e=>{if(e.key==='Escape')setSearchOpen(false);if(e.key==='Enter'&&globalResults[0])openSearchResult(globalResults[0]);}} placeholder="Search anything..."/><kbd>⌘ K</kbd></label>{searchOpen&&search.trim().length>=2&&<div className="global-search-results">{searchLoading?<div className="global-search-empty">Searching your workspace…</div>:globalResults.length?globalResults.map(result=><button key={result.type+'-'+result.id} className="global-search-result" onMouseDown={e=>e.preventDefault()} onClick={()=>openSearchResult(result)}><span className={'global-search-type '+result.type}>{result.type}</span><span><b>{result.title}</b><small>{result.subtitle}</small></span><ArrowUpRight size={14}/></button>):<div className="global-search-empty">No matching records in your workspace.</div>}</div>}</div><div className="updates-wrap"><button className="icon-btn notification" aria-label="Recent updates" aria-expanded={updatesOpen} onClick={()=>{setUpdatesOpen(v=>!v);setSearchOpen(false);}}><Bell size={18}/>{(dashboard?.activities||[]).length>0&&<i/>}</button>{updatesOpen&&<div className="updates-popover"><div className="updates-popover-head"><b>Recent updates</b><span>{(dashboard?.activities||[]).length}</span></div>{(dashboard?.activities||[]).slice(0,6).map(item=><button key={item.id} onClick={()=>openUpdate(item)}><span className="updates-dot"/><span><b>{item.title}</b><small>{item.client?item.client+' · ':''}{item.detail}</small></span></button>)}{!(dashboard?.activities||[]).length&&<p>No updates yet.</p>}</div>}</div><button className="icon-btn theme-toggle" onClick={toggleTheme} aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'} title={theme==='dark'?'Light theme':'Dark theme'}>{theme==='dark'?<Sun size={17}/>:<Moon size={17}/>}</button><div className="profile-menu-wrap" ref={profileMenuRef}>
+  <button type="button" className="profile-trigger" onClick={toggleProfile} aria-label="Open account settings" aria-haspopup="dialog" aria-expanded={profileOpen}><Avatar name={user.name} small/></button>
+  {profileOpen&&<section className="profile-popover" role="dialog" aria-label="Account settings">
+    <div className="profile-popover-head"><div><span className="profile-popover-kicker">YOUR ACCOUNT</span><b>{user.name}</b><small>{user.role?.replaceAll('-',' ')||'Wyrd member'}</small></div><button type="button" className="profile-popover-close" onClick={()=>setProfileOpen(false)} aria-label="Close account settings"><X size={15}/></button></div>
+    <form className="profile-settings-form" onSubmit={saveProfile}>
+      <label>DISPLAY NAME<input value={profileForm.name} onChange={e=>setProfileForm(v=>({...v,name:e.target.value}))} maxLength={80} required/></label>
+      <label>USERNAME<input value={profileForm.username} onChange={e=>setProfileForm(v=>({...v,username:e.target.value}))} minLength={3} maxLength={32} required autoComplete="username"/></label>
+      <div className="profile-settings-divider"><span>SECURITY</span><small>Confirm with your current password</small></div>
+      <label>CURRENT PASSWORD<input type="password" value={profileForm.currentPassword} onChange={e=>setProfileForm(v=>({...v,currentPassword:e.target.value}))} autoComplete="current-password" required/></label>
+      <label>NEW PASSWORD <span className="profile-optional">OPTIONAL</span><input type="password" value={profileForm.newPassword} onChange={e=>setProfileForm(v=>({...v,newPassword:e.target.value}))} minLength={10} autoComplete="new-password" placeholder="Leave blank to keep current"/></label>
+      {profileError&&<p className="profile-form-message error">{profileError}</p>}
+      {profileSuccess&&<p className="profile-form-message success">{profileSuccess}</p>}
+      <button className="profile-save-button" type="submit" disabled={profileBusy}>{profileBusy?'Saving…':'Save account settings'}</button>
+    </form>
+    <button type="button" className="profile-signout" onClick={signOut}><LogOut size={14}/> Sign out</button>
+  </section>}
+</div><button className="top-logout" onClick={signOut}><LogOut size={15}/><span>Log out</span></button></div></header>
       <div className="content" onMouseDown={e=>{if(!e.target.closest('.global-search-wrap'))setSearchOpen(false);if(!e.target.closest('.updates-wrap'))setUpdatesOpen(false);}}>
         {activeDepartment&&<AppWorkspaceHeader department={activeDepartment} onHome={()=>{setPage('Home');setSelectedClient(null);setSearch('');}} onCall={()=>{const id=selectedClient?.client?.id||dashboard?.clients?.[0]?.id;if(id)openClient(id);else setToast('No client account is available to brief.');}}/>}
         <div id="app-overview" className={activeDepartment?'app-page-transition':''}>
