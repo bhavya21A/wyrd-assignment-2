@@ -13,7 +13,8 @@ The product is organised around five departments — Projects, Clients, Finance,
 - Five department workspaces: Projects, Clients, Finance, Hiring and Sales.
 - A contextual **Before the client call** brief that changes by role and only includes permitted information.
 - Task status updates and client/project notes.
-- In-app design-system documentation for the visual and interaction rules used by the product.
+- Public, product-wide design-system documentation accessible from the landing page, signed-in Home page and workspace sidebar.
+- Component playground for preview-only experimentation with shared interface elements.
 - Responsive workspace shell with collapsible desktop navigation and a mobile navigation drawer.
 
 ## Demo login accounts
