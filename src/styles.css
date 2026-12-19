@@ -2360,3 +2360,251 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   .app-glyph-hiring{animation:none!important}
   .app-shell[data-app="home"] .os-app-card:hover .os-app-logo{transform:none!important}
 }
+
+
+/* 2026-12 visual correction pass: readable light surfaces, section typography,
+   persistent navigation, and a true W-shaped reveal into the workspace. */
+
+/* The sidebar remains its own scrollable rail while the workspace scrolls. */
+.app-shell .sidebar{
+  position:sticky!important;top:0!important;align-self:flex-start!important;
+  height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;
+  overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+}
+.app-shell .sidebar::-webkit-scrollbar{width:5px}
+.app-shell .sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.app-shell .main-area{min-width:0;min-height:100vh;}
+
+/* A warm, animated colour field remains present in light mode too. */
+.app-shell .main-area:before,.app-shell .main-area:after{
+  position:fixed!important;pointer-events:none!important;z-index:0!important;
+  width:118vw!important;height:115vh!important;border-radius:48%!important;
+  filter:blur(52px)!important;mix-blend-mode:normal!important;
+  will-change:transform!important;
+}
+.app-shell .main-area:before{
+  background:
+    radial-gradient(ellipse at 22% 28%,#c8f16972 0%,transparent 38%),
+    radial-gradient(ellipse at 72% 32%,#9b83e955 0%,transparent 42%),
+    radial-gradient(ellipse at 70% 78%,#f08cb64d 0%,transparent 38%)!important;
+  left:-24vw!important;top:-26vh!important;opacity:.58!important;
+  animation:wyrd-colour-sea 22s ease-in-out infinite alternate!important;
+}
+.app-shell .main-area:after{
+  background:
+    radial-gradient(ellipse at 28% 65%,#67c8b17a 0%,transparent 38%),
+    radial-gradient(ellipse at 78% 28%,#c8f16955 0%,transparent 40%),
+    radial-gradient(ellipse at 55% 85%,#e6c66a42 0%,transparent 38%)!important;
+  left:-6vw!important;top:10vh!important;opacity:.42!important;
+  animation:wyrd-colour-tide 29s ease-in-out infinite alternate!important;
+}
+.app-shell[data-theme="light"] .main-area:before{
+  background:
+    radial-gradient(ellipse at 22% 28%,#c8e88b8c 0%,transparent 39%),
+    radial-gradient(ellipse at 72% 32%,#b9a5d68a 0%,transparent 42%),
+    radial-gradient(ellipse at 70% 78%,#f0a9c78a 0%,transparent 39%)!important;
+  opacity:.72!important;filter:blur(58px)!important;
+}
+.app-shell[data-theme="light"] .main-area:after{
+  background:
+    radial-gradient(ellipse at 28% 65%,#a9d8c58c 0%,transparent 39%),
+    radial-gradient(ellipse at 78% 28%,#d5e8a18c 0%,transparent 40%),
+    radial-gradient(ellipse at 55% 85%,#e7d49b70 0%,transparent 38%)!important;
+  opacity:.58!important;filter:blur(62px)!important;
+}
+.app-shell .content,.app-shell .topbar,.app-shell .app-footer{position:relative;z-index:1}
+
+/* Light mode: no black surfaces with black text, including the workspace strip. */
+.app-shell[data-theme="light"] .os-overview-strip{
+  background:linear-gradient(105deg,#e4ead7 0%,#f5f4eb 52%,#e8e8f0 100%)!important;
+  border:1px solid #c7d0b9!important;color:#283126!important;
+  box-shadow:0 8px 24px #53634312!important;
+}
+.app-shell[data-theme="light"] .os-overview-lead,
+.app-shell[data-theme="light"] .os-overview-stats b{color:#283126!important}
+.app-shell[data-theme="light"] .os-overview-stats span{color:#596451!important}
+.app-shell[data-theme="light"] .os-live-dot{background:#668d42;box-shadow:0 0 0 4px #668d4222}
+.app-shell[data-theme="light"] .workspace-switch{
+  background:#edf0e5!important;border:1px solid #cbd4bf!important;color:#293127!important;
+}
+.app-shell[data-theme="light"] .workspace-switch b{color:#293127!important}
+.app-shell[data-theme="light"] .workspace-switch>svg{color:#58634d!important}
+.app-shell[data-theme="light"] .global-search-results,
+.app-shell[data-theme="light"] .updates-popover{
+  background:#fbfcf6!important;border:1px solid #cbd4bf!important;
+  color:#273026!important;box-shadow:0 18px 48px #45533b24!important;
+}
+.app-shell[data-theme="light"] .global-search-result,
+.app-shell[data-theme="light"] .updates-popover>button{color:#273026!important}
+.app-shell[data-theme="light"] .global-search-result:hover,
+.app-shell[data-theme="light"] .updates-popover>button:hover{background:#e9eee0!important}
+.app-shell[data-theme="light"] .updates-popover-head{color:#273026!important;border-color:#d6ddcd!important}
+.app-shell[data-theme="light"] .global-search-result b,
+.app-shell[data-theme="light"] .updates-popover b{color:#273026!important}
+.app-shell[data-theme="light"] select,
+.app-shell[data-theme="light"] select:focus,
+.app-shell[data-theme="light"] .client-selector select,
+.app-shell[data-theme="light"] .message-composer select,
+.app-shell[data-theme="light"] .opportunity-fields select,
+.app-shell[data-theme="light"] .opportunity-stage-control select{
+  color:#263026!important;background-color:#fbfcf6!important;
+  border-color:#cbd4bf!important;color-scheme:light;
+}
+.app-shell[data-theme="light"] select option{
+  color:#263026!important;background:#fbfcf6!important;
+}
+.app-shell[data-theme="light"] input,
+.app-shell[data-theme="light"] textarea{
+  color:#263026;
+}
+.app-shell[data-theme="light"] .os-count-pill,
+.app-shell[data-theme="light"] .os-app-count{
+  background:#f8f9f2!important;border-color:#cbd4bf!important;color:#56624e!important;
+}
+
+/* More deliberate typographic roles instead of one font everywhere. */
+.os-welcome h1,.client-intelligence .page-heading h1{
+  font-family:'Source Serif 4',Georgia,serif!important;
+  font-weight:600!important;letter-spacing:-1.7px!important;
+}
+.os-welcome h1{font-size:clamp(34px,4.3vw,48px)!important}
+.os-welcome h1 em,.client-intelligence .page-heading h1 em{
+  font-family:'Source Serif 4',Georgia,serif!important;font-style:italic!important;font-weight:400!important;
+}
+.os-section-heading h2,.app-workspace-identity h2,.client-identity h2{
+  font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.65px!important;
+}
+.os-overview-lead,.os-overview-stats b,.os-date,.eyebrow,.count-stamp,
+.client-intelligence .latest-message-head .mono,.client-intelligence .call-alert>.mono{
+  font-family:'DM Mono',monospace!important;
+}
+.os-work-list,.client-intelligence .client-contact,.client-intelligence .signal-row,
+.client-intelligence .client-project,.client-intelligence .message-composer-form{
+  font-family:'Inter',sans-serif!important;
+}
+.app-workspace-identity h2{font-size:25px!important}
+.app-workspace-topline{border-bottom:1px solid var(--line)!important}
+
+/* The folder's sheets are tucked behind a distinct front lip, not floating outside. */
+.app-glyph-folder{isolation:isolate!important;overflow:visible!important}
+.app-glyph-folder:after{z-index:0!important}
+.app-glyph-folder i{z-index:1!important;bottom:9px!important;height:31px!important}
+.app-glyph-folder-front{
+  position:absolute!important;z-index:3!important;left:0!important;right:0!important;
+  bottom:0!important;height:22px!important;display:block!important;
+  border-radius:2px 2px 8px 8px!important;
+  background:linear-gradient(155deg,#d7ff86 0%,#b5df5b 54%,#85ad38 100%)!important;
+  box-shadow:inset 2px 2px 3px #ffffff75,inset -3px -4px 5px #64852b55,0 4px 5px #0002!important;
+  pointer-events:none!important;
+}
+.app-glyph-folder i:nth-child(1){animation:clay-paper-left 4.8s ease-in-out infinite}
+.app-glyph-folder i:nth-child(2){animation:clay-paper-mid 4.8s ease-in-out infinite}
+.app-glyph-folder i:nth-child(3){animation:clay-paper-right 4.8s ease-in-out infinite}
+@keyframes clay-paper-left{0%,18%,100%{transform:translateY(7px) rotate(-5deg)}48%,72%{transform:translateY(-1px) rotate(-9deg)}}
+@keyframes clay-paper-mid{0%,18%,100%{transform:translateY(4px)}48%,72%{transform:translateY(-5px) rotate(-1deg)}}
+@keyframes clay-paper-right{0%,18%,100%{transform:translateY(2px) rotate(5deg)}48%,72%{transform:translateY(-8px) rotate(9deg)}}
+
+/* The pre-call brief should feel warm and editorial, not like a white document. */
+.app-shell[data-theme="light"] .client-intelligence .client-selector,
+.app-shell[data-theme="light"] .client-intelligence .client-hero,
+.app-shell[data-theme="light"] .client-intelligence .latest-client-message,
+.app-shell[data-theme="light"] .client-intelligence .message-composer,
+.app-shell[data-theme="light"] .client-intelligence .waiting-summary>div,
+.app-shell[data-theme="light"] .client-intelligence .call-alert,
+.app-shell[data-theme="light"] .client-intelligence .brief-stat-grid>div,
+.app-shell[data-theme="light"] .client-intelligence .client-columns>.panel,
+.app-shell[data-theme="light"] .client-intelligence .brief-columns>.panel{
+  background:linear-gradient(135deg,#f0f1e7 0%,#e8eddf 100%)!important;
+  border:1px solid #cbd4bf!important;color:#293126!important;
+  box-shadow:0 8px 24px #59634b10!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .client-hero{
+  background:linear-gradient(112deg,#e4ead8 0%,#f0eee4 58%,#ece5ed 100%)!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .client-identity h2,
+.app-shell[data-theme="light"] .client-intelligence .message-composer h3,
+.app-shell[data-theme="light"] .client-intelligence .latest-client-message h3,
+.app-shell[data-theme="light"] .client-intelligence .call-alert b,
+.app-shell[data-theme="light"] .client-intelligence .brief-stat-grid b,
+.app-shell[data-theme="light"] .client-intelligence .waiting-summary b{
+  color:#263026!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .client-contact,
+.app-shell[data-theme="light"] .client-intelligence .client-contact span,
+.app-shell[data-theme="light"] .client-intelligence .next-call,
+.app-shell[data-theme="light"] .client-intelligence .latest-client-message p,
+.app-shell[data-theme="light"] .client-intelligence .message-composer p,
+.app-shell[data-theme="light"] .client-intelligence .call-alert p,
+.app-shell[data-theme="light"] .client-intelligence .waiting-summary small,
+.app-shell[data-theme="light"] .client-intelligence .brief-stat-grid small{
+  color:#5c6657!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .client-selector select{
+  background:#fbfcf6!important;color:#263026!important;border-color:#c4cfb7!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .tabs{
+  border-color:#cbd4bf!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .tabs button{color:#697363!important}
+.app-shell[data-theme="light"] .client-intelligence .tabs button.active{
+  color:#273126!important;border-color:#738e48!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .client-project,
+.app-shell[data-theme="light"] .client-intelligence .signal-row{
+  border-color:#d1d9c8!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .client-project b,
+.app-shell[data-theme="light"] .client-intelligence .signal-row b{
+  color:#293126!important;
+}
+.app-shell[data-theme="light"] .client-intelligence .message-composer-form input,
+.app-shell[data-theme="light"] .client-intelligence .message-composer-form textarea,
+.app-shell[data-theme="light"] .client-intelligence .message-composer-form select{
+  background:#fbfcf6!important;color:#263026!important;border-color:#cbd4bf!important;
+}
+
+/* Login success: the W itself becomes a growing window into the dashboard. */
+.entry-transition{
+  position:fixed!important;inset:0!important;z-index:9999!important;
+  overflow:hidden!important;pointer-events:none!important;background:#11120f!important;
+  animation:entry-overlay-out 1.65s cubic-bezier(.7,0,.2,1) forwards!important;
+}
+.entry-cutout{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  display:block!important;z-index:2!important;overflow:visible!important;
+}
+.entry-cutout-letter{
+  font-family:'Space Grotesk',sans-serif!important;font-size:590px!important;
+  font-weight:900!important;letter-spacing:-38px!important;
+  transform-box:fill-box!important;transform-origin:center!important;
+  animation:entry-w-window 1.65s cubic-bezier(.72,0,.18,1) forwards!important;
+}
+.entry-atmosphere{
+  position:absolute!important;z-index:1!important;inset:-15%!important;
+  opacity:.65!important;filter:blur(58px)!important;
+  background:
+    radial-gradient(ellipse at 20% 30%,#c8f16965,transparent 34%),
+    radial-gradient(ellipse at 75% 28%,#b9a5d665,transparent 36%),
+    radial-gradient(ellipse at 72% 78%,#f08cb655,transparent 34%),
+    radial-gradient(ellipse at 30% 80%,#79c99a55,transparent 34%)!important;
+  animation:entry-colour-drift 1.65s ease-in-out both!important;
+}
+@keyframes entry-w-window{
+  0%{transform:scale(.13);opacity:1}
+  68%{transform:scale(2.65);opacity:1}
+  88%{transform:scale(3.5);opacity:1}
+  100%{transform:scale(3.8);opacity:1}
+}
+@keyframes entry-overlay-out{0%,76%{opacity:1}100%{opacity:0}}
+@keyframes entry-colour-drift{0%{transform:scale(.7) rotate(-8deg);opacity:.15}65%{transform:scale(1.12) rotate(4deg);opacity:.8}100%{transform:scale(1.3) rotate(8deg);opacity:.45}}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .main-area:before,.app-shell .main-area:after{animation:none!important}
+  .entry-transition,.entry-cutout-letter,.entry-atmosphere{animation:none!important}
+}
+@media(max-width:760px){
+  .app-shell .sidebar{height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important}
+  .app-shell .content{padding:25px 18px!important}
+  .os-overview-strip{align-items:flex-start!important;flex-direction:column!important}
+  .os-overview-stats{width:100%;flex-wrap:wrap;gap:13px 22px!important}
+}
