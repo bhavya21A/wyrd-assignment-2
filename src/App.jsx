@@ -11,10 +11,10 @@ import {
 const API = '/api';
 const departments = [
   {name:'Projects',color:'#C8F169',icon:FolderKanban,mark:'01'},
-  {name:'Clients',color:'#E9A4A0',icon:Users,mark:'02'},
-  {name:'Finance',color:'#E6C66A',icon:Wallet,mark:'03'},
-  {name:'Hiring',color:'#B9A5D6',icon:UserRoundSearch,mark:'04'},
-  {name:'Sales',color:'#E58B62',icon:ArrowUpRight,mark:'05'}
+  {name:'Clients',color:'#F08CB6',icon:Users,mark:'02'},
+  {name:'Finance',color:'#79C99A',icon:Wallet,mark:'03'},
+  {name:'Hiring',color:'#EBCB69',icon:UserRoundSearch,mark:'04'},
+  {name:'Sales',color:'#929BFA',icon:ArrowUpRight,mark:'05'}
 ];
 const statusClass = s => ({'Blocked':'blocked','Overdue':'blocked','At risk':'blocked','Needs attention':'warning','Waiting on client':'waiting','In progress':'progress','In review':'review','Done':'done','Paid':'done','Healthy':'healthy','Due soon':'warning','Needs review':'warning','Pending':'waiting'}[s] || 'neutral');
 const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n || 0);
@@ -60,6 +60,10 @@ function AppWorkspaceHeader({department,onHome,onCall}) {
     </nav>
   </section>;
 }
+function AppLaunchScreen({department}) {
+ const Icon=department.icon;
+ return <div className={'app-launch-screen launch-'+department.name.toLowerCase()} style={{'--launch-accent':department.color}} role="status" aria-label={'Opening '+department.name}><div className="launch-orbit launch-orbit-one"/><div className="launch-orbit launch-orbit-two"/><div className="launch-app-mark"><Icon size={34}/></div><div className="launch-wordmark">{department.name}</div><div className="launch-progress"><i/></div></div>;
+}
 function App() {
   const [token,setToken]=useState(localStorage.getItem('wyrd-token')||'');
   const [user,setUser]=useState(null);
@@ -67,6 +71,7 @@ function App() {
   const [page,setPage]=useState('Home');
   const [selectedClient,setSelectedClient]=useState(null);
   const [loading,setLoading]=useState(true);
+  const [launchingApp,setLaunchingApp]=useState(null);
   const [error,setError]=useState('');
   const [search,setSearch]=useState('');
   const [globalResults,setGlobalResults]=useState([]);
@@ -88,6 +93,7 @@ function App() {
   const activeDepartment=departments.find(d=>d.name===page);
   const accent=activeDepartment?.color || dashboard?.role?.accent || '#C8F169';
 
+  function launchDepartment(name){const app=departments.find(d=>d.name===name);if(!app){setPage(name);return;}setLaunchingApp(app);window.setTimeout(()=>{setPage(name);setSelectedClient(null);setLaunchingApp(null);},720);}
   async function load(t=token) {
     if(!t){setLoading(false);return;}
     try {
@@ -177,7 +183,7 @@ function App() {
       <div className="content" onMouseDown={e=>{if(!e.target.closest('.global-search-wrap'))setSearchOpen(false);if(!e.target.closest('.updates-wrap'))setUpdatesOpen(false);}}>
         {activeDepartment&&<AppWorkspaceHeader department={activeDepartment} onHome={()=>{setPage('Home');setSelectedClient(null);setSearch('');}} onCall={()=>{const id=selectedClient?.client?.id||dashboard?.clients?.[0]?.id;if(id)openClient(id);else setToast('No client account is available to brief.');}}/>}
         <div id="app-overview" className={activeDepartment?'app-page-transition':''}>
-        {page==='Home'&&<Home data={dashboard} user={user} role={role} onOpenClient={openClient} onUpdateTask={updateTask} onNavigate={setPage} onOpenDesignSystem={()=>setPublicDesignSystem(true)} search={search}/>}
+        {page==='Home'&&<Home data={dashboard} user={user} role={role} onOpenClient={openClient} onUpdateTask={updateTask} onNavigate={launchDepartment} onOpenDesignSystem={()=>setPublicDesignSystem(true)} search={search}/>}
         {page==='Before the client call'&&<ClientCall data={selectedClient} clients={dashboard?.clients||[]} onOpen={openClient} note={note} setNote={setNote} onSave={addNote} saving={saving} role={role} onUpdateTask={updateTask} onSaveMessage={saveClientMessage} savingMessage={savingMessage}/>}
         {page==='Projects'&&<DepartmentPage name="Projects" data={dashboard?.projects||[]} tasks={dashboard?.tasks||[]} search={search} onUpdateTask={updateTask}/>}
         {page==='Clients'&&<ClientsPage clients={dashboard?.clients||[]} onOpen={openClient} search={search}/>}
@@ -188,6 +194,7 @@ function App() {
       </div>
       <footer className="app-footer"><span>WYRD OPERATING SYSTEM <i>•</i> BUILD 01.26</span><span>MADE FOR WORK IN MOTION <Sparkles size={12}/></span></footer>
     </main>
+    {launchingApp&&<AppLaunchScreen department={launchingApp}/>}
     {helpOpen&&<HelpSupport user={user} roleLabel={dashboard?.role?.label} onClose={()=>setHelpOpen(false)} onCopy={()=>setToast('Support details copied')}/>}
     {toast&&<button className="toast" onClick={()=>setToast('')}><Check size={15}/>{toast}<X size={14}/></button>}
   </div>;
@@ -409,6 +416,7 @@ function ClientCall({data,clients,onOpen,note,setNote,onSave,saving,role,onUpdat
 function ClientsPage({clients,onOpen,search}) {const list=clients.filter(c=>(c.name+' '+c.industry+' '+c.owner).toLowerCase().includes(search.toLowerCase()));return <div className="page-stack" id="app-directory"><div className="page-heading"><div><div className="eyebrow">RELATIONSHIPS / 02</div><h1>People make<br/><em>the work.</em></h1><p>Every relationship, with the context to move it forward.</p></div><span className="count-stamp">{list.length}<small>ACCOUNTS</small></span></div><div className="client-grid">{list.map(c=><button className="client-card" key={c.id} onClick={()=>onOpen(c.id)}><div className="client-card-top"><span className="client-monogram small">{c.initials}</span><Status>{c.health}</Status></div><h3>{c.name}</h3><p>{c.industry}</p><div className="client-card-foot"><span>{c.owner}</span><ArrowUpRight size={16}/></div></button>)}</div></div>;}
 function DepartmentPage({name,data,tasks=[],search,onUpdateTask}) {
  const [filter,setFilter]=useState('All');
+ const [openProject,setOpenProject]=useState(null);
  const [taskPage,setTaskPage]=useState(0);
  const pageSize=10;
  useEffect(()=>setTaskPage(0),[search]);
@@ -418,16 +426,20 @@ function DepartmentPage({name,data,tasks=[],search,onUpdateTask}) {
  return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">DEPARTMENT / {departments.find(d=>d.name===name)?.mark}</div><h1>{name}<span className="heading-period">.</span></h1><p>Projects, deliverables and the work moving each account forward.</p></div><span className="count-stamp">{data.length}<small>PROJECTS</small></span></div>
  <div className="metric-grid"><Metric label="ACTIVE PROJECTS" value={data.filter(p=>p.status!=='Completed').length} detail="Across accessible accounts" icon={FolderKanban} tone="pistachio"/><Metric label="TASKS IN MOTION" value={tasks.filter(t=>!['Done','Completed'].includes(t.status)).length} detail="Open project actions" icon={Activity} tone="lilac"/><Metric label="NEEDS ATTENTION" value={tasks.filter(t=>['Blocked','Needs review','Waiting on client'].includes(t.status)).length} detail="Review or unblock" icon={CircleAlert} tone="terracotta"/><Metric label="COMPLETION" value={(data.length?Math.round(data.reduce((s,p)=>s+Number(p.progress||0),0)/data.length):0)+'%'} detail="Average project progress" icon={CheckCheck} tone="saffron"/></div>
  <div className="filter-row"><span className="eyebrow">PROJECT STATUS</span>{['All',...new Set(data.map(x=>x.status))].map(s=><button className={filter===s?'active':''} onClick={()=>setFilter(s)} key={s}>{s}</button>)}</div>
- <div className="panel"><SectionTitle eyebrow="DELIVERY / 01" title="Project portfolio"/><div className="project-table"><div className="table-head"><span>PROJECT</span><span>OWNER</span><span>STATUS</span><span>PROGRESS</span><span>DUE</span></div>{rows.map(x=><div className="project-row" key={x.id}><b>{x.name||x.title}</b><span>{x.owner}</span><Status>{x.status}</Status><span>{x.progress!==undefined?x.progress+'%':x.priority}</span><span className="mono">{dateLabel(x.due_date)}</span></div>)}</div>{!rows.length&&<div className="empty-state">No projects match this filter.</div>}</div>
+ <div className="panel project-library"><SectionTitle eyebrow="DELIVERY / 01" title="Project folders"/><div className="project-folder-grid">{rows.map((x,index)=>{const deliverables=tasks.filter(t=>t.project_id===x.id);return <button type="button" className="project-folder" key={x.id} onClick={()=>setOpenProject(x)}><span className="project-folder-art"><FolderOpen size={31}/><i>{String(index+1).padStart(2,'0')}</i></span><span className="project-folder-name">{x.name||x.title}</span><small>{deliverables.length} deliverable{deliverables.length===1?'':'s'} · {x.owner}</small><span className="project-folder-progress"><i style={{width:Number(x.progress||0)+'%'}}/></span><span className="project-folder-foot"><Status>{x.status}</Status><b>{x.progress||0}%</b></span></button>;})}</div>{!rows.length&&<div className="empty-state">No projects match this filter.</div>}</div>
+ {openProject&&<div className="project-dialog-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setOpenProject(null);}}><section className="project-dialog" role="dialog" aria-modal="true" aria-label="Project folder"><button className="icon-btn project-dialog-close" onClick={()=>setOpenProject(null)} aria-label="Close project folder"><X size={18}/></button><div className="project-dialog-top"><span className="project-dialog-folder"><FolderOpen size={27}/></span><div><span className="eyebrow">PROJECT FOLDER</span><h2>{openProject.name||openProject.title}</h2><p>{openProject.owner} · Due {dateLabel(openProject.due_date)}</p></div></div><div className="project-dialog-meta"><Status>{openProject.status}</Status><span>{openProject.progress||0}% complete</span><span>{tasks.filter(t=>t.project_id===openProject.id).length} deliverables</span></div><h3>Deliverables</h3><div className="project-deliverables">{tasks.filter(t=>t.project_id===openProject.id).map(t=><div key={t.id}><span className="deliverable-check">{['Done','Completed'].includes(t.status)?<Check size={13}/>:<span/>}</span><div><b>{t.title}</b><small>{t.owner} · Due {dateLabel(t.due_date)}</small></div><Status>{t.status}</Status></div>)}</div>{!tasks.some(t=>t.project_id===openProject.id)&&<p className="empty-state">No deliverables have been linked to this project yet.</p>}</section></div>}
  <div className="panel projects-task-panel" id="app-tasks"><SectionTitle eyebrow="EXECUTION / 02" title="Project task board"/><div className="task-board-list">{visibleTasks.map(t=><div className="project-task-row" key={t.id}><div><b>{t.title}</b><small>{t.owner} · Due {dateLabel(t.due_date)}</small></div><Status>{t.status}</Status><select aria-label={'Update '+t.title} value={t.status} onChange={e=>onUpdateTask(t,e.target.value)}>{['Open','In progress','Waiting on client','Blocked','Needs review','Done'].map(s=><option key={s}>{s}</option>)}</select></div>)}</div>{taskRows.length>pageSize&&<div className="task-pagination"><span>{taskPage*pageSize+1}–{Math.min((taskPage+1)*pageSize,taskRows.length)} of {taskRows.length} tasks</span><div><button type="button" disabled={taskPage===0} onClick={()=>setTaskPage(p=>Math.max(0,p-1))}><ChevronLeft size={14}/> Previous</button><button type="button" disabled={(taskPage+1)*pageSize>=taskRows.length} onClick={()=>setTaskPage(p=>p+1)}>Next <ChevronRight size={14}/></button></div></div>}{!taskRows.length&&<div className="empty-state">No project tasks match this search.</div>}</div>
  </div>;
 }
 function FinancePage({invoices,token,onRefresh,onToast}) {
+ const [printingInvoice,setPrintingInvoice]=useState(null);
  const total=invoices.reduce((s,i)=>s+Number(i.amount||0),0);
  const paid=invoices.filter(i=>i.status==='Paid').reduce((s,i)=>s+Number(i.amount||0),0);
  const open=invoices.filter(i=>i.status!=='Paid').reduce((s,i)=>s+Number(i.amount||0),0);
  async function changeStatus(id,status){try{const r=await fetch('/api/invoices/'+id,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({status})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Unable to update invoice');await onRefresh();onToast('Invoice status updated');}catch(e){onToast(e.message);}}
- return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">MONEY / 03</div><h1>Finance<span className="heading-period">.</span></h1><p>Track receivables and keep payment follow-ups connected to client work.</p></div></div><div className="metric-grid"><Metric label="INVOICE VALUE" value={money(total)} detail="Across visible invoices" icon={Wallet} tone="saffron"/><Metric label="OUTSTANDING" value={money(open)} detail="Still to be collected" icon={CircleAlert} tone="terracotta"/><Metric label="COLLECTED" value={money(paid)} detail="Marked as paid" icon={CheckCheck} tone="pistachio"/><Metric label="OPEN INVOICES" value={invoices.filter(i=>i.status!=='Paid').length} detail="Awaiting settlement" icon={Clock3} tone="lilac"/></div><div className="panel finance-register" id="app-invoices"><SectionTitle eyebrow="RECEIVABLES / 01" title="Invoice register"/>{invoices.map(i=><div className="invoice-row" key={i.id}><b>{i.number}</b><span>{i.client}</span><strong>{money(i.amount)}</strong><Status>{i.status}</Status><span className="mono">{dateLabel(i.due_date)}</span><select aria-label={'Update '+i.number+' status'} value={i.status} onChange={e=>changeStatus(i.id,e.target.value)}><option>Pending</option><option>Due soon</option><option>Overdue</option><option>Paid</option></select></div>)}</div></div>;
+ return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">MONEY / 03</div><h1>Finance<span className="heading-period">.</span></h1><p>Track receivables and keep payment follow-ups connected to client work.</p></div></div><div className="metric-grid"><Metric label="INVOICE VALUE" value={money(total)} detail="Across visible invoices" icon={Wallet} tone="saffron"/><Metric label="OUTSTANDING" value={money(open)} detail="Still to be collected" icon={CircleAlert} tone="terracotta"/><Metric label="COLLECTED" value={money(paid)} detail="Marked as paid" icon={CheckCheck} tone="pistachio"/><Metric label="OPEN INVOICES" value={invoices.filter(i=>i.status!=='Paid').length} detail="Awaiting settlement" icon={Clock3} tone="lilac"/></div><div className="panel finance-register" id="app-invoices"><SectionTitle eyebrow="RECEIVABLES / 01" title="Invoice register"/>{invoices.map(i=><div className="invoice-row" key={i.id}><b>{i.number}</b><span>{i.client}</span><strong>{money(i.amount)}</strong><Status>{i.status}</Status><span className="mono">{dateLabel(i.due_date)}</span><select aria-label={'Update '+i.number+' status'} value={i.status} onChange={e=>changeStatus(i.id,e.target.value)}><option>Pending</option><option>Due soon</option><option>Overdue</option><option>Paid</option></select><button type="button" className="invoice-print-trigger" onClick={()=>setPrintingInvoice(i)} aria-label={'Preview and print '+i.number}><Printer size={15}/></button></div>)}</div></div>
+ {printingInvoice&&<div className="invoice-print-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setPrintingInvoice(null);}}><section className="invoice-print-dialog" role="dialog" aria-modal="true" aria-label="Invoice print preview"><button className="icon-btn invoice-print-close" onClick={()=>setPrintingInvoice(null)} aria-label="Close print preview"><X size={18}/></button><div className="printer-machine"><div className="printer-slot"/><div className="printer-paper"><span>WYRD</span><b>{printingInvoice.number}</b><small>{printingInvoice.client}</small><strong>{money(printingInvoice.amount)}</strong></div><Printer size={42}/></div><div className="invoice-print-copy"><span className="eyebrow">PRINT PREVIEW</span><h2>Invoice ready.</h2><p>{printingInvoice.number} · {printingInvoice.client}</p><div className="invoice-print-total"><span>Amount due</span><b>{money(printingInvoice.amount)}</b></div><button className="primary-btn" onClick={()=>window.print()}><Printer size={15}/> Print invoice</button></div></section></div>}
+ </div>;
 }
 function HiringPage({candidates,token,onRefresh,onToast}) {
  const stages=['Screening','Shortlisted','Final interview','Offer','Hired','Rejected'];
