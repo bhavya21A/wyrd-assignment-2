@@ -123,6 +123,10 @@ npm start
 | GET | `/api/clients` | Client directory for roles with Clients access |
 | GET | `/api/clients/:id` | Client detail |
 | GET | `/api/clients/:id/messages` | Structured client communication history |
+| POST | `/api/clients` | Create a client account |
+| POST | `/api/tasks` | Create a project deliverable |
+| POST | `/api/invoices` | Register an invoice (Operations Manager) |
+| POST | `/api/candidates` | Add a candidate (Operations/Talent Manager) |
 | POST | `/api/clients/:id/messages` | Log a client message or conversation record |
 | POST | `/api/clients/:id/notes` | Save a permitted client/project note |
 | GET | `/api/tasks` | Role-filtered task list |
