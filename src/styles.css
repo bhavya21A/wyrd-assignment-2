@@ -2876,3 +2876,13 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   .app-shell[data-app="hiring"] .department-logo-image,
   .app-shell[data-app="sales"] .department-logo-image{width:66px;height:66px;flex-basis:66px}
 }
+
+/* Individual SVG department marks replace the old shared sprite everywhere. */
+.app-shell[data-app="home"] .department-logo-image{
+  display:block;width:76px;height:76px;flex:0 0 76px;object-fit:contain;
+  background:none!important;background-image:none!important;background-size:contain!important;
+  filter:drop-shadow(0 5px 7px #0002)!important;
+}
+@media(max-width:620px){
+  .app-shell[data-app="home"] .department-logo-image{width:66px;height:66px;flex-basis:66px}
+}
