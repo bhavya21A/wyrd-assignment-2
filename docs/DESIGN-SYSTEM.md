@@ -1,5 +1,7 @@
 # Wyrd Design System
 
+> Product-wide documentation. This reference is available from the public landing page and from every signed-in workspace, regardless of role.
+
 This document describes the design rules currently used by the Wyrd Agency Operating System. It is the written source of truth for the in-app **Design system** page and its small component playground.
 
 ## 1. Product principle
@@ -78,7 +80,11 @@ The reference scale is 4, 8, 12, 16, 24, 32, 48 and 64 pixels. Use the scale to 
 
 Status colours are semantic and consistent: green for complete/healthy, pistachio for active work, lilac for waiting, saffron for warnings and warm red/orange for blocked or critical states. Always pair colour with a readable text label and indicator; never rely on colour alone.
 
-## 9. Reusable component vocabulary
+## 9. Components
+
+Components are individual reusable interface elements. They solve one focused interaction need and should be built from the foundations above. Each documented component should eventually include its purpose, anatomy, variants, states, accessibility requirements, responsive behaviour, do/don't examples and implementation reference.
+
+## 10. Reusable component vocabulary
 
 The current documented UI vocabulary includes:
 
@@ -93,7 +99,24 @@ The current documented UI vocabulary includes:
 
 These are currently implemented as shared styling conventions and reusable React helpers/patterns in `src/App.jsx` and `src/styles.css`. They are not yet a separately published component package.
 
-## 10. Responsive behaviour
+## 11. Patterns
+
+Patterns combine components into repeatable solutions to user tasks. Wyrd's documented patterns include:
+
+- Authentication: fields, validation, error feedback and recovery.
+- Search and filtering: query input, filters, result count, empty state and clear action.
+- Task management: task row, owner, due date, status control and activity update.
+- Client briefing: client selector, context, project signals, questions and notes.
+- Pagination and data tables: page size, range, navigation, loading and empty states.
+- Approval workflow: review status, reviewer, feedback, decision and audit trail.
+
+A pattern should describe the sequence, behaviour, permissions, edge cases and recovery—not only its appearance.
+
+## 12. Guidelines
+
+Use clear language, accessible contrast, visible keyboard focus, labelled controls, meaningful empty/error/loading states and responsive layouts. Never use colour alone to communicate status. Check role permissions at the API, not only by hiding navigation. Document the expected behaviour and any known limitations beside each component or pattern.
+
+## 13. Responsive behaviour
 
 - **Desktop:** full workspace shell, sidebar, top bar and multi-column dashboards.
 - **Tablet:** multi-column briefing and component layouts collapse into simpler stacks around 800px.
@@ -102,7 +125,7 @@ These are currently implemented as shared styling conventions and reusable React
 
 Respect reduced-motion preferences. Interactive controls should provide hover, focus, selected and disabled feedback where relevant.
 
-## 11. Component playground
+## 14. Component playground
 
 The in-app playground is a visual experiment area for a button, status tag and metric card. It lets a user change the preview component, accent colour, label, corner radius, density and (for buttons) primary/secondary style.
 
@@ -119,7 +142,7 @@ The in-app playground is a visual experiment area for a button, status tag and m
 
 The playground is a visual sandbox, not a code editor, component registry or one-click publish tool.
 
-## 12. Source locations
+## 15. Source locations
 
 - `src/App.jsx` — department configuration, role-aware app shell, pages, shared UI helpers, design-system documentation and playground.
 - `src/styles.css` — foundation variables, component styles, responsive rules and motion.
