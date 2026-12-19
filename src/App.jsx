@@ -241,6 +241,31 @@ function Login({onLogin,error,onOpenDesignSystem}) {
   const [password,setPassword]=useState('');
   const [busy,setBusy]=useState(false);
   const [formError,setFormError]=useState('');
+  const fogRef=useRef(null);
+  const fogEffectRef=useRef(null);
+  useEffect(()=>{
+    if(!modalOpen||!fogRef.current)return;
+    let cancelled=false;
+    const loadScript=(src)=>new Promise((resolve,reject)=>{
+      const existing=document.querySelector('script[data-wyrd-vanta="'+src+'"]');
+      if(existing){if(existing.dataset.loaded==='true'){resolve();return;}existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});return;}
+      const script=document.createElement('script');script.src=src;script.async=true;script.dataset.wyrdVanta=src;script.onload=()=>{script.dataset.loaded='true';resolve();};script.onerror=reject;document.head.appendChild(script);
+    });
+    (async()=>{
+      try{
+        if(!window.THREE)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js');
+        if(!window.VANTA?.FOG)await loadScript('https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.fog.min.js');
+        if(cancelled||!fogRef.current||!window.VANTA?.FOG)return;
+        const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(!reduceMotion)fogEffectRef.current=window.VANTA.FOG({
+          el:fogRef.current,THREE:window.THREE,mouseControls:true,touchControls:true,gyroControls:false,
+          minHeight:200,minWidth:200,highlightColor:0xd7e5a0,midtoneColor:0x9285c7,
+          lowlightColor:0x405b54,baseColor:0x11120f,blurFactor:0.62, speed:1.15, zoom:1.08
+        });
+      }catch(error){console.warn('Wyrd fog background unavailable; using CSS atmosphere.',error);}
+    })();
+    return()=>{cancelled=true;if(fogEffectRef.current){fogEffectRef.current.destroy();fogEffectRef.current=null;}};
+  },[modalOpen]);
   useEffect(()=>{
     if(!modalOpen)return;
     const closeOnEscape=e=>{if(e.key==='Escape')setModalOpen(false);};
@@ -289,7 +314,7 @@ function Login({onLogin,error,onOpenDesignSystem}) {
     </section>
     <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span className="landing-footer-links"><button type="button" onClick={onOpenDesignSystem}>Design system <ArrowUpRight size={13}/></button><span>BUILT FOR WORK IN MOTION <b>↗</b></span></span></footer>
     {modalOpen&&<div className="login-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
-      <div className="login-atmosphere" aria-hidden="true"><i/><i/><i/><i/><span className="login-orbit login-orbit--one"/><span className="login-orbit login-orbit--two"/></div>
+      <div className="login-atmosphere" aria-hidden="true"><div className="login-fog-canvas" ref={fogRef}/><span className="login-orbit login-orbit--one"/><span className="login-orbit login-orbit--two"/></div>
       <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
         <button className="login-close icon-btn" onClick={()=>setModalOpen(false)} aria-label="Close login"><X size={18}/></button>
         <div className="login-modal-mark">w.</div>
