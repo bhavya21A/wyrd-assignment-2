@@ -13,7 +13,7 @@ The product is organised around five departments — Projects, Clients, Finance,
 - Five department workspaces: Projects, Clients, Finance, Hiring and Sales.
 - A contextual **Before the client call** brief that changes by role and only includes permitted information.
 - Task status updates and client/project notes.
-- Public, product-wide design-system documentation accessible from the landing page, signed-in Home page and workspace sidebar.
+- A separate public design-system page linked from the landing-page footer.
 - Component playground for preview-only experimentation with shared interface elements.
 - Responsive workspace shell with collapsible desktop navigation and a mobile navigation drawer.
 
@@ -25,21 +25,21 @@ All five evaluator accounts currently use the same demo password. Select the use
 |---|---|---|---|
 | Creative Editor | `creative.editor` | `WyrdDemo26!` | Projects, Clients |
 | Developer | `developer` | `WyrdDemo26!` | Projects and technical client brief |
-| Account Manager | `account.manager` | `WyrdDemo26!` | Projects, Clients, Sales |
+| Account Manager | `account.manager` | `WyrdDemo26!` | Clients, Sales |
 | Operations Manager | `operations` | `WyrdDemo26!` | All five departments |
-| Talent Manager | `talent.manager` | `WyrdDemo26!` | Projects, Clients, Hiring |
+| Talent Manager | `talent.manager` | `WyrdDemo26!` | Hiring |
 
 **Important:** These are public demo credentials for assignment evaluation only. Do not reuse them for real accounts or production data. Change or disable them before any real-world deployment.
 
 ## Role-aware client briefing
 
-The **Before the client call** page is available to roles with project access. Its contents are tailored to the role:
+The **Before the client call** page is available to Creative Editors, Account Managers and Operations Managers. Developers receive a project-linked technical brief. Brief contents are tailored to each role:
 
 - **Creative Editor:** client context, creative projects, delivery and review questions.
 - **Developer:** product and technical context, build/task status, scope questions, dependencies and product-call notes.
 - **Account Manager:** relationship health, delivery context, sales/account information and client questions.
 - **Operations Manager:** cross-department context including projects, finance, hiring and sales where available.
-- **Talent Manager:** project context, team/capacity signals and hiring-related information.
+- **Talent Manager:** access is limited to the Hiring workspace; client and project records are not exposed.
 
 The API assembles the brief and filters department data according to the authenticated user's permissions.
 
@@ -57,7 +57,7 @@ Wyrd uses a shared dark studio interface with department-specific colour identit
 
 A separate accent is assigned to each role. It changes the active workspace atmosphere without changing department identities. Typography uses Manrope for display/headings, DM Sans for body/interface text, and DM Mono for metadata and utility labels.
 
-The in-app **Design system** page documents department colours, role accents, foundation palette, typography, spacing reference, surfaces and layout, status semantics, eight reusable UI components, responsive behaviour and interaction principles. The implementation lives primarily in `src/styles.css` and shared React components in `src/App.jsx`.
+The separate **Design system** page documents department colours, role accents, foundation palette, typography, spacing, surfaces, status semantics, eight reusable UI components, responsive behaviour and interaction principles. It is linked from the public landing-page footer. The implementation lives primarily in `src/styles.css` and shared React components in `src/App.jsx`.
 
 ## Technology
 
@@ -120,6 +120,8 @@ npm start
 | GET | `/api/brief/clients/:id` | Assemble a role-aware client briefing |
 | GET | `/api/clients` | Client directory for roles with Clients access |
 | GET | `/api/clients/:id` | Client detail |
+| GET | `/api/clients/:id/messages` | Structured client communication history |
+| POST | `/api/clients/:id/messages` | Log a client message or conversation record |
 | POST | `/api/clients/:id/notes` | Save a permitted client/project note |
 | GET | `/api/tasks` | Role-filtered task list |
 | PATCH | `/api/tasks/:id` | Update an authorised task status |
@@ -158,7 +160,7 @@ The in-app Design system page also includes an interactive, preview-only compone
 
 ## Assignment coverage
 
-- Five connected departments with role-filtered navigation and data.
+- Five connected department workspaces presented through a role-aware application launcher. These are modular workspaces in one deployed product, sharing authentication and data—not five separately hosted services.
 - Home dashboard showing cross-workspace attention and priorities.
 - Role-specific **Before the client call** brief drawing on relevant department data.
 - Documented design system and reusable component examples.
