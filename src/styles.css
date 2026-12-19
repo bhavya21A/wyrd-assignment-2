@@ -878,3 +878,12 @@
 @media(max-width:1050px){.pipeline-board{grid-template-columns:repeat(6,220px)}}
 @media(max-width:700px){.opportunity-fields{grid-template-columns:1fr 1fr}.sales-workspace .page-heading{align-items:flex-start}.sales-workspace .page-heading>.primary-btn{font-size:10px;padding:9px}}
 @media(max-width:460px){.opportunity-fields{grid-template-columns:1fr}}
+
+
+.finance-register .invoice-row{grid-template-columns:1.2fr 1.2fr .8fr .9fr .8fr .9fr;align-items:center}
+.finance-register .invoice-row select,.candidate-stage-control select{padding:7px 8px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);color:var(--white);font-size:10px;min-width:0}
+.candidate-stage-control{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:9px}
+.candidate-stage-control select{max-width:150px}
+.app-shell[data-theme="light"] .finance-register .invoice-row select,
+.app-shell[data-theme="light"] .candidate-stage-control select{background:#fafaf6;color:#24261f;border-color:var(--line)}
+@media(max-width:760px){.finance-register .invoice-row{min-width:850px}.finance-register{overflow-x:auto}}
