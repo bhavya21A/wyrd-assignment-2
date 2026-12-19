@@ -10,7 +10,9 @@ The product is organised around five departments — Projects, Clients, Finance,
 
 - Public landing page with username/password sign-in.
 - Role-aware home dashboard with priorities, metrics, task queues and recent activity.
-- Five department workspaces: Projects, Clients, Finance, Hiring and Sales.
+- Five department workspaces: Projects, Clients, Finance, Hiring and Sales, each with its own colour system and animated launch scene.
+- Persistent create workflows for projects deliverables, client accounts, invoices, hiring candidates and sales opportunities.
+- Project progress recalculates as deliverable statuses change; invoice print preview includes a print-ready output.
 - A contextual **Before the client call** brief that changes by role and only includes permitted information.
 - Task status updates and client/project notes.
 - A separate public design-system page linked from the landing-page footer.
@@ -49,11 +51,11 @@ Wyrd uses a shared dark studio interface with department-specific colour identit
 
 | Department | Colour | Hex |
 |---|---|---|
-| Projects | Acid pistachio | `#C8F169` |
-| Clients | Dusty rose | `#E9A4A0` |
-| Finance | Saffron | `#E6C66A` |
-| Hiring | Muted lilac | `#B9A5D6` |
-| Sales | Terracotta | `#E58B62` |
+| Projects | Pistachio | `#C8F169` |
+| Clients | Pink | `#F08CB6` |
+| Finance | Money green | `#79C99A` |
+| Hiring | Warm gold | `#EBCB69` |
+| Sales | Periwinkle blue | `#929BFA` |
 
 A separate accent is assigned to each role. It changes the active workspace atmosphere without changing department identities. Typography uses Manrope for display/headings, DM Sans for body/interface text, and DM Mono for metadata and utility labels.
 
