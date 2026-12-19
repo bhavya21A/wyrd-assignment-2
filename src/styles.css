@@ -899,3 +899,53 @@
 .project-task-row select{width:100%;padding:8px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);color:var(--white);font-size:10px}
 .app-shell[data-theme="light"] .project-task-row select{background:#fafaf6;color:#24261f;border-color:var(--line)}
 @media(max-width:650px){.project-task-row{grid-template-columns:minmax(0,1fr) auto;gap:8px}.project-task-row select{grid-column:1/-1}}
+
+
+/* Application launchers: distinct portals, not dashboard tabs. */
+.os-app-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.os-app-card{position:relative;isolation:isolate;min-height:218px;overflow:hidden;padding:20px 20px 17px;border-radius:10px;border-color:color-mix(in srgb,var(--app-color) 28%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--app-color) 15%,#191a16),#171813 72%);transition:transform .22s,border-color .22s,box-shadow .22s}
+.os-app-card:before{content:"";position:absolute;z-index:-1;width:190px;height:190px;right:-68px;top:18px;border:1px solid color-mix(in srgb,var(--app-color) 20%,transparent);border-radius:50%;box-shadow:0 0 0 22px color-mix(in srgb,var(--app-color) 4%,transparent),0 0 0 48px color-mix(in srgb,var(--app-color) 3%,transparent)}
+.os-app-card:hover{transform:translateY(-4px);border-color:var(--app-color);box-shadow:0 16px 36px #0003}
+.os-app-card-top{position:relative;margin-bottom:28px}
+.os-app-logo{width:46px;height:46px;border-radius:12px;background:color-mix(in srgb,var(--app-color) 19%,#171813)}
+.os-app-index{margin-left:auto;margin-right:9px;color:color-mix(in srgb,var(--app-color) 65%,#777);font:10px 'DM Mono';letter-spacing:1px}
+.os-app-arrow{width:30px;height:30px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--app-color) 35%,transparent);border-radius:50%;color:var(--app-color)}
+.os-app-name{font-size:22px;letter-spacing:-.7px}
+.os-app-description{max-width:245px;min-height:32px;font-size:11px}
+.os-app-foot{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:15px;padding-top:12px}
+.os-app-foot>span{font-size:10px}
+.os-app-foot>span b{font-size:19px}
+.os-app-foot small{margin-left:auto}
+.os-app-launch{display:flex;align-items:center;gap:5px;color:var(--app-color)!important;font-size:10px!important;font-weight:600}
+.os-welcome>.eyebrow,.os-section-heading>.eyebrow{display:none!important}
+.os-section-heading>div>.eyebrow{display:none!important}
+.storage{padding-bottom:12px}
+.storage-head{align-items:center}
+.connected-label{display:flex;align-items:center;gap:6px;color:#9fc98e!important;font:10px 'DM Sans'!important;text-transform:none!important;letter-spacing:0!important}
+.connected-label i{width:6px;height:6px;border-radius:50%;background:#9fc98e;box-shadow:0 0 0 3px #9fc98e20}
+.storage-bar{display:none}
+.storage small{margin-top:7px}
+.task-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:15px;margin-top:4px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+.task-pagination>div{display:flex;gap:7px}
+.task-pagination button{display:flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid var(--line);border-radius:5px;background:var(--panel-2);color:var(--soft);font-size:10px;cursor:pointer}
+.task-pagination button:disabled{opacity:.35;cursor:not-allowed}
+.help-overlay{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:20px;background:#080907bb;backdrop-filter:blur(8px)}
+.help-dialog{position:relative;width:min(540px,100%);max-height:min(88vh,760px);overflow:auto;padding:30px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 28px 90px #0008;color:var(--white)}
+.help-close{position:absolute;top:16px;right:16px}
+.help-mark{width:42px;height:42px;display:grid;place-items:center;margin-bottom:20px;border:1px solid #c8f16955;border-radius:10px;background:#c8f16913;color:#c8f169}
+.help-dialog h2{margin:7px 0;font:700 28px Manrope;letter-spacing:-.8px}
+.help-intro{margin:0 0 20px;color:var(--muted);font-size:12px}
+.help-topics{display:grid;gap:0;border-top:1px solid var(--line)}
+.help-topics article{padding:15px 0;border-bottom:1px solid var(--line)}
+.help-topics b{font-size:12px}
+.help-topics p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.65}
+.help-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.help-dialog-foot>span{color:var(--muted);font-size:10px}
+.help-dialog-foot .primary-btn{display:flex;align-items:center;gap:7px}
+.app-shell[data-theme="light"] .os-app-card{background:linear-gradient(145deg,color-mix(in srgb,var(--app-color) 18%,#fff),#fff 78%);border-color:color-mix(in srgb,var(--app-color) 35%,var(--line))}
+.app-shell[data-theme="light"] .os-app-card:before{border-color:color-mix(in srgb,var(--app-color) 25%,transparent)}
+.app-shell[data-theme="light"] .os-app-logo{background:color-mix(in srgb,var(--app-color) 20%,#fff)}
+.app-shell[data-theme="light"] .task-pagination button{background:#fff;color:#55594d}
+.app-shell[data-theme="light"] .help-dialog{background:#fff}
+@media(max-width:900px){.os-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.os-app-grid{grid-template-columns:1fr}.os-app-card{min-height:190px}.help-dialog{padding:23px 18px}.help-dialog-foot{align-items:flex-start;flex-direction:column}}
