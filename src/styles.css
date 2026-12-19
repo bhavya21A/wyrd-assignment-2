@@ -3179,3 +3179,109 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
  .editorial-capabilities p{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.workflow-track>span{animation:none;transform:scaleX(1)}}
+
+
+/* Home workspace launchers: full cards with the department mark at top-left. */
+.app-shell[data-app="home"] .os-app-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:14px!important;
+}
+.app-shell[data-app="home"] .os-app-card,
+.app-shell[data-app="home"] .os-app-card:hover{
+  width:auto!important;min-width:0!important;min-height:218px!important;height:auto!important;
+  padding:18px 19px 15px!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  justify-content:flex-start!important;gap:0!important;text-align:left!important;
+  border:1px solid color-mix(in srgb,var(--app-color) 30%,var(--line))!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--app-color) 13%,#1b1d17),#191a16 78%)!important;
+  box-shadow:0 7px 22px #00000012!important;
+  transform:translateY(0)!important;overflow:hidden!important;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease!important;
+}
+.app-shell[data-app="home"] .os-app-card:hover{
+  transform:translateY(-4px)!important;
+  border-color:var(--app-color)!important;
+  box-shadow:0 13px 30px #00000028!important;
+}
+.app-shell[data-app="home"] .os-app-card:before,
+.app-shell[data-app="home"] .os-app-card:after{display:none!important;content:none!important}
+.app-shell[data-app="home"] .os-app-card-head{
+  width:100%;display:flex;align-items:flex-start;justify-content:space-between;
+  min-height:74px;margin-bottom:13px;
+}
+.app-shell[data-app="home"] .os-app-logo,
+.app-shell[data-app="home"] .os-app-card:hover .os-app-logo{
+  position:relative!important;width:62px!important;height:62px!important;min-height:62px!important;
+  flex:0 0 62px!important;display:grid!important;place-items:center!important;
+  align-self:flex-start!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;color:var(--app-color)!important;
+  transform:none!important;transition:transform .25s ease!important;
+}
+.app-shell[data-app="home"] .os-app-card:hover .os-app-logo{transform:translateY(-3px)!important}
+.app-shell[data-app="home"] .os-app-logo svg{width:36px!important;height:36px!important;stroke-width:1.65!important}
+.app-shell[data-app="home"] .os-app-logo .department-logo-image{
+  display:block;width:62px!important;height:62px!important;flex:0 0 62px!important;
+  object-fit:contain;filter:drop-shadow(0 5px 6px #0002)!important;
+}
+.app-shell[data-app="home"] .os-app-arrow{
+  display:grid!important;place-items:center;width:29px;height:29px;
+  border:1px solid color-mix(in srgb,var(--app-color) 38%,transparent);
+  border-radius:50%;color:var(--app-color);background:transparent;
+}
+.app-shell[data-app="home"] .os-app-name{
+  display:block!important;width:100%;margin:0 0 7px!important;
+  text-align:left!important;color:var(--white)!important;
+  font:650 20px/1.2 'Space Grotesk',sans-serif!important;letter-spacing:-.55px!important;
+}
+.app-shell[data-app="home"] .os-app-description{
+  display:block!important;max-width:290px;min-height:35px;margin:0!important;
+  color:var(--muted)!important;font:11px/1.6 'Inter',sans-serif!important;
+}
+.app-shell[data-app="home"] .os-app-foot{
+  position:relative!important;display:grid!important;gap:5px!important;
+  align-items:start!important;margin-top:auto!important;padding:12px 0 0!important;
+  border-top:1px solid color-mix(in srgb,var(--app-color) 22%,var(--line))!important;
+}
+.app-shell[data-app="home"] .os-app-foot>span{font-size:10px!important;color:var(--muted)!important}
+.app-shell[data-app="home"] .os-app-foot>span b{font:650 19px 'Space Grotesk',sans-serif!important;color:var(--white)!important;margin-right:3px}
+.app-shell[data-app="home"] .os-app-foot small{
+  display:block!important;margin:0!important;color:var(--app-color)!important;
+  font:9px/1.45 'Inter',sans-serif!important;opacity:.92;
+}
+.app-shell[data-theme="light"][data-app="home"] .os-app-card,
+.app-shell[data-theme="light"][data-app="home"] .os-app-card:hover{
+  background:linear-gradient(145deg,color-mix(in srgb,var(--app-color) 15%,#fff),#f5f5ed 82%)!important;
+  border-color:color-mix(in srgb,var(--app-color) 38%,#cbd2c0)!important;
+}
+.app-shell[data-theme="light"][data-app="home"] .os-app-name,
+.app-shell[data-theme="light"][data-app="home"] .os-app-foot>span b{color:#252a22!important}
+.app-shell[data-theme="light"][data-app="home"] .os-app-description,
+.app-shell[data-theme="light"][data-app="home"] .os-app-foot>span{color:#596252!important}
+.app-shell[data-theme="light"][data-app="home"] .os-app-foot small{color:color-mix(in srgb,var(--app-color) 75%,#35402b)!important}
+@media(max-width:900px){
+  .app-shell[data-app="home"] .os-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:620px){
+  .app-shell[data-app="home"] .os-app-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .app-shell[data-app="home"] .os-app-card,
+  .app-shell[data-app="home"] .os-app-card:hover{min-height:205px!important;padding:14px!important}
+  .app-shell[data-app="home"] .os-app-card-head{min-height:62px;margin-bottom:11px}
+  .app-shell[data-app="home"] .os-app-logo,
+  .app-shell[data-app="home"] .os-app-card:hover .os-app-logo{width:52px!important;height:52px!important;min-height:52px!important;flex-basis:52px!important}
+  .app-shell[data-app="home"] .os-app-logo .department-logo-image{width:52px!important;height:52px!important;flex-basis:52px!important}
+  .app-shell[data-app="home"] .os-app-name{font-size:17px!important}
+  .app-shell[data-app="home"] .os-app-description{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell[data-app="home"] .os-app-card,
+  .app-shell[data-app="home"] .os-app-card:hover{transition:none!important;transform:none!important}
+}
+
+/* Shorten the login handoff so the workspace becomes usable sooner. */
+.entry-transition{animation:entry-overlay-out .76s cubic-bezier(.7,0,.2,1) forwards!important}
+.entry-cutout-letter{animation-duration:.76s!important}
+.entry-atmosphere{animation-duration:.76s!important}
