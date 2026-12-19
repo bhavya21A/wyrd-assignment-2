@@ -2690,3 +2690,7 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .app-shell[data-app="hiring"]{--accent:#F2B66F!important;--app-accent:#F2B66F!important}
 .app-shell[data-app="sales"]{--accent:#8F9FF5!important;--app-accent:#8F9FF5!important}
 .app-shell .primary-btn,.app-shell .landing-enter,.app-shell .landing-login{transition:background-color .2s ease,border-color .2s ease,filter .2s ease,transform .2s ease}
+
+
+/* Login uses the dashboard fog's exact dark base; no extra overlay tint. */
+.login-overlay{background:#11120f!important;backdrop-filter:none!important}
