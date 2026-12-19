@@ -2608,3 +2608,26 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   .os-overview-strip{align-items:flex-start!important;flex-direction:column!important}
   .os-overview-stats{width:100%;flex-wrap:wrap;gap:13px 22px!important}
 }
+
+/* Restore Vanta FOG as the real animated atmosphere. */
+.app-shell .main-area{position:relative!important;isolation:isolate!important;overflow:visible!important}
+.app-shell .dashboard-vanta{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.78}
+.app-shell[data-theme="light"] .dashboard-vanta{opacity:.42}
+.app-shell .dashboard-vanta canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block!important}
+.app-shell .main-area:before,.app-shell .main-area:after{display:none!important}
+.app-shell .topbar,.app-shell .content,.app-shell .app-footer{position:relative;z-index:2}
+.login-atmosphere{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.login-atmosphere canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block!important;z-index:0!important}
+.login-atmosphere:after{z-index:1}.login-modal{position:relative;z-index:3}
+.app-shell[data-app="home"] .app-glyph-wallet,.app-shell[data-app="home"] .app-glyph-sales,.app-shell[data-app="home"] .app-glyph-clients,.app-shell[data-app="home"] .app-glyph-hiring,.app-shell[data-app="home"] .app-glyph-wallet:after,.app-shell[data-app="home"] .app-glyph-sales i,.app-shell[data-app="home"] .app-glyph-sales b{animation:none!important;transform:none!important}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-wallet{transform:translateY(-4px) rotate(-3deg)!important;transition:transform .22s ease}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-sales{transform:translateY(-4px)!important;transition:transform .22s ease}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-clients{transform:translateY(-4px) rotate(-3deg)!important;transition:transform .22s ease}
+.app-shell[data-app="home"] .os-app-card:hover .app-glyph-hiring{transform:translateY(-4px) rotate(2deg)!important;transition:transform .22s ease}
+.app-shell .topbar{z-index:100!important;isolation:isolate}.app-shell .top-actions{position:relative;z-index:101}
+.app-shell .updates-wrap{position:relative;z-index:1000!important}.app-shell .updates-popover{z-index:10000!important;position:absolute!important}
+.app-shell .global-search-wrap{position:relative;z-index:900}.app-shell .content{z-index:1!important}
+.app-shell .sidebar{position:fixed!important;left:0!important;top:0!important;bottom:0!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+.app-shell .main-area{margin-left:258px!important;width:calc(100% - 258px)!important;flex:1 1 auto!important;min-width:0}
+.app-shell .sidebar.sidebar-collapsed{width:76px!important}.app-shell:has(.sidebar.sidebar-collapsed) .main-area{margin-left:76px!important;width:calc(100% - 76px)!important}
+@media(max-width:760px){.app-shell .sidebar{left:-270px!important;width:258px!important;flex-basis:258px!important;transition:left .25s!important}.app-shell .sidebar.mobile-open{left:0!important}.app-shell .main-area,.app-shell:has(.sidebar.sidebar-collapsed) .main-area{margin-left:0!important;width:100%!important}.app-shell .sidebar.sidebar-collapsed{width:258px!important}}
