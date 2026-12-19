@@ -3960,3 +3960,69 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
     padding:21px 17px!important;
   }
 }
+
+
+/* Workspace tabs: keep every label legible in both colour schemes. */
+.app-shell[data-theme="light"] .app-internal-nav button,
+.app-shell[data-theme="light"] .app-internal-nav button:hover,
+.app-shell[data-theme="light"] .app-internal-nav button.active{
+  color:#171914!important;
+}
+.app-shell[data-theme="dark"] .app-internal-nav button,
+.app-shell[data-theme="dark"] .app-internal-nav button:hover,
+.app-shell[data-theme="dark"] .app-internal-nav button.active{
+  color:#f1f2e9!important;
+}
+
+/* Account menu: a compact, quiet settings popover anchored to the avatar. */
+.profile-menu-wrap{position:relative;display:flex;align-items:center;z-index:60}
+.profile-trigger{
+  display:grid;place-items:center;padding:0;border:0;background:transparent;
+  border-radius:50%;cursor:pointer;outline-offset:4px;
+}
+.profile-trigger .avatar{transition:box-shadow .2s ease,transform .2s ease}
+.profile-trigger:hover .avatar{transform:translateY(-1px);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.profile-popover{
+  position:absolute;top:calc(100% + 13px);right:0;z-index:120;
+  width:min(340px,calc(100vw - 34px));padding:18px;
+  border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
+  border-radius:14px;background:var(--panel);
+  color:var(--white);box-shadow:0 18px 48px #00000035,0 5px 18px #00000018;
+  animation:profile-popover-in .18s ease-out both;
+}
+@keyframes profile-popover-in{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.profile-popover-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.profile-popover-head>div{display:grid;gap:4px;min-width:0}
+.profile-popover-kicker,.profile-settings-divider>span{font:8px 'DM Mono',monospace;letter-spacing:1.2px;color:var(--accent)}
+.profile-popover-head b{font:600 17px 'Space Grotesk',sans-serif;letter-spacing:-.3px}
+.profile-popover-head small{font-size:10px;color:var(--muted);text-transform:capitalize}
+.profile-popover-close{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);cursor:pointer}
+.profile-settings-form{display:grid;gap:11px;padding-top:14px}
+.profile-settings-form>label{display:grid;gap:5px;font:8px 'DM Mono',monospace;letter-spacing:.75px;color:var(--muted)}
+.profile-settings-form input{
+  width:100%;min-width:0;height:36px;padding:0 10px;
+  border:1px solid var(--line);border-radius:7px;outline:none;
+  background:var(--surface,var(--bg));color:var(--white);
+  font:11px 'Inter',sans-serif;letter-spacing:0;
+}
+.profile-settings-form input:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent)}
+.profile-settings-divider{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;padding-top:12px;border-top:1px solid var(--line)}
+.profile-settings-divider small,.profile-optional{font:8px 'Inter',sans-serif;letter-spacing:0;color:var(--muted)}
+.profile-optional{margin-left:4px}
+.profile-form-message{margin:0;font-size:10px;line-height:1.5}
+.profile-form-message.error{color:#e58b82}
+.profile-form-message.success{color:#8fbd72}
+.profile-save-button{
+  height:37px;margin-top:2px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  border-radius:7px;background:color-mix(in srgb,var(--accent) 17%,var(--panel));
+  color:var(--white);font:600 10px 'Inter',sans-serif;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease;
+}
+.profile-save-button:hover{background:color-mix(in srgb,var(--accent) 25%,var(--panel));border-color:var(--accent)}
+.profile-save-button:disabled{opacity:.6;cursor:wait}
+.profile-signout{display:flex;align-items:center;gap:8px;width:100%;margin-top:11px;padding:10px 1px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--muted);font:10px 'Inter',sans-serif;cursor:pointer}
+.profile-signout:hover{color:var(--white)}
+@media(max-width:560px){
+  .profile-popover{right:-45px;width:min(330px,calc(100vw - 26px));padding:15px}
+}
+@media(prefers-reduced-motion:reduce){.profile-popover{animation:none}}
