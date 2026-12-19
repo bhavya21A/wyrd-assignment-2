@@ -2708,3 +2708,94 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .ds-screen-contract li{padding-left:4px}
 .ds-screen-contract li b{color:var(--text-primary,#F0F0E9)}
 @media(max-width:560px){.ds-screen-contract{padding:17px 16px}.ds-screen-contract ul{padding-left:17px}}
+
+
+/* Clarity pass: keep working surfaces solid, with glass reserved for atmosphere. */
+.app-shell .metric-card,
+.app-shell .role-focus-metric,
+.app-shell .overview-panel,
+.app-shell .panel,
+.app-shell .project-library,
+.app-shell .client-card,
+.app-shell .candidate-card,
+.app-shell .opportunity-card,
+.app-shell .invoice-card,
+.app-shell .task-card,
+.app-shell .project-card,
+.app-shell .os-work-row,
+.app-shell .os-attention-row,
+.app-shell .os-activity-row,
+.app-shell .waiting-summary>div,
+.app-shell .latest-client-message{
+  background:#191b16!important;
+  background-image:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:0 7px 20px #00000018!important;
+  border-color:#34372e!important;
+}
+.app-shell[data-theme="light"] .metric-card,
+.app-shell[data-theme="light"] .role-focus-metric,
+.app-shell[data-theme="light"] .overview-panel,
+.app-shell[data-theme="light"] .panel,
+.app-shell[data-theme="light"] .project-library,
+.app-shell[data-theme="light"] .client-card,
+.app-shell[data-theme="light"] .candidate-card,
+.app-shell[data-theme="light"] .opportunity-card,
+.app-shell[data-theme="light"] .invoice-card,
+.app-shell[data-theme="light"] .task-card,
+.app-shell[data-theme="light"] .project-card,
+.app-shell[data-theme="light"] .os-work-row,
+.app-shell[data-theme="light"] .os-attention-row,
+.app-shell[data-theme="light"] .os-activity-row,
+.app-shell[data-theme="light"] .waiting-summary>div,
+.app-shell[data-theme="light"] .latest-client-message{
+  background:#f4f5ed!important;
+  background-image:none!important;
+  border-color:#cbd2c0!important;
+  box-shadow:0 6px 18px #53634312!important;
+}
+/* Status controls and filters should read as controls, not translucent decoration. */
+.app-shell .filter-row button,
+.app-shell .filter-row select,
+.app-shell .filter-row input,
+.app-shell .project-table select,
+.app-shell .task-row select,
+.app-shell .brief-task select,
+.app-shell .project-row select,
+.app-shell .status-filter,
+.app-shell .status-select,
+.app-shell select,
+.app-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app-shell textarea{
+  background-color:#20231c!important;
+  background-image:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  border-color:#454a3c!important;
+  color:#e9ecdf!important;
+}
+.app-shell[data-theme="light"] .filter-row button,
+.app-shell[data-theme="light"] .filter-row select,
+.app-shell[data-theme="light"] .filter-row input,
+.app-shell[data-theme="light"] .project-table select,
+.app-shell[data-theme="light"] .task-row select,
+.app-shell[data-theme="light"] .brief-task select,
+.app-shell[data-theme="light"] .project-row select,
+.app-shell[data-theme="light"] .status-filter,
+.app-shell[data-theme="light"] .status-select,
+.app-shell[data-theme="light"] select,
+.app-shell[data-theme="light"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.app-shell[data-theme="light"] textarea{
+  background-color:#fff!important;
+  border-color:#cbd2c0!important;
+  color:#272b23!important;
+}
+.app-shell .filter-row button.active{background:color-mix(in srgb,var(--accent) 20%,#20231c)!important}
+.app-shell[data-theme="light"] .filter-row button.active{background:color-mix(in srgb,var(--accent) 18%,#fff)!important}
+/* The department sprite needs breathing room around the lower-row marks. */
+.app-shell[data-app="home"] .department-logo-image{background-size:184% 184%!important;filter:drop-shadow(0 4px 5px #0002)!important}
+.app-shell[data-app="home"] .os-app-card .department-logo-image{isolation:isolate}
+@media(prefers-reduced-motion:reduce){
+  .app-shell .dashboard-vanta canvas,.login-atmosphere canvas{animation:none!important}
+}
