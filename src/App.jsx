@@ -284,6 +284,42 @@ function DesignSystem() {
       <div className="component-example"><small>08 / ALERT</small><div className="ds-alert"><CircleAlert size={17}/><div><b>Approval needed</b><span>Confirm the latest client feedback before delivery.</span></div></div><p className="brief-note">Alerts use an icon, clear heading and concise next-step context.</p></div>
     </div></section>
     <section className="design-section"><SectionTitle eyebrow="10 / RESPONSIVE & INTERACTION" title="The system adapts, not just shrinks"/><div className="role-theme-grid"><div className="role-theme"><span className="eyebrow">DESKTOP</span><h3>Full workspace shell</h3><p>Sidebar, topbar and multi-column dashboards. Main content is capped at 1500px.</p></div><div className="role-theme"><span className="eyebrow">TABLET</span><h3>Reflowed panels</h3><p>At 800px, multi-column brief and component layouts collapse to simpler stacks.</p></div><div className="role-theme"><span className="eyebrow">MOBILE</span><h3>Navigation becomes a drawer</h3><p>At 760px, the sidebar becomes an off-canvas menu, search compacts and content padding tightens.</p></div><div className="role-theme"><span className="eyebrow">SMALL MOBILE</span><h3>Single-column content</h3><p>At 560px and below, landing and workspace layouts simplify further; narrow tables remain horizontally scrollable.</p></div></div><p className="brief-note">Controls provide hover, focus, selected and disabled feedback where relevant. Role access is enforced by API permissions, not by hiding navigation alone.</p></section>
+    <ComponentPlayground/>
   </div>;
+}
+
+function ComponentPlayground() {
+  const [component,setComponent]=useState('button');
+  const [accent,setAccent]=useState('#C8F169');
+  const [radius,setRadius]=useState(7);
+  const [density,setDensity]=useState('comfortable');
+  const [label,setLabel]=useState('Move work forward');
+  const [variant,setVariant]=useState('primary');
+  const padding=density==='compact'?'9px 13px':'13px 18px';
+  const previewStyle={'--play-accent':accent,'--play-radius':radius+'px','--play-padding':padding};
+  return <section className="design-section playground-section">
+    <div className="playground-heading"><div><span className="eyebrow">11 / COMPONENT WORKSHOP</span><h2>Try a variation. Keep the system safe.</h2><p>Experiment with a few shared component properties. These changes are preview-only and do not alter the live workspace.</p></div><span className="playground-local">LOCAL PREVIEW</span></div>
+    <div className="playground-layout">
+      <div className="playground-controls">
+        <label><span>COMPONENT</span><select value={component} onChange={e=>setComponent(e.target.value)}><option value="button">Button</option><option value="status">Status tag</option><option value="metric">Metric card</option></select></label>
+        <label><span>ACCENT COLOUR</span><select value={accent} onChange={e=>setAccent(e.target.value)}><option value="#C8F169">Acid pistachio</option><option value="#E9A4A0">Dusty rose</option><option value="#E6C66A">Saffron</option><option value="#B9A5D6">Muted lilac</option><option value="#E58B62">Terracotta</option><option value="#A7D8D0">Sea glass</option></select></label>
+        <label><span>LABEL</span><input value={label} maxLength={34} onChange={e=>setLabel(e.target.value)} /></label>
+        <label><span>SHAPE <b>{radius}px</b></span><input type="range" min="0" max="18" value={radius} onChange={e=>setRadius(Number(e.target.value))}/></label>
+        <label><span>DENSITY</span><select value={density} onChange={e=>setDensity(e.target.value)}><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label>
+        {component==='button'&&<label><span>BUTTON STYLE</span><select value={variant} onChange={e=>setVariant(e.target.value)}><option value="primary">Primary</option><option value="secondary">Secondary</option></select></label>}
+        <button className="outline-btn playground-reset" onClick={()=>{setComponent('button');setAccent('#C8F169');setRadius(7);setDensity('comfortable');setLabel('Move work forward');setVariant('primary');}}>Reset experiment ↺</button>
+      </div>
+      <div className="playground-stage" style={previewStyle}>
+        <div className="playground-stage-top"><span>LIVE COMPONENT PREVIEW</span><span>DESKTOP / 100%</span></div>
+        <div className="playground-canvas">
+          {component==='button'&&<button className={'playground-button '+variant} type="button"><span>{label||'Button label'}</span><ArrowRight size={15}/></button>}
+          {component==='status'&&<span className="playground-status"><i/>{label||'Status label'}</span>}
+          {component==='metric'&&<div className="playground-metric"><span className="playground-metric-icon"><Activity size={17}/></span><small>STUDIO METRIC / 01</small><strong>08</strong><b>{label||'Metric label'}</b><span>Across the workspace</span></div>}
+        </div>
+        <div className="playground-stage-foot"><span>ACCENT <b>{accent.toUpperCase()}</b></span><span>RADIUS <b>{radius}px</b></span><span>SPACING <b>{density}</b></span></div>
+      </div>
+    </div>
+    <p className="brief-note">Workflow: experiment here → agree on the variation → update the shared React component and its documented token → verify every page that uses it. This first version is a visual sandbox, not a code editor or one-click publish system.</p>
+  </section>;
 }
 export default App;
