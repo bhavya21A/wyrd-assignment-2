@@ -98,7 +98,7 @@ function App() {
   const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
   const dashboardFogRef=useRef(null);
   const [theme,setTheme]=useState(()=>localStorage.getItem('wyrd-theme')||'dark');
-  useEffect(()=>{if(!user||!dashboardFogRef.current)return;let effect;try{effect=FOG({el:dashboardFogRef.current,THREE,mouseControls:false,touchControls:false,gyroControls:false,highlightColor:0xC8F169,midtoneColor:0x9B85E5,lowlightColor:0x79C99A,baseColor:0x11120F,blurFactor:0.48,speed:0.2,zoom:1.08,scale:1.15,scaleMobile:1.05});}catch(e){console.warn(e);}return()=>effect&&effect.destroy();},[user,theme]);
+  useEffect(()=>{if(!user||!dashboardFogRef.current)return;let effect;try{effect=FOG({el:dashboardFogRef.current,THREE,mouseControls:false,touchControls:false,gyroControls:false,highlightColor:theme==='dark'?0xE9A0A8:0xF1C8C2,midtoneColor:theme==='dark'?0xEBC9A7:0xF3DFC8,lowlightColor:theme==='dark'?0xD98B72:0xE9B99D,baseColor:theme==='dark'?0x11120F:0xF5F2EA,blurFactor:0.55,speed:0.2,zoom:1.08,scale:1.15,scaleMobile:1.05});}catch(e){console.warn(e);}return()=>effect&&effect.destroy();},[user,theme]);
   function toggleTheme(){setTheme(current=>{const next=current==='dark'?'light':'dark';localStorage.setItem('wyrd-theme',next);return next;});}
   const role=user?.role || 'creative-editor';
   const allowed=dashboard?.role?.departments || (role==='creative-editor'?['Projects','Clients']:departments.map(d=>d.name));
