@@ -51,9 +51,9 @@ function AppWorkspaceHeader({department,onHome,onCall}) {
     <div className="app-workspace-topline">
       <div className="app-workspace-identity">
         <span className="app-workspace-icon"><Icon size={21}/></span>
-        <div><span className="eyebrow">WYRD APPLICATION / {department.mark}</span><h2>{department.name}</h2></div>
+        <div><h2>{department.name}</h2></div>
       </div>
-      <button type="button" className="app-return-home" onClick={onHome}><ArrowDownRight size={15}/> Back to Wyrd</button>
+      <button type="button" className="app-return-home" onClick={onHome}><ArrowDownRight size={15}/> Wyrd</button>
     </div>
     <nav className="app-internal-nav" aria-label={department.name+' workspace navigation'}>
       {nav.map(([label,target])=><button type="button" key={target} className={active===label?'active':''} onClick={()=>go(label,target)}>{label}</button>)}
@@ -62,7 +62,7 @@ function AppWorkspaceHeader({department,onHome,onCall}) {
 }
 function AppLaunchScreen({department}) {
  const Icon=department.icon;
- return <div className={'app-launch-screen launch-'+department.name.toLowerCase()} style={{'--launch-accent':department.color}} role="status" aria-label={'Opening '+department.name}><div className="launch-orbit launch-orbit-one"/><div className="launch-orbit launch-orbit-two"/><div className="launch-app-mark"><Icon size={34}/></div><div className="launch-wordmark">{department.name}</div><div className="launch-progress"><i/></div></div>;
+ return <div className={'app-launch-screen launch-'+department.name.toLowerCase()} style={{'--launch-accent':department.color}} role="status" aria-label={'Opening '+department.name}><div className="launch-scene"><div className="launch-scene-backdrop"/><div className="launch-shape launch-shape-a"/><div className="launch-shape launch-shape-b"/><div className="launch-scene-object"><Icon size={42}/></div></div><div className="launch-progress"><i/></div></div>;
 }
 function App() {
   const [token,setToken]=useState(localStorage.getItem('wyrd-token')||'');
@@ -170,7 +170,7 @@ function App() {
   if(loading) return <div className="loading-screen"><div className="loader-mark">w.</div><div className="loader-track"><span/></div><span className="mono muted">INITIALISING WORKSPACE</span></div>;
   if(publicDesignSystem) return <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/>;
   if(!token||!user) return <Login onLogin={signIn} error={error} onOpenDesignSystem={()=>setPublicDesignSystem(true)}/>;
-  return <div className="app-shell" data-theme={theme} style={{'--accent':accent}}>
+  return <div className="app-shell" data-theme={theme} data-app={activeDepartment?.name.toLowerCase()||'home'} style={{'--accent':accent,'--app-accent':accent}}>
     <aside className={'sidebar '+(mobileNav?'mobile-open ':'')+(sidebarCollapsed?'sidebar-collapsed':'')}>
       <div className="brand"><div className="brand-symbol">w.</div><div><strong>wyrd<span>®</span></strong></div><button className="icon-btn collapse" onClick={()=>setSidebarCollapsed(v=>!v)} aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'}><PanelLeftClose size={17}/></button></div>
       <div className="workspace-switch"><div className="workspace-avatar">W</div><div><b>Wyrd Studio</b></div><ChevronDown size={15}/></div>
