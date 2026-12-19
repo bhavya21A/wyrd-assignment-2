@@ -273,11 +273,23 @@ function Login({onLogin,error,onOpenDesignSystem}) {
     </main>
     <div className="landing-motion-strip" aria-label="Wyrd connects people, projects, clients and creative operations">
       <div className="landing-marquee" aria-hidden="true">
-        <div className="landing-marquee-track"><div className="landing-marquee-group"><span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i></div><div className="landing-marquee-group"><span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i></div></div>
+        <div className="landing-marquee-track">
+          {[0,1,2].map(copy=><div className="landing-marquee-group" key={copy}><span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>FINANCE</span><i>✳</i><span>HIRING</span><i>✳</i><span>SALES</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i></div>)}
+        </div>
       </div>
     </div>
+    <section className="landing-world" aria-label="Inside the Wyrd operating system">
+      <div className="landing-world-heading"><span className="eyebrow">ONE STUDIO / MANY MOVING PARTS</span><h2>Good work happens<br/><em>between the disciplines.</em></h2><p>Wyrd brings the moving parts of a creative studio into one connected operating system.</p></div>
+      <div className="landing-world-grid">
+        <article className="landing-world-feature landing-world-feature--wide"><span className="landing-feature-index">01 / WORKFLOW</span><div className="landing-feature-visual landing-feature-flow"><i/><i/><i/><i/><i/></div><h3>From brief to delivery.</h3><p>Keep projects, deliverables, owners and approvals moving in the same direction.</p><span className="landing-feature-foot">PROJECTS <b>↗</b></span></article>
+        <article className="landing-world-feature"><span className="landing-feature-index">02 / RELATIONSHIPS</span><div className="landing-feature-visual landing-feature-orbit"><i/><i/><i/><b>W</b></div><h3>Context travels with the client.</h3><p>Connect conversations, account health and active work without losing the thread.</p><span className="landing-feature-foot">CLIENTS <b>↗</b></span></article>
+        <article className="landing-world-feature"><span className="landing-feature-index">03 / OPERATIONS</span><div className="landing-feature-visual landing-feature-bars"><i/><i/><i/><i/><i/><i/></div><h3>See the whole picture.</h3><p>Bring finance, hiring and sales signals into the same studio view.</p><span className="landing-feature-foot">STUDIO SIGNALS <b>↗</b></span></article>
+      </div>
+      <div className="landing-world-bottom"><span>05 DEPARTMENTS</span><span>ROLE-BASED ACCESS</span><span>ONE CONNECTED WORKSPACE</span><span>BUILT TO KEEP MOVING ↗</span></div>
+    </section>
     <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span className="landing-footer-links"><button type="button" onClick={onOpenDesignSystem}>Design system <ArrowUpRight size={13}/></button><span>BUILT FOR WORK IN MOTION <b>↗</b></span></span></footer>
     {modalOpen&&<div className="login-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
+      <div className="login-atmosphere" aria-hidden="true"><i/><i/><i/><i/><span className="login-orbit login-orbit--one"/><span className="login-orbit login-orbit--two"/></div>
       <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
         <button className="login-close icon-btn" onClick={()=>setModalOpen(false)} aria-label="Close login"><X size={18}/></button>
         <div className="login-modal-mark">w.</div>
