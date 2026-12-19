@@ -4026,3 +4026,6 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   .profile-popover{right:-45px;width:min(330px,calc(100vw - 26px));padding:15px}
 }
 @media(prefers-reduced-motion:reduce){.profile-popover{animation:none}}
+
+/* Keep the account popover above the workspace content while it is open. */
+.app-shell .topbar{z-index:10!important}
