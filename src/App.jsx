@@ -77,6 +77,7 @@ function App() {
   const [page,setPage]=useState('Home');
   const [selectedClient,setSelectedClient]=useState(null);
   const [loading,setLoading]=useState(true);
+  const [entryTransition,setEntryTransition]=useState(false);
   const [launchingApp,setLaunchingApp]=useState(null);
   const [error,setError]=useState('');
   const [search,setSearch]=useState('');
@@ -133,6 +134,7 @@ function App() {
     try {
       const data=await request('/auth/login','',{method:'POST',body:JSON.stringify({username,password})});
       const workspace=await request('/dashboard',data.token);
+      setEntryTransition(true);
       localStorage.setItem('wyrd-token',data.token);setToken(data.token);setUser(workspace.user);setDashboard(workspace);setPage('Home');setSelectedClient(null);
     } catch(e){setError(e.message);throw e;}
     finally{setLoading(false);}
@@ -180,7 +182,7 @@ function App() {
   function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);setPage('Home');setError('');}
   const nav=[{label:'WYRD',items:[['Home',LayoutDashboard],...(role==='talent-manager'?[]:[['Before the client call',MessageCircle]])]}];
   const visibleNav=nav;
-  if(loading) return <div className="loading-screen"><div className="loader-mark">w.</div><div className="loader-track"><span/></div><span className="mono muted">INITIALISING WORKSPACE</span></div>;
+  if(loading) return <div className="loading-screen loading-screen--boot" aria-label="Opening Wyrd"><div className="loader-atmosphere"/><div className="loader-mark">W</div><div className="loader-track"><span/></div></div>;
   if(publicDesignSystem) return <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/>;
   if(!token||!user) return <Login onLogin={signIn} error={error} onOpenDesignSystem={()=>setPublicDesignSystem(true)}/>;
   return <div className="app-shell" data-theme={theme} data-app={activeDepartment?.name.toLowerCase()||'home'} style={{'--accent':accent,'--app-accent':accent}}>
@@ -210,7 +212,28 @@ function App() {
     {launchingApp&&<AppLaunchScreen department={launchingApp}/>}
     {helpOpen&&<HelpSupport user={user} roleLabel={dashboard?.role?.label} onClose={()=>setHelpOpen(false)} onCopy={()=>setToast('Support details copied')}/>}
     {toast&&<button className="toast" onClick={()=>setToast('')}><Check size={15}/>{toast}<X size={14}/></button>}
+    {entryTransition&&<EntryTransition onComplete={()=>setEntryTransition(false)}/>}
   </div>;
+}
+function EntryTransition({onComplete}) {
+  const markRef=useRef(null);
+  const railRef=useRef(null);
+  useEffect(()=>{
+    const target=document.querySelector('.sidebar .brand-symbol');
+    if(target){
+      const rect=target.getBoundingClientRect();
+      const dx=rect.left+rect.width/2-window.innerWidth/2;
+      const dy=rect.top+rect.height/2-window.innerHeight/2;
+      const scale=Math.max(.24,Math.min(.48,rect.width/88));
+      markRef.current?.style.setProperty('--dock-x',dx+'px');
+      markRef.current?.style.setProperty('--dock-y',dy+'px');
+      markRef.current?.style.setProperty('--dock-scale',String(scale));
+      railRef.current?.style.setProperty('--rail-x',(rect.left+rect.width/2)+'px');
+    }
+    const timer=window.setTimeout(onComplete,1900);
+    return()=>window.clearTimeout(timer);
+  },[onComplete]);
+  return <div className="entry-transition" aria-hidden="true"><div className="entry-atmosphere"/><div className="entry-w" ref={markRef}>W</div><div className="entry-track" ref={railRef}><i/></div></div>;
 }
 function Login({onLogin,error,onOpenDesignSystem}) {
   const [modalOpen,setModalOpen]=useState(false);
@@ -327,12 +350,10 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
     <section className="os-app-section">
       <div className="os-section-heading"><div><span className="eyebrow">YOUR APPLICATIONS</span><h2>Open a workspace.</h2></div><span className="os-app-count">{allowed.length} available</span></div>
       <div className="os-app-grid">
-        {allowed.map((app,index)=>{
-          const Icon=app.icon,summary=appSummary[app.name]||{value:0,unit:'records',detail:'Open workspace'};
-          return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)}>
-            <div className="os-app-card-top"><span className="os-app-logo"><Icon size={24}/></span><span className="os-app-name">{app.name}</span><span className="os-app-arrow"><ArrowUpRight size={18}/></span></div>
-            <div className="os-app-description">{({Projects:'Plan, track and deliver work.',Clients:'Keep relationships and briefs connected.',Finance:'Understand invoices and cash flow.',Hiring:'Manage candidates and team capacity.',Sales:'Move leads and opportunities forward.'})[app.name]}</div>
-            <div className="os-app-foot"><span><b>{summary.value}</b> {summary.unit}</span><small>{summary.detail}</small><span className="os-app-launch">Open workspace <ArrowUpRight size={13}/></span></div>
+        {allowed.map(app=>{
+          const Icon=app.icon;
+          return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)} aria-label={'Open '+app.name}>
+            <span className="os-app-logo"><Icon size={22}/></span><span className="os-app-name">{app.name}</span><span className="os-app-arrow"><ArrowUpRight size={15}/></span>
           </button>;
         })}
       </div>
