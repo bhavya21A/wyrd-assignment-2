@@ -155,6 +155,15 @@ function Login({onLogin,error,onOpenDesignSystem}) {
       </div>
       <div className="landing-side-note mono">A PLACE FOR<br/>WORK TO HAPPEN.</div>
     </main>
+    <div className="landing-motion-strip" aria-label="Wyrd connects people, projects, clients and creative operations">
+      <div className="landing-marquee" aria-hidden="true">
+        <div className="landing-marquee-track">
+          <span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i>
+          <span>PEOPLE</span><i>✳</i><span>PROJECTS</span><i>✳</i><span>CLIENTS</span><i>✳</i><span>CREATIVE OPERATIONS</span><i>✳</i><span>ONE STUDIO</span><i>✳</i>
+        </div>
+      </div>
+      <div className="landing-orbit-sticker" aria-hidden="true"><span>ALL THE<br/>MOVING<br/>PARTS</span><i>✳</i></div>
+    </div>
     <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span className="landing-footer-links"><button type="button" onClick={onOpenDesignSystem}>Design system <ArrowUpRight size={13}/></button><span>BUILT FOR WORK IN MOTION <b>↗</b></span></span></footer>
     {modalOpen&&<div className="login-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
       <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
