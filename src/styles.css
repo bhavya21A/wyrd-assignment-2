@@ -2648,3 +2648,6 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .app-shell[data-app="home"] .os-app-card:hover .department-logo-image{transform:translateY(-4px) scale(1.035)}
 .app-shell[data-theme="light"] .department-logo-image{filter:drop-shadow(0 6px 7px #46513a20)}
 @media(max-width:620px){.app-shell[data-app="home"] .department-logo-image{width:66px;height:66px;flex-basis:66px}}
+
+/* Fixed navigation must not be clipped by the application shell. */
+.app-shell{overflow:visible!important}
