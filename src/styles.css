@@ -3728,7 +3728,7 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 }
 
 
-/* Transparent welcome reveal: a soft pistachio haze clears to the landing page. */
+/* Glass welcome reveal: the green haze settles into a subtle translucent finish. */
 .site-intro{
   position:fixed;
   inset:0;
@@ -3739,17 +3739,16 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   isolation:isolate;
   background:transparent!important;
   pointer-events:none;
-  animation:site-intro-clear 2.65s ease-out both!important;
-  will-change:opacity;
+  animation:none!important;
 }
 .site-intro:before{
   content:"";
   position:absolute;
   inset:0;
-  background:rgba(190,226,112,.13);
+  background:rgba(190,226,112,.16);
   -webkit-backdrop-filter:blur(13px);
   backdrop-filter:blur(13px);
-  animation:site-green-glass-clear 2.65s cubic-bezier(.35,.02,.18,1) both;
+  animation:site-green-glass-settle 2.65s cubic-bezier(.35,.02,.18,1) both;
   pointer-events:none;
 }
 .site-intro:after{
@@ -3764,7 +3763,7 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   background:radial-gradient(circle,#c8f16962 0%,#c8f16932 30%,#c8f16912 58%,transparent 74%);
   filter:blur(30px);
   opacity:.95;
-  animation:site-intro-aura 2.65s ease-out both;
+  animation:site-aura-settle 2.65s ease-out both;
   pointer-events:none;
 }
 .site-intro-mark{
@@ -3788,22 +3787,17 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   0%,15%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:blur(0) drop-shadow(0 0 18px #c8f169bb)}
   100%{transform:translate3d(0,0,0) scale(23);opacity:0;filter:blur(11px) drop-shadow(0 0 48px #c8f169)}
 }
-@keyframes site-intro-aura{
-  0%,15%{opacity:.75;scale:.72}
-  65%{opacity:.9;scale:1.12}
-  100%{opacity:0;scale:1.8}
+@keyframes site-aura-settle{
+  0%,15%{opacity:.78;scale:.72}
+  65%{opacity:.65;scale:1.12}
+  100%{opacity:.2;scale:1.55}
 }
-@keyframes site-green-glass-clear{
+@keyframes site-green-glass-settle{
   0%,15%{opacity:1;background:rgba(190,226,112,.16);-webkit-backdrop-filter:blur(13px);backdrop-filter:blur(13px)}
-  65%{opacity:.72;background:rgba(190,226,112,.09);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-  100%{opacity:0;background:rgba(190,226,112,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
-}
-@keyframes site-intro-clear{
-  0%,94%{opacity:1}
-  100%{opacity:0;visibility:hidden}
+  65%{opacity:.65;background:rgba(190,226,112,.09);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  100%{opacity:.24;background:rgba(190,226,112,.045);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 }
 @media(prefers-reduced-motion:reduce){
-  .site-intro{animation-duration:.01ms!important;animation-delay:0ms!important}
   .site-intro-mark{animation-duration:.01ms!important;transform:scale(1);opacity:0!important}
-  .site-intro:before,.site-intro:after{animation:none!important;opacity:0!important}
+  .site-intro:before,.site-intro:after{animation:none!important;opacity:.2!important}
 }
