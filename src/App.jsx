@@ -247,7 +247,7 @@ function App() {
 }
 function EntryTransition({onComplete}) {
   useEffect(()=>{
-    const timer=window.setTimeout(onComplete,1650);
+    const timer=window.setTimeout(onComplete,760);
     return()=>window.clearTimeout(timer);
   },[onComplete]);
   return <div className="entry-transition" aria-hidden="true">
@@ -401,11 +401,28 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
       <div className="os-app-grid">
         {allowed.map(app=>{
           const kind=app.name.toLowerCase();
+          const summary=appSummary[app.name];
+          const descriptions={
+            Projects:'Plan projects, manage tasks and keep delivery moving.',
+            Clients:'Keep client relationships, conversations and approvals connected.',
+            Finance:'Track invoices, payments and the studio’s financial health.',
+            Hiring:'Manage candidates, interviews and team capacity.',
+            Sales:'Follow opportunities, proposals and the studio pipeline.'
+          };
           return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)} aria-label={'Open '+app.name}>
-            <span className={'os-app-logo os-app-logo--'+kind} aria-hidden="true">
-              {kind==='projects'?<span className="app-glyph-folder"><i/><i/><i/><b className="app-glyph-folder-front"/></span>:
-               <img className="department-logo-image" src={`/department-marks/${kind}.svg`} alt="" aria-hidden="true"/>}
-            </span><span className="os-app-name">{app.name}</span><span className="os-app-arrow"><ArrowUpRight size={15}/></span>
+            <span className="os-app-card-head">
+              <span className={'os-app-logo os-app-logo--'+kind} aria-hidden="true">
+                {kind==='projects'?<FolderKanban size={36} strokeWidth={1.65}/>:
+                 <img className="department-logo-image" src={`/department-marks/${kind}.svg`} alt="" aria-hidden="true"/>}
+              </span>
+              <span className="os-app-arrow"><ArrowUpRight size={16}/></span>
+            </span>
+            <span className="os-app-name">{app.name}</span>
+            <span className="os-app-description">{descriptions[app.name]}</span>
+            <span className="os-app-foot">
+              <span><b>{summary?.value??0}</b> {summary?.unit||'items'}</span>
+              <small>{summary?.detail||'Open workspace'}</small>
+            </span>
           </button>;
         })}
       </div>
