@@ -6,7 +6,7 @@ import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { all, one, insert, update, seedDatabase, verifyPassword } from './db.js';
+import { all, one, insert, update, seedDatabase, verifyPassword, makePasswordHash } from './db.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -36,9 +36,9 @@ async function auth(req,res,next) {
   if (!token) return res.status(401).json({ error:'Authentication required' });
   try {
     const payload = jwt.verify(token, SECRET);
-    const user = await one('users', { id: `eq.${payload.sub}` }, 'id,name,role,initials,email');
+    const user = await one('users', { id: `eq.${payload.sub}` }, 'id,name,role,initials,email,username');
     if (!user) return res.status(401).json({ error:'Account no longer exists. Sign in again.' });
-    req.user = { sub:user.id, name:user.name, role:user.role, initials:user.initials, email:user.email };
+    req.user = { sub:user.id, name:user.name, role:user.role, initials:user.initials, email:user.email, username:user.username };
     next();
   } catch { return res.status(401).json({ error:'Session expired. Sign in again.' }); }
 }
@@ -57,14 +57,55 @@ app.post('/api/auth/login', async (req,res) => {
     if (!account || !verifyPassword(password,account.password_hash)) {
       return res.status(401).json({ error:'Those credentials do not match. Try again.' });
     }
-    const user = {id:account.id,name:account.name,role:account.role,initials:account.initials,email:account.email};
+    const user = {id:account.id,name:account.name,role:account.role,initials:account.initials,email:account.email,username:account.username};
     const token = jwt.sign({ sub:user.id }, SECRET, { expiresIn:'8h' });
     res.json({ token, user, permissions:roles[user.role] });
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to sign in right now.'}); }
 });
 app.get('/api/auth/me', auth, (req,res) => {
-  const user = {id:req.user.sub,name:req.user.name,role:req.user.role,initials:req.user.initials,email:req.user.email};
+  const user = {id:req.user.sub,name:req.user.name,role:req.user.role,initials:req.user.initials,email:req.user.email,username:req.user.username};
   res.json({ user, permissions:roles[req.user.role] });
+});
+
+app.patch('/api/auth/profile', auth, async (req,res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    const username = String(req.body?.username || '').trim().toLowerCase();
+    const currentPassword = req.body?.currentPassword;
+    const newPassword = req.body?.newPassword;
+
+    if (typeof currentPassword !== 'string' || !currentPassword) {
+      return res.status(400).json({ error:'Enter your current password to confirm account changes.' });
+    }
+    if (name.length < 2 || name.length > 80) {
+      return res.status(400).json({ error:'Your display name must be between 2 and 80 characters.' });
+    }
+    if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
+      return res.status(400).json({ error:'Username must be 3–32 characters and use letters, numbers, dots, underscores or hyphens.' });
+    }
+    if (newPassword !== undefined && newPassword !== '' && (typeof newPassword !== 'string' || newPassword.length < 10 || newPassword.length > 200)) {
+      return res.status(400).json({ error:'A new password must be at least 10 characters.' });
+    }
+
+    const account = await one('users', { id:`eq.${req.user.sub}` });
+    if (!account || !verifyPassword(currentPassword, account.password_hash)) {
+      return res.status(401).json({ error:'Your current password is incorrect.' });
+    }
+
+    const duplicate = await one('users', { username:`eq.${username}`, id:`neq.${req.user.sub}` }, 'id');
+    if (duplicate) return res.status(409).json({ error:'That username is already in use.' });
+
+    const initials = name.split(/\s+/).map(part=>part[0]).slice(0,2).join('').toUpperCase();
+    const changes = { name, username, initials };
+    if (newPassword) changes.password_hash = makePasswordHash(newPassword);
+    await update('users', { id:`eq.${req.user.sub}` }, changes);
+
+    const saved = await one('users', { id:`eq.${req.user.sub}` }, 'id,name,username,role,initials,email');
+    res.json({ user:saved, message:'Account settings updated.' });
+  } catch(error) {
+    console.error('Account profile update failed:', error);
+    res.status(500).json({ error:'Unable to update account settings right now.' });
+  }
 });
 
 app.get('/api/dashboard', auth, async (req,res) => {
