@@ -2613,7 +2613,7 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .app-shell .main-area{position:relative!important;isolation:isolate!important;overflow:visible!important}
 .app-shell .dashboard-vanta{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:1}
 .app-shell[data-theme="light"] .dashboard-vanta{opacity:1}
-.app-shell .dashboard-vanta canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block!important}
+.app-shell .dashboard-vanta canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block!important;filter:saturate(1.35) contrast(1.12)!important;opacity:1!important}
 .app-shell .main-area:before,.app-shell .main-area:after{display:none!important}
 .app-shell .topbar,.app-shell .content,.app-shell .app-footer{position:relative;z-index:2}
 .login-atmosphere{position:absolute;inset:0;overflow:hidden;isolation:isolate}
