@@ -272,9 +272,11 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
     Clients:{value:data.clients?.length||0,unit:'client accounts',detail:(data.clients||[]).filter(c=>['At risk','Needs attention'].includes(c.health)).length+' need attention'},
     Finance:{value:data.invoices?.length||0,unit:'invoices',detail:(data.invoices||[]).filter(i=>['Overdue','Pending'].includes(i.status)).length+' need follow-up'},
     Hiring:{value:data.candidates?.length||0,unit:'candidates',detail:taskCount('Hiring')+' open hiring tasks'},
-    Sales:{value:taskCount('Sales'),unit:'open sales actions',detail:'Follow-ups and account activity'}
+    Sales:{value:data.opportunities?.filter(o=>!['Won','Lost'].includes(o.stage)).length||0,unit:'open opportunities',detail:'Pipeline and account follow-ups'}
   };
   const totalAttention=attention.length+(role==='operations-manager'?(data.stats?.overdueInvoices||0):0);
+  const waitingClient=tasks.filter(t=>t.status==='Waiting on client').length;
+  const waitingUs=tasks.filter(t=>['Blocked','Needs review'].includes(t.status)||t.priority==='Urgent').length;
   const intro={
     'creative-editor':'Your projects and client work, together.',
     'developer':'Build work and project decisions in one place.',
@@ -290,9 +292,11 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
     'talent-manager':{title:'Talent pipeline queue',description:'Candidate screening, interviews, freelancer availability and onboarding assigned to you.'}
   };
   const myQueue=roleQueue[role]||{title:'My work',description:'Tasks assigned to you across your applications.'};
+  const hour=new Date().getHours();
+  const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   return <div className="page-stack os-overview">
     <div className="os-welcome">
-      <div><span className="eyebrow">WYRD WORKSPACE</span><h1>Good morning, {user.name.split(' ')[0]}<span className="heading-period">.</span></h1><p>{intro[role]||'Your work, connected across Wyrd.'}</p></div>
+      <div><span className="eyebrow">WYRD WORKSPACE</span><h1>{greeting}, {user.name.split(' ')[0]}<span className="heading-period">.</span></h1><p>{intro[role]||'Your work, connected across Wyrd.'}</p></div>
       <div className="os-date"><span>{new Intl.DateTimeFormat('en-US',{weekday:'long'}).format(new Date())}</span><b>{new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric'}).format(new Date())}</b></div>
     </div>
 
@@ -302,12 +306,13 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
         <div><b>{allowed.length}</b><span>Applications</span></div>
         <div><b>{data.projects?.filter(p=>p.status!=='Completed').length||0}</b><span>Active projects</span></div>
         <div><b>{totalAttention}</b><span>Need attention</span></div>
-        <div><b>{recent.length}</b><span>Recent updates</span></div>
+        <div><b>{waitingClient}</b><span>Waiting on client</span></div>
+        <div><b>{waitingUs}</b><span>With our team</span></div>
       </div>
     </section>
 
     <section className="os-app-section">
-      <div className="os-section-heading"><div><span className="eyebrow">YOUR APPLICATIONS</span><h2>Pick up where work happens.</h2></div><span className="os-app-count">{allowed.length} available</span></div>
+      <div className="os-section-heading"><div><span className="eyebrow">YOUR APPLICATIONS</span><h2>Open a workspace.</h2></div><span className="os-app-count">{allowed.length} available</span></div>
       <div className="os-app-grid">
         {allowed.map((app,index)=>{
           const Icon=app.icon,summary=appSummary[app.name]||{value:0,unit:'records',detail:'Open workspace'};
