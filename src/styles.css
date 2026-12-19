@@ -3568,3 +3568,51 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
   .app-shell[data-app="Projects"] .project-folder-progress,
   .app-shell[data-app="Projects"] .project-folder-foot{margin-left:3px!important;width:calc(100% - 3px)!important}
 }
+
+
+/* Projects app — correct lowercase app key; inset the folder grid so
+   every folder tile has visible room on both outer edges. */
+.app-shell[data-app="projects"] .project-library{
+  box-sizing:border-box!important;
+  padding:0 14px 14px!important;
+  overflow:visible!important;
+}
+.app-shell[data-app="projects"] .project-folder-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding:12px 14px 16px!important;
+  gap:18px!important;
+}
+.app-shell[data-app="projects"] .project-folder{
+  width:100%!important;
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  padding:18px 18px 16px!important;
+}
+.app-shell[data-app="projects"] .project-folder-name,
+.app-shell[data-app="projects"] .project-folder > small,
+.app-shell[data-app="projects"] .project-folder-progress,
+.app-shell[data-app="projects"] .project-folder-foot{
+  margin-left:5px!important;
+  width:calc(100% - 5px)!important;
+  box-sizing:border-box!important;
+}
+.app-shell[data-app="projects"] .project-folder-name{margin-top:4px!important}
+@media(max-width:760px){
+  .app-shell[data-app="projects"] .project-library{padding:0 8px 12px!important}
+  .app-shell[data-app="projects"] .project-folder-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    padding:10px 10px 14px!important;
+    gap:16px 12px!important;
+  }
+  .app-shell[data-app="projects"] .project-folder{padding:15px 14px 14px!important}
+  .app-shell[data-app="projects"] .project-folder-name,
+  .app-shell[data-app="projects"] .project-folder > small,
+  .app-shell[data-app="projects"] .project-folder-progress,
+  .app-shell[data-app="projects"] .project-folder-foot{
+    margin-left:4px!important;width:calc(100% - 4px)!important;
+  }
+}
