@@ -412,8 +412,7 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
           return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)} aria-label={'Open '+app.name}>
             <span className="os-app-card-head">
               <span className={'os-app-logo os-app-logo--'+kind} aria-hidden="true">
-                {kind==='projects'?<FolderKanban size={36} strokeWidth={1.65}/>:
-                 <img className="department-logo-image" src={`/department-marks/${kind}.svg`} alt="" aria-hidden="true"/>}
+                <img className="department-logo-image" src={`/department-marks/${kind}.svg`} alt="" aria-hidden="true"/>
               </span>
               <span className="os-app-arrow"><ArrowUpRight size={16}/></span>
             </span>
