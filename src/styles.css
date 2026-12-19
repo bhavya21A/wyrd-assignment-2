@@ -3868,3 +3868,21 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 @media(prefers-reduced-motion:reduce){
   .app-shell .main-area:before,.app-shell .main-area:after{animation:none!important}
 }
+
+
+/* Login dialog: soften the atmosphere behind it and round the outer corners. */
+.login-overlay{
+  background:rgba(17,18,15,.22)!important;
+  -webkit-backdrop-filter:blur(4px)!important;
+  backdrop-filter:blur(4px)!important;
+}
+.login-modal{
+  border-radius:18px!important;
+  overflow:hidden;
+}
+.login-modal:before{
+  border-radius:inherit!important;
+}
+@media(max-width:560px){
+  .login-modal{border-radius:17px!important}
+}
