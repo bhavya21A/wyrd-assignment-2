@@ -330,8 +330,7 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
         {allowed.map((app,index)=>{
           const Icon=app.icon,summary=appSummary[app.name]||{value:0,unit:'records',detail:'Open workspace'};
           return <button className="os-app-card" key={app.name} style={{'--app-color':app.color}} onClick={()=>onNavigate(app.name)}>
-            <div className="os-app-card-top"><span className="os-app-logo"><Icon size={24}/></span><span className="os-app-index">{app.mark}</span><span className="os-app-arrow"><ArrowUpRight size={18}/></span></div>
-            <div className="os-app-name">{app.name}</div>
+            <div className="os-app-card-top"><span className="os-app-logo"><Icon size={24}/></span><span className="os-app-name">{app.name}</span><span className="os-app-arrow"><ArrowUpRight size={18}/></span></div>
             <div className="os-app-description">{({Projects:'Plan, track and deliver work.',Clients:'Keep relationships and briefs connected.',Finance:'Understand invoices and cash flow.',Hiring:'Manage candidates and team capacity.',Sales:'Move leads and opportunities forward.'})[app.name]}</div>
             <div className="os-app-foot"><span><b>{summary.value}</b> {summary.unit}</span><small>{summary.detail}</small><span className="os-app-launch">Open workspace <ArrowUpRight size={13}/></span></div>
           </button>;
