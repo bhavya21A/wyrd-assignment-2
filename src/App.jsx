@@ -74,10 +74,15 @@ function App() {
     catch(e){setToast(e.message);}
   }
   async function addNote() {
-    if(!note.trim()||!selectedClient)return;
+    const clientId=selectedClient?.client?.id;
+    if(!note.trim()||!clientId)return;
     setSaving(true);
-    try {await request('/clients/'+selectedClient.id+'/notes',token,{method:'POST',body:JSON.stringify({note})});setNote('');await openClient(selectedClient.id);setToast('Note saved to client activity');}
-    catch(e){setToast(e.message);}
+    try {
+      await request('/clients/'+clientId+'/notes',token,{method:'POST',body:JSON.stringify({note})});
+      setNote('');
+      await openClient(clientId);
+      setToast('Note saved to client activity');
+    } catch(e){setToast(e.message);}
     finally{setSaving(false);}
   }
   async function openClient(id) {
