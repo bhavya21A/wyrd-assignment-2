@@ -99,7 +99,7 @@ function App() {
   const dashboardFogRef=useRef(null);
   const [theme,setTheme]=useState(()=>localStorage.getItem('wyrd-theme')||'dark');
   const activeDepartment=departments.find(d=>d.name===page);
-  const fogAccent=activeDepartment?.color || '#9CBFB2';
+  const fogAccent=activeDepartment?.name==='Clients'?'#F7C4D1':activeDepartment?.name==='Hiring'?'#EBCB78':activeDepartment?.color || '#9CBFB2';
   const shadeFogColor=(hex,amount)=>{const value=parseInt(hex.replace('#',''),16);const r=Math.round(((value>>16)&255)*(1-amount));const g=Math.round(((value>>8)&255)*(1-amount));const b=Math.round((value&255)*(1-amount));return (r<<16)|(g<<8)|b;};
   useEffect(()=>{if(!user||!dashboardFogRef.current)return;let effect;const accentValue=parseInt(fogAccent.replace('#',''),16);try{effect=FOG({el:dashboardFogRef.current,THREE,mouseControls:false,touchControls:false,gyroControls:false,highlightColor:accentValue,midtoneColor:shadeFogColor(fogAccent,theme==='dark'?0.28:0.16),lowlightColor:shadeFogColor(fogAccent,theme==='dark'?0.55:0.34),baseColor:theme==='dark'?0x11120F:0xF0EEE6,blurFactor:0.34,speed:0.24,zoom:1.12,scale:1.2,scaleMobile:1.12});}catch(e){console.warn(e);}return()=>effect&&effect.destroy();},[user,theme,fogAccent]);
   function toggleTheme(){setTheme(current=>{const next=current==='dark'?'light':'dark';localStorage.setItem('wyrd-theme',next);return next;});}
