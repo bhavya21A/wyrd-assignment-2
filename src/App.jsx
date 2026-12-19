@@ -120,8 +120,8 @@ function App() {
     catch(e){setToast(e.message);}
   }
   function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);setPage('Home');setError('');}
-  const nav=[{label:'WORKSPACE',items:[['Home',LayoutDashboard],['Projects',FolderKanban],['Clients',Users]]},{label:'BUSINESS',items:[['Finance',Wallet],['Hiring',UserRoundSearch],['Sales',ArrowUpRight]]},{label:'SYSTEM',items:[['Before the client call',MessageCircle]]}];
-  const visibleNav=nav.map(group=>({...group,items:group.items.filter(([name])=>name==='Home'||(name==='Before the client call'?allowed.includes('Projects'):allowed.includes(name)))})).filter(g=>g.items.length);
+  const nav=[{label:'WYRD',items:[['Home',LayoutDashboard],['Before the client call',MessageCircle]]}];
+  const visibleNav=nav;
   if(loading) return <div className="loading-screen"><div className="loader-mark">w.</div><div className="loader-track"><span/></div><span className="mono muted">INITIALISING WORKSPACE</span></div>;
   if(publicDesignSystem) return <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/>;
   if(!token||!user) return <Login onLogin={signIn} error={error} onOpenDesignSystem={()=>setPublicDesignSystem(true)}/>;
