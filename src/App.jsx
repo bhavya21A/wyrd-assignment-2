@@ -231,6 +231,14 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
     'operations-manager':'A live view across the whole studio.',
     'talent-manager':'Your people pipeline and delivery context, together.'
   };
+  const roleQueue={
+    'creative-editor':{title:'Creative queue',description:'Edits, revisions, asset handoffs and client approvals assigned to you.'},
+    'developer':{title:'Build queue',description:'Implementation, fixes, technical reviews and deployment work assigned to you.'},
+    'account-manager':{title:'Client & growth queue',description:'Client follow-ups, approvals, proposals and account renewals assigned to you.'},
+    'operations-manager':{title:'Studio operations queue',description:'Financial controls, capacity, delivery risks and operational follow-through assigned to you.'},
+    'talent-manager':{title:'Talent pipeline queue',description:'Candidate screening, interviews, freelancer availability and onboarding assigned to you.'}
+  };
+  const myQueue=roleQueue[role]||{title:'My work',description:'Tasks assigned to you across your applications.'};
   return <div className="page-stack os-overview">
     <div className="os-welcome">
       <div><span className="eyebrow">WYRD WORKSPACE</span><h1>Good morning, {user.name.split(' ')[0]}<span className="heading-period">.</span></h1><p>{intro[role]||'Your work, connected across Wyrd.'}</p></div>
@@ -264,7 +272,7 @@ function Home({data,user,role,onUpdateTask,onNavigate,search}) {
 
     <section className="os-work-grid">
       <div className="panel os-my-work">
-        <div className="os-section-heading"><div><span className="eyebrow">PERSONAL WORKSPACE</span><h2>My work</h2><p>Tasks assigned to you across your applications.</p></div><span className="os-count-pill">{assigned.length}</span></div>
+        <div className="os-section-heading"><div><span className="eyebrow">PERSONAL WORKSPACE</span><h2>{myQueue.title}</h2><p>{myQueue.description}</p></div><span className="os-count-pill">{assigned.length}</span></div>
         {assigned.length?<div className="os-work-list">{assigned.slice(0,6).map(task=><div className="os-work-row" key={task.id}><span className={'task-dept-dot '+task.department.toLowerCase()}/><div className="os-work-main"><b>{task.title}</b><span>{task.department} · Due {dateLabel(task.due_date)}</span></div><Status>{task.status}</Status><select aria-label={'Update '+task.title} value={task.status} onChange={e=>onUpdateTask(task,e.target.value)}><option>{task.status}</option>{['Open','In progress','Waiting on client','Blocked','Done','Needs review'].filter(s=>s!==task.status).map(s=><option key={s}>{s}</option>)}</select></div>)}</div>:<div className="os-empty-work"><span className="os-empty-icon"><CheckCheck size={19}/></span><div><b>You're up to date</b><p>New tasks assigned to you will appear here, whatever application they come from.</p></div></div>}
       </div>
       <div className="panel os-attention">
