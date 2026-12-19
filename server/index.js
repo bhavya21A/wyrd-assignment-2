@@ -76,7 +76,8 @@ app.get('/api/dashboard', auth, async (req,res) => {
     ]);
     const tasks = filterDepartment(taskRows,req.user.role);
     const projects = filterDepartment(projectRows,req.user.role);
-    const clients = visibleDepartments(req.user.role).includes('Clients') ? clientRows : [];
+    const projectClientIds = [...new Set(projects.map(p=>p.client_id).filter(Boolean))];
+    const clients = visibleDepartments(req.user.role).includes('Clients') ? clientRows : req.user.role==='developer' ? clientRows.filter(c=>projectClientIds.includes(c.id)).map(({id,name,initials,industry,owner,email,health,last_contact,next_meeting,notes})=>({id,name,initials,industry,owner,email,health,last_contact,next_meeting,notes})) : [];
     const invoices = req.user.role === 'operations-manager' ? invoiceRows.map(i=>({...i,client:clientRows.find(c=>c.id===i.client_id)?.name||''})) : [];
     const candidates = ['operations-manager','talent-manager'].includes(req.user.role) ? candidateRows : [];
     const activities = activityRows.map(a=>({...a,client:clientRows.find(c=>c.id===a.client_id)?.name||''})).filter(a=>visibleDepartments(req.user.role).includes(a.department)).slice(0,8);
@@ -87,6 +88,36 @@ app.get('/api/dashboard', auth, async (req,res) => {
     });
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to load workspace data.'}); }
 });
+
+app.get('/api/brief/clients', auth, async (req,res) => {
+  if (!visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Project access denied'});
+  try {
+    const projects = filterDepartment(await all('projects'),req.user.role);
+    const ids = [...new Set(projects.map(p=>p.client_id).filter(Boolean))];
+    const clients = await all('clients',{order:'name.asc'});
+    res.json(clients.filter(c=>ids.includes(c.id)).map(({id,name,initials,industry,owner,email,health,last_contact,next_meeting,notes})=>({id,name,initials,industry,owner,email,health,last_contact,next_meeting,notes})));
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to load briefing clients.'}); }
+});
+app.get('/api/brief/clients/:id', auth, async (req,res) => {
+  if (!visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Project access denied'});
+  try {
+    const client = await one('clients',{id:`eq.${req.params.id}`});
+    if (!client) return res.status(404).json({error:'Client not found'});
+    const [allProjects,allTasks,allActivities] = await Promise.all([
+      all('projects',{filters:{client_id:`eq.${client.id}`},order:'due_date.asc'}),
+      all('tasks',{order:'due_date.asc'}),
+      all('activities',{filters:{client_id:`eq.${client.id}`},order:'happened_at.desc'})
+    ]);
+    const projects = filterDepartment(allProjects,req.user.role);
+    const projectIds = projects.map(p=>p.id);
+    const tasks = filterDepartment(allTasks,req.user.role).filter(t=>projectIds.includes(t.project_id));
+    const activities = allActivities.filter(a=>visibleDepartments(req.user.role).includes(a.department));
+    const invoices = req.user.role==='operations-manager' ? await all('invoices',{filters:{client_id:`eq.${client.id}`}}) : [];
+    const briefClient = {id:client.id,name:client.name,initials:client.initials,industry:client.industry,owner:client.owner,email:client.email,phone:client.phone,health:client.health,last_contact:client.last_contact,next_meeting:client.next_meeting,notes:client.notes};
+    res.json({client:briefClient,projects,tasks,activities,invoices,permissions:{projects:true,clients:visibleDepartments(req.user.role).includes('Clients'),finance:req.user.role==='operations-manager',hiring:['operations-manager','talent-manager'].includes(req.user.role),sales:['operations-manager','account-manager'].includes(req.user.role)}});
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to assemble this client brief.'}); }
+});
+
 app.get('/api/clients', auth, async (req,res) => {
   if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
   try { res.json(await all('clients',{order:'name.asc'})); }
@@ -121,13 +152,14 @@ app.patch('/api/tasks/:id', auth, async (req,res) => {
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to update task.'}); }
 });
 app.post('/api/clients/:id/notes', auth, async (req,res) => {
-  if (!visibleDepartments(req.user.role).includes('Clients')) return res.status(403).json({error:'Clients access denied'});
+  if (!visibleDepartments(req.user.role).includes('Clients') && !visibleDepartments(req.user.role).includes('Projects')) return res.status(403).json({error:'Workspace access denied'});
   try {
     const client = await one('clients',{id:`eq.${req.params.id}`});
     if (!client) return res.status(404).json({error:'Client not found'});
     const note = String(req.body.note || '').trim();
     if (!note || note.length > 1000) return res.status(400).json({error:'Add a note under 1000 characters.'});
-    const activity = {id:randomUUID(),client_id:client.id,type:'note',title:'Internal note added',detail:note,happened_at:'Just now',department:'Clients'};
+    const noteDepartment = req.user.role==='developer' ? 'Projects' : 'Clients';
+    const activity = {id:randomUUID(),client_id:client.id,type:'note',title:req.user.role==='developer'?'Product call note added':'Internal note added',detail:note,happened_at:'Just now',department:noteDepartment};
     const rows = await insert('activities',activity);
     res.status(201).json(rows[0]||activity);
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to save note.'}); }
