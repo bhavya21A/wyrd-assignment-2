@@ -49,7 +49,7 @@ export async function upsert(table, rows, ignoreDuplicates = false) {
   return text ? JSON.parse(text) : [];
 }
 
-function makePasswordHash(password) {
+export function makePasswordHash(password) {
   const salt = randomBytes(16).toString('hex');
   return `scrypt$${salt}$${scryptSync(password, salt, 64).toString('hex')}`;
 }
