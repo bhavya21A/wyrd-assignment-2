@@ -182,7 +182,6 @@ function App() {
   function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);setPage('Home');setError('');}
   const nav=[{label:'WYRD',items:[['Home',LayoutDashboard],...(role==='talent-manager'?[]:[['Before the client call',MessageCircle]])]}];
   const visibleNav=nav;
-  if(loading) return <div className="loading-screen loading-screen--boot" aria-label="Opening Wyrd"><div className="loader-atmosphere"/><div className="loader-mark">W</div><div className="loader-track"><span/></div></div>;
   if(publicDesignSystem) return <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/>;
   if(!token||!user) return <Login onLogin={signIn} error={error} onOpenDesignSystem={()=>setPublicDesignSystem(true)}/>;
   return <div className="app-shell" data-theme={theme} data-app={activeDepartment?.name.toLowerCase()||'home'} style={{'--accent':accent,'--app-accent':accent}}>
@@ -259,8 +258,8 @@ function Login({onLogin,error,onOpenDesignSystem}) {
         const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if(!reduceMotion)fogEffectRef.current=window.VANTA.FOG({
           el:fogRef.current,THREE:window.THREE,mouseControls:true,touchControls:true,gyroControls:false,
-          minHeight:200,minWidth:200,highlightColor:0xc8f169,midtoneColor:0xe85d9e,
-          lowlightColor:0x405b54,baseColor:0x11120f,blurFactor:0.62, speed:1.15, zoom:1.08
+          minHeight:200,minWidth:200,highlightColor:0xd7ff45,midtoneColor:0xf3e85b,
+          lowlightColor:0x78b82a,baseColor:0x11120f,blurFactor:0.62, speed:1.15, zoom:1.08
         });
       }catch(error){console.warn('Wyrd fog background unavailable; using CSS atmosphere.',error);}
     })();
