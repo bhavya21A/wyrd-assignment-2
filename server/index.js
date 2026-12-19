@@ -176,6 +176,31 @@ app.get('/api/search', auth, async (req,res) => {
   }
 });
 
+app.patch('/api/invoices/:id', auth, async (req,res) => {
+  if(req.user.role!=='operations-manager')return res.status(403).json({error:'Finance access denied'});
+  const status=String(req.body.status||'');
+  if(!['Pending','Due soon','Overdue','Paid'].includes(status))return res.status(400).json({error:'Invalid invoice status.'});
+  try{
+    const invoice=await one('invoices',{id:`eq.${req.params.id}`});
+    if(!invoice)return res.status(404).json({error:'Invoice not found.'});
+    const rows=await update('invoices',{id:`eq.${invoice.id}`},{status});
+    await insert('activities',{id:randomUUID(),client_id:invoice.client_id,type:'finance',title:'Invoice status changed',detail invoice:number,detail:'Invoice '+invoice.number+' marked '+status+' by '+req.user.name+'.',happened_at:new Date().toISOString(),department:'Finance'});
+    res.json(rows[0]||{...invoice,status});
+  }catch(error){console.error(error);res.status(500).json({error:'Unable to update invoice.'});}
+});
+app.patch('/api/candidates/:id', auth, async (req,res) => {
+  if(!['operations-manager','talent-manager'].includes(req.user.role))return res.status(403).json({error:'Hiring access denied'});
+  const stage=String(req.body.stage||'');
+  if(!['Screening','Shortlisted','Final interview','Offer','Hired','Rejected'].includes(stage))return res.status(400).json({error:'Invalid candidate stage.'});
+  try{
+    const candidate=await one('candidates',{id:`eq.${req.params.id}`});
+    if(!candidate)return res.status(404).json({error:'Candidate not found.'});
+    const rows=await update('candidates',{id:`eq.${candidate.id}`},{stage});
+    await insert('activities',{id:randomUUID(),client_id:null,type:'hiring',title:'Candidate moved to '+stage,detail:candidate.name+' moved to '+stage+' by '+req.user.name+'.',happened_at:new Date().toISOString(),department:'Hiring'});
+    res.json(rows[0]||{...candidate,stage});
+  }catch(error){console.error(error);res.status(500).json({error:'Unable to update candidate.'});}
+});
+
 app.get('/api/opportunities', auth, async (req,res) => {
   if (!['operations-manager','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Sales access denied'});
   try {
