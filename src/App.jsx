@@ -172,7 +172,7 @@ function App() {
     catch(e){setToast(e.message);}
   }
   function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);setPage('Home');setError('');}
-  const nav=[{label:'WYRD',items:[['Home',LayoutDashboard],['Before the client call',MessageCircle]]}];
+  const nav=[{label:'WYRD',items:[['Home',LayoutDashboard],...(role==='talent-manager'?[]:[['Before the client call',MessageCircle]])]}];
   const visibleNav=nav;
   if(loading) return <div className="loading-screen"><div className="loader-mark">w.</div><div className="loader-track"><span/></div><span className="mono muted">INITIALISING WORKSPACE</span></div>;
   if(publicDesignSystem) return <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/>;
