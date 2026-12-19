@@ -335,6 +335,9 @@ app.patch('/api/tasks/:id', auth, async (req,res) => {
     const allowed = ['Open','In progress','Waiting on client','Blocked','Done','Needs review'];
     if (!allowed.includes(req.body.status)) return res.status(400).json({error:'Invalid task status'});
     const rows = await update('tasks',{id:`eq.${task.id}`},{status:req.body.status});
+    if(task.project_id){const linked=await all('tasks',{filters:{project_id:'eq.'+task.project_id}});const completed=linked.filter(item=>['Done','Completed'].includes(item.id===task.id?req.body.status:item.status)).length;await update('projects',{id:'eq.'+task.project_id},{progress:linked.length?Math.round(completed/linked.length*100):0});}
+    const project=task.project_id?await one('projects',{id:'eq.'+task.project_id},'client_id,name'):null;
+    await insert('activities',{id:randomUUID(),client_id:project?.client_id||null,type:'project',title:'Deliverable updated',detail:task.title+' moved to '+req.body.status+'.',happened_at:new Date().toISOString(),department:'Projects'});
     res.json(rows[0]||{...task,status:req.body.status});
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to update task.'}); }
 });
