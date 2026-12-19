@@ -186,7 +186,7 @@ function App() {
         {page==='Home'&&<Home data={dashboard} user={user} role={role} onOpenClient={openClient} onUpdateTask={updateTask} onNavigate={launchDepartment} onOpenDesignSystem={()=>setPublicDesignSystem(true)} search={search}/>}
         {page==='Before the client call'&&<ClientCall data={selectedClient} clients={dashboard?.clients||[]} onOpen={openClient} note={note} setNote={setNote} onSave={addNote} saving={saving} role={role} onUpdateTask={updateTask} onSaveMessage={saveClientMessage} savingMessage={savingMessage}/>}
         {page==='Projects'&&<DepartmentPage name="Projects" data={dashboard?.projects||[]} tasks={dashboard?.tasks||[]} search={search} onUpdateTask={updateTask} token={token} onRefresh={load} onToast={setToast}/>}
-        {page==='Clients'&&<ClientsPage clients={dashboard?.clients||[]} onOpen={openClient} search={search}/>}
+        {page==='Clients'&&<ClientsPage clients={dashboard?.clients||[]} onOpen={openClient} search={search} token={token} onRefresh={load} onToast={setToast}/>}
         {page==='Finance'&&<FinancePage invoices={dashboard?.invoices||[]} clients={dashboard?.clients||[]} token={token} onRefresh={load} onToast={setToast}/>}
         {page==='Hiring'&&<HiringPage candidates={dashboard?.candidates||[]} token={token} onRefresh={load} onToast={setToast}/>}
         {page==='Sales'&&<SalesPage clients={dashboard?.clients||[]} opportunities={dashboard?.opportunities||[]} token={token} onRefresh={load} onToast={setToast}/>}
@@ -413,7 +413,19 @@ function ClientCall({data,clients,onOpen,note,setNote,onSave,saving,role,onUpdat
     <section className="panel note-panel"><div><span className="eyebrow">{developer?'PRODUCT CALL NOTES':'PRIVATE WORKSPACE NOTE'}</span><h3>{developer?'Capture product decisions':'Add context for your team'}</h3><p>Saved to this client's project activity, subject to your role permissions.</p></div><div className="note-input"><textarea value={note} onChange={e=>setNote(e.target.value)} placeholder={developer?'Record requested changes, decisions, dependencies or follow-ups…':'Add a call note, risk or follow-up…'}/><button className="primary-btn" disabled={!note.trim()||saving} onClick={onSave}>{saving?'Saving…':'Save note'} <ArrowRight size={15}/></button></div></section>
   </div>;
 }
-function ClientsPage({clients,onOpen,search}) {const list=clients.filter(c=>(c.name+' '+c.industry+' '+c.owner).toLowerCase().includes(search.toLowerCase()));return <div className="page-stack" id="app-directory"><div className="page-heading"><div><div className="eyebrow">RELATIONSHIPS / 02</div><h1>People make<br/><em>the work.</em></h1><p>Every relationship, with the context to move it forward.</p></div><span className="count-stamp">{list.length}<small>ACCOUNTS</small></span></div><div className="client-grid">{list.map(c=><button className="client-card" key={c.id} onClick={()=>onOpen(c.id)}><div className="client-card-top"><span className="client-monogram small">{c.initials}</span><Status>{c.health}</Status></div><h3>{c.name}</h3><p>{c.industry}</p><div className="client-card-foot"><span>{c.owner}</span><ArrowUpRight size={16}/></div></button>)}</div></div>;}
+function ClientsPage({clients,onOpen,search,token,onRefresh,onToast}) {
+ const [createOpen,setCreateOpen]=useState(false);
+ const [name,setName]=useState('');
+ const [industry,setIndustry]=useState('');
+ const [email,setEmail]=useState('');
+ const [owner,setOwner]=useState('');
+ const [saving,setSaving]=useState(false);
+ const list=clients.filter(c=>(c.name+' '+c.industry+' '+c.owner).toLowerCase().includes(search.toLowerCase()));
+ async function createClient(e){e.preventDefault();setSaving(true);try{const response=await fetch('/api/clients',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name,industry,email,owner})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Unable to add client');setName('');setIndustry('');setEmail('');setOwner('');setCreateOpen(false);await onRefresh();onToast('Client added');}catch(error){onToast(error.message);}finally{setSaving(false);}}
+ return <div className="page-stack" id="app-directory"><div className="page-heading"><div><h1>Clients<span className="heading-period">.</span></h1><p>Every relationship, with its context in reach.</p></div><button className="outline-btn" onClick={()=>setCreateOpen(v=>!v)}><Plus size={14}/> New client</button></div>
+ {createOpen&&<form className="client-create-form" onSubmit={createClient}><input required maxLength="120" placeholder="Company or client name" value={name} onChange={e=>setName(e.target.value)}/><input required maxLength="100" placeholder="Industry" value={industry} onChange={e=>setIndustry(e.target.value)}/><input required type="email" placeholder="Contact email" value={email} onChange={e=>setEmail(e.target.value)}/><input placeholder="Account owner" value={owner} onChange={e=>setOwner(e.target.value)}/><button className="primary-btn" disabled={saving}>{saving?'Saving…':'Create client'}</button></form>}
+ <div className="client-grid">{list.map(c=><button className="client-card" key={c.id} onClick={()=>onOpen(c.id)}><div className="client-card-top"><span className="client-monogram small">{c.initials}</span><Status>{c.health}</Status></div><h3>{c.name}</h3><p>{c.industry}</p><div className="client-card-foot"><span>{c.owner}</span><ArrowUpRight size={16}/></div></button>)}</div>{!list.length&&<div className="empty-state">No clients match this search.</div>}</div>;
+}
 function DepartmentPage({name,data,tasks=[],search,onUpdateTask,token,onRefresh,onToast}) {
  const [filter,setFilter]=useState('All');
  const [openProject,setOpenProject]=useState(null);
