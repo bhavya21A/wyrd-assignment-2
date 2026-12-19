@@ -342,6 +342,7 @@ function DepartmentPage({name,data,tasks=[],search,onUpdateTask}) {
  const [filter,setFilter]=useState('All');
  const [taskPage,setTaskPage]=useState(0);
  const pageSize=10;
+ useEffect(()=>setTaskPage(0),[search]);
  const rows=data.filter(x=>(x.name+' '+(x.title||'')+' '+x.owner).toLowerCase().includes(search.toLowerCase())).filter(x=>filter==='All'||x.status===filter);
  const taskRows=tasks.filter(t=>(t.title+' '+t.owner+' '+t.status).toLowerCase().includes(search.toLowerCase()));
  const visibleTasks=taskRows.slice(taskPage*pageSize,(taskPage+1)*pageSize);
@@ -422,7 +423,7 @@ function HelpSupport({user,roleLabel,onClose,onCopy}) {
     </section>
   </div>;
 }
-\nfunction PublicDesignSystem({onBack}) { return <div className="public-design-system"><header className="public-ds-header"><a className="landing-brand" href="/" onClick={e=>{e.preventDefault();onBack();}}><span className="brand-symbol">w.</span><span><strong>wyrd<span>®</span></strong><small>AGENCY OPERATING SYSTEM</small></span></a><button className="landing-login" onClick={onBack}>Back to home <ArrowUpRight size={15}/></button></header><DesignSystem/><footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><button className="ds-back-link" onClick={onBack}>Back to homepage</button></footer></div>; }
+function PublicDesignSystem({onBack}) { return <div className="public-design-system"><header className="public-ds-header"><a className="landing-brand" href="/" onClick={e=>{e.preventDefault();onBack();}}><span className="brand-symbol">w.</span><span><strong>wyrd<span>®</span></strong><small>AGENCY OPERATING SYSTEM</small></span></a><button className="landing-login" onClick={onBack}>Back to home <ArrowUpRight size={15}/></button></header><DesignSystem/><footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><button className="ds-back-link" onClick={onBack}>Back to homepage</button></footer></div>; }
 function DesignSystem() {
   const spacing=[['4','4px'],['8','8px'],['12','12px'],['16','16px'],['24','24px'],['32','32px'],['48','48px'],['64','64px']];
   const roles=[['Creative Editor','#C8F169','Creative review, craft and client feedback.'],['Developer','#B9A5D6','Build progress, technical decisions and blockers.'],['Account Manager','#E9A4A0','Client health, commitments and conversations.'],['Operations Manager','#E6C66A','Studio-wide visibility, finance and dependencies.'],['Talent Manager','#D0B9E8','People pipeline, hiring activity and team needs.']];
