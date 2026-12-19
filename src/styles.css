@@ -3007,3 +3007,40 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .app-shell[data-theme="light"][data-app="hiring"] .hiring-metrics .metric-card:nth-child(4){
   background:linear-gradient(145deg,#f5eae3,#f8f4ed)!important;border-color:#e4cbbd!important;
 }
+
+
+/* Final Hiring metric refinement: flatter surfaces, quieter edges, no floating-box effect. */
+.app-shell[data-app="hiring"] .hiring-metrics .metric-card{
+  box-shadow:none!important;
+  transform:none!important;
+  border-radius:10px!important;
+  padding-top:16px!important;
+}
+.app-shell[data-app="hiring"] .hiring-metrics .metric-card:nth-child(1){
+  background:#292630!important;
+  border-color:#514858!important;
+  border-top-color:#b9a5d6!important;
+}
+.app-shell[data-app="hiring"] .hiring-metrics .metric-card:nth-child(2){
+  background:#272b23!important;
+  border-color:#46513d!important;
+  border-top-color:#c8f169!important;
+}
+.app-shell[data-app="hiring"] .hiring-metrics .metric-card:nth-child(3){
+  background:#2d2a21!important;
+  border-color:#554b34!important;
+  border-top-color:#e6c66a!important;
+}
+.app-shell[data-app="hiring"] .hiring-metrics .metric-card:nth-child(4){
+  background:#302722!important;
+  border-color:#594236!important;
+  border-top-color:#e58b62!important;
+}
+.app-shell[data-theme="light"][data-app="hiring"] .hiring-metrics .metric-card:nth-child(1){background:#f0edf2!important;border-color:#d8cddd!important}
+.app-shell[data-theme="light"][data-app="hiring"] .hiring-metrics .metric-card:nth-child(2){background:#edf0e8!important;border-color:#d1d9c8!important}
+.app-shell[data-theme="light"][data-app="hiring"] .hiring-metrics .metric-card:nth-child(3){background:#f2efe5!important;border-color:#ddd4bf!important}
+.app-shell[data-theme="light"][data-app="hiring"] .hiring-metrics .metric-card:nth-child(4){background:#f3ece7!important;border-color:#dfcec3!important}
+.app-shell[data-app="hiring"] .hiring-metrics .metric-card > strong{
+  text-shadow:none!important;
+  transform:none!important;
+}
