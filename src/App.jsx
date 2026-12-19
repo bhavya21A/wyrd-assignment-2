@@ -139,11 +139,35 @@ function App() {
     setLoading(true); setError('');
     try {
       const data=await request('/auth/login','',{method:'POST',body:JSON.stringify({username,password})});
-      const workspace=await request('/dashboard',data.token);
+      // The login response already contains the verified user and role. Enter
+      // the workspace immediately instead of keeping the login modal open while
+      // every dashboard table is fetched.
+      const initialWorkspace={
+        user:data.user,
+        role:data.permissions,
+        stats:{activeProjects:0,dueToday:0,blocked:0,clients:0,overdueInvoices:0,openRoles:0},
+        tasks:[],projects:[],clients:[],invoices:[],candidates:[],activities:[],opportunities:[]
+      };
       setEntryTransition(true);
-      localStorage.setItem('wyrd-token',data.token);setToken(data.token);setUser(workspace.user);setDashboard(workspace);setPage('Home');setSelectedClient(null);
-    } catch(e){setError(e.message);throw e;}
-    finally{setLoading(false);}
+      localStorage.setItem('wyrd-token',data.token);
+      setToken(data.token);
+      setUser(data.user);
+      setDashboard(initialWorkspace);
+      setPage('Home');
+      setSelectedClient(null);
+      setLoading(false);
+
+      // Load the full workspace in the background; the app shell is already
+      // visible while the data request completes.
+      request('/dashboard',data.token)
+        .then(workspace=>setDashboard(workspace))
+        .catch(e=>setToast(e.message||'Workspace data could not be loaded. Refresh to try again.'));
+    } catch(e){
+      setError(e.message);
+      throw e;
+    } finally {
+      setLoading(false);
+    }
   }
   async function updateTask(task,status) {
     try {await request('/tasks/'+task.id,token,{method:'PATCH',body:JSON.stringify({status})});await load();setToast('Task updated');}
