@@ -40,8 +40,10 @@ function AppWorkspaceHeader({department,onHome,onCall}) {
     Hiring:[['Overview','app-overview'],['Candidates','app-candidates']],
     Sales:[['Overview','app-overview'],['Pipeline','app-pipeline']]
   }[department.name]||[['Overview','app-overview']];
+  const [active,setActive]=useState(nav[0][0]);
   const Icon=department.icon;
-  function go(target){
+  function go(label,target){
+    setActive(label);
     if(target==='call-brief'){onCall();return;}
     document.getElementById(target)?.scrollIntoView({behavior:'smooth',block:'start'});
   }
@@ -54,7 +56,7 @@ function AppWorkspaceHeader({department,onHome,onCall}) {
       <button type="button" className="app-return-home" onClick={onHome}><ArrowDownRight size={15}/> Back to Wyrd</button>
     </div>
     <nav className="app-internal-nav" aria-label={department.name+' workspace navigation'}>
-      {nav.map(([label,target],i)=><button type="button" key={target} className={i===0?'active':''} onClick={()=>go(target)}>{label}</button>)}
+      {nav.map(([label,target])=><button type="button" key={target} className={active===label?'active':''} onClick={()=>go(label,target)}>{label}</button>)}
     </nav>
   </section>;
 }
