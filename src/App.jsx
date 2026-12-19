@@ -45,6 +45,7 @@ function App() {
   const [saving,setSaving]=useState(false);
   const [toast,setToast]=useState('');
   const [mobileNav,setMobileNav]=useState(false);
+  const [publicDesignSystem,setPublicDesignSystem]=useState(false);
   const [sidebarCollapsed,setSidebarCollapsed]=useState(false);
   const role=user?.role || 'creative-editor';
   const allowed=dashboard?.role?.departments || (role==='creative-editor'?['Projects','Clients']:departments.map(d=>d.name));
@@ -90,10 +91,10 @@ function App() {
     catch(e){setToast(e.message);}
   }
   function signOut(){localStorage.removeItem('wyrd-token');setToken('');setUser(null);setDashboard(null);setPage('Home');setError('');}
-  const nav=[{label:'WORKSPACE',items:[['Home',LayoutDashboard],['Projects',FolderKanban],['Clients',Users]]},{label:'BUSINESS',items:[['Finance',Wallet],['Hiring',UserRoundSearch],['Sales',ArrowUpRight]]},{label:'SYSTEM',items:[['Before the client call',MessageCircle],['Design system',Command]]}];
-  const visibleNav=nav.map(group=>({...group,items:group.items.filter(([name])=>name==='Home'||name==='Design system'||(name==='Before the client call'?allowed.includes('Projects'):allowed.includes(name)))})).filter(g=>g.items.length);
+  const nav=[{label:'WORKSPACE',items:[['Home',LayoutDashboard],['Projects',FolderKanban],['Clients',Users]]},{label:'BUSINESS',items:[['Finance',Wallet],['Hiring',UserRoundSearch],['Sales',ArrowUpRight]]},{label:'SYSTEM',items:[['Before the client call',MessageCircle]]}];
+  const visibleNav=nav.map(group=>({...group,items:group.items.filter(([name])=>name==='Home'||(name==='Before the client call'?allowed.includes('Projects'):allowed.includes(name)))})).filter(g=>g.items.length);
   if(loading) return <div className="loading-screen"><div className="loader-mark">w.</div><div className="loader-track"><span/></div><span className="mono muted">INITIALISING WORKSPACE</span></div>;
-  if(!token||!user) return <Login onLogin={signIn} error={error}/>;
+  if(!token||!user) return publicDesignSystem ? <PublicDesignSystem onBack={()=>setPublicDesignSystem(false)}/> : <Login onLogin={signIn} error={error} onOpenDesignSystem={()=>setPublicDesignSystem(true)}/>;
   return <div className="app-shell" style={{'--accent':accent}}>
     <aside className={'sidebar '+(mobileNav?'mobile-open ':'')+(sidebarCollapsed?'sidebar-collapsed':'')}>
       <div className="brand"><div className="brand-symbol">w.</div><div><strong>wyrd<span>®</span></strong><small>AGENCY OS <i> / </i> 01</small></div><button className="icon-btn collapse" onClick={()=>setSidebarCollapsed(v=>!v)} aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'}><PanelLeftClose size={17}/></button></div>
@@ -107,7 +108,6 @@ function App() {
       <div className="content">
         {page==='Home'&&<Home data={dashboard} user={user} role={role} onOpenClient={openClient} onUpdateTask={updateTask} onNavigate={setPage} search={search}/>}
         {page==='Before the client call'&&<ClientCall data={selectedClient} clients={dashboard?.clients||[]} onOpen={openClient} note={note} setNote={setNote} onSave={addNote} saving={saving} role={role} onUpdateTask={updateTask}/>}
-        {page==='Design system'&&<DesignSystem/>}
         {page==='Projects'&&<DepartmentPage name="Projects" data={dashboard?.projects||[]} search={search} onUpdateTask={updateTask}/>}
         {page==='Clients'&&<ClientsPage clients={dashboard?.clients||[]} onOpen={openClient} search={search}/>}
         {page==='Finance'&&<FinancePage invoices={dashboard?.invoices||[]}/>}
@@ -119,7 +119,7 @@ function App() {
     {toast&&<button className="toast" onClick={()=>setToast('')}><Check size={15}/>{toast}<X size={14}/></button>}
   </div>;
 }
-function Login({onLogin,error}) {
+function Login({onLogin,error,onOpenDesignSystem}) {
   const [modalOpen,setModalOpen]=useState(false);
   const [username,setUsername]=useState('');
   const [password,setPassword]=useState('');
@@ -155,7 +155,7 @@ function Login({onLogin,error}) {
       </div>
       <div className="landing-side-note mono">A PLACE FOR<br/>WORK TO HAPPEN.</div>
     </main>
-    <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span>BUILT FOR WORK IN MOTION <b>↗</b></span></footer>
+    <footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><span className="landing-footer-links"><button type="button" onClick={onOpenDesignSystem}>Design system <ArrowUpRight size={13}/></button><span>BUILT FOR WORK IN MOTION <b>↗</b></span></span></footer>
     {modalOpen&&<div className="login-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setModalOpen(false);}}>
       <section className="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
         <button className="login-close icon-btn" onClick={()=>setModalOpen(false)} aria-label="Close login"><X size={18}/></button>
@@ -187,7 +187,7 @@ function Home({data,user,role,onOpenClient,onUpdateTask,onNavigate,search}) {
   };
   const focus=roleViews[role]||roleViews['creative-editor'];
   return <div className="page-stack">
-    <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> {focus.eyebrow} <span className="heading-divider">/</span> PERSONAL WORKSPACE</div><h1>Good morning, {user.name.split(' ')[0]}<span className="heading-period">.</span></h1><p>{focus.description}</p></div><button className="outline-btn" onClick={()=>onNavigate('Design system')}><Command size={15}/> Design system</button></div>
+    <div className="page-heading"><div><div className="eyebrow"><span className="live-dot"/> {focus.eyebrow} <span className="heading-divider">/</span> PERSONAL WORKSPACE</div><h1>Good morning, {user.name.split(' ')[0]}<span className="heading-period">.</span></h1><p>{focus.description}</p></div></div>
     <section className="panel role-focus-panel"><div className="role-focus-copy"><span className="eyebrow">YOUR WORKSPACE / {focus.eyebrow}</span><h2>{focus.title}</h2><p>{focus.description}</p></div><div className="role-focus-metrics">{focus.items.map(([label,value,target])=><button className="role-focus-metric" key={label} onClick={()=>onNavigate(target)}><small>{label}</small><strong>{value}</strong><span>Open {target} ↗</span></button>)}</div></section>
     <div className="hero-strip"><div className="hero-copy"><span className="eyebrow">TODAY'S SIGNAL</span><h2>{attention.length} things need<br/>your <em>attention.</em></h2><p>{data.stats.blocked} blocked project{data.stats.blocked===1?'':'s'} · {data.stats.dueToday} tasks due today · {role==='operations-manager'?data.stats.overdueInvoices+' overdue invoices':'Client feedback pending'}</p></div><div className="hero-graphic"><div className="graphic-ring ring-a"/><div className="graphic-ring ring-b"/></div></div>
     <div className="metric-grid"><Metric label="ACTIVE PROJECTS" value={data.stats.activeProjects} detail="Across your workspace" icon={FolderKanban} tone="pistachio"/><Metric label="DUE TODAY" value={data.stats.dueToday} detail="Tasks need a decision" icon={CalendarDays} tone="rose"/><Metric label="BLOCKED WORK" value={data.stats.blocked} detail="Needs an unblock" icon={CircleAlert} tone="terracotta"/>{role==='operations-manager'?<Metric label="OVERDUE INVOICES" value={data.stats.overdueInvoices} detail="Finance needs a look" icon={CircleDollarSign} tone="saffron"/>:<Metric label="CLIENT ACCOUNTS" value={data.stats.clients} detail="Across active work" icon={Users} tone="lilac"/>}</div>
@@ -250,6 +250,7 @@ function DepartmentPage({name,data,search,onUpdateTask}) {const [filter,setFilte
 function FinancePage({invoices}) {const total=invoices.reduce((s,i)=>s+i.amount,0);return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">MONEY / 03</div><h1>Finance<span className="heading-period">.</span></h1><p>Cash flow, without the spreadsheet archaeology.</p></div></div><div className="metric-grid"><Metric label="INVOICE VALUE" value={money(total)} detail="Across visible invoices" icon={Wallet} tone="saffron"/><Metric label="OVERDUE" value={invoices.filter(i=>i.status==='Overdue').length} detail="Needs follow-up" icon={CircleAlert} tone="terracotta"/><Metric label="PAID" value={money(invoices.filter(i=>i.status==='Paid').reduce((s,i)=>s+i.amount,0))} detail="Received" icon={CheckCheck} tone="pistachio"/><Metric label="OPEN" value={invoices.filter(i=>i.status!=='Paid').length} detail="Awaiting settlement" icon={Clock3} tone="lilac"/></div><div className="panel"><SectionTitle eyebrow="RECEIVABLES / 01" title="Invoice register"/>{invoices.map(i=><div className="invoice-row" key={i.id}><b>{i.number}</b><span>{i.client}</span><strong>{money(i.amount)}</strong><Status>{i.status}</Status><span className="mono">{dateLabel(i.due_date)}</span></div>)}</div></div>;}
 function HiringPage({candidates}) {return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">PEOPLE / 04</div><h1>Find your<br/><em>next great.</em></h1><p>Talent, availability and momentum in one view.</p></div></div><div className="candidate-grid">{candidates.map(c=><div className="candidate-card" key={c.id}><Avatar name={c.name}/><div><h3>{c.name}</h3><p>{c.role}</p><Status>{c.stage}</Status></div><div className="candidate-score"><b>{c.score}</b><small>MATCH</small></div><span className="candidate-availability">{c.availability}</span></div>)}</div></div>;}
 function SalesPage({clients}) {return <div className="page-stack"><div className="page-heading"><div><div className="eyebrow">MOMENTUM / 05</div><h1>Sales<span className="heading-period">.</span></h1><p>Relationships that could become the next great project.</p></div></div><div className="panel"><SectionTitle eyebrow="ACCOUNT OPPORTUNITIES / 01" title="Active relationships"/>{clients.map(c=><div className="sales-row" key={c.id}><span className="client-monogram small">{c.initials}</span><b>{c.name}</b><span>{c.industry}</span><Status>{c.health}</Status><span className="muted">{c.owner}</span></div>)}</div></div>;}
+function PublicDesignSystem({onBack}) { return <div className="public-design-system"><header className="public-ds-header"><a className="landing-brand" href="/" onClick={e=>{e.preventDefault();onBack();}}><span className="brand-symbol">w.</span><span><strong>wyrd<span>®</span></strong><small>AGENCY OPERATING SYSTEM</small></span></a><button className="landing-login" onClick={onBack}>Back to home <ArrowUpRight size={15}/></button></header><DesignSystem/><footer className="landing-footer"><span>WYRD STUDIO <i>•</i> © 2026</span><button className="ds-back-link" onClick={onBack}>Back to homepage</button></footer></div>; }
 function DesignSystem() {
   const spacing=[['4','4px'],['8','8px'],['12','12px'],['16','16px'],['24','24px'],['32','32px'],['48','48px'],['64','64px']];
   const roles=[['Creative Editor','#C8F169','Creative review, craft and client feedback.'],['Developer','#B9A5D6','Build progress, technical decisions and blockers.'],['Account Manager','#E9A4A0','Client health, commitments and conversations.'],['Operations Manager','#E6C66A','Studio-wide visibility, finance and dependencies.'],['Talent Manager','#D0B9E8','People pipeline, hiring activity and team needs.']];
