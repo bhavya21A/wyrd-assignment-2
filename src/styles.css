@@ -2631,3 +2631,14 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .app-shell .main-area{margin-left:258px!important;width:calc(100% - 258px)!important;flex:1 1 auto!important;min-width:0}
 .app-shell .sidebar.sidebar-collapsed{width:76px!important}.app-shell:has(.sidebar.sidebar-collapsed) .main-area{margin-left:76px!important;width:calc(100% - 76px)!important}
 @media(max-width:760px){.app-shell .sidebar{left:-270px!important;width:258px!important;flex-basis:258px!important;transition:left .25s!important}.app-shell .sidebar.mobile-open{left:0!important}.app-shell .main-area,.app-shell:has(.sidebar.sidebar-collapsed) .main-area{margin-left:0!important;width:100%!important}.app-shell .sidebar.sidebar-collapsed{width:258px!important}}
+
+/* Crisp W reveal: keep the cut-out edge sharp and let the glyph fill the frame. */
+.entry-cutout{shape-rendering:geometricPrecision;overflow:visible!important}
+.entry-cutout-letter{font-family:'Arial Black','Space Grotesk',sans-serif!important;font-size:690px!important;font-weight:1000!important;letter-spacing:-48px!important;filter:none!important;-webkit-font-smoothing:antialiased;paint-order:stroke fill;stroke:#000;stroke-width:1.5px}
+.entry-transition{filter:none!important;backdrop-filter:none!important}
+.entry-atmosphere{filter:blur(38px)!important;opacity:.32!important}
+.app-shell[data-theme="light"]{--bg:#e8ecdf;--panel:#f1f2e9;--panel2:#e4e9dc}
+.app-shell[data-theme="light"] .main-area{background:linear-gradient(135deg,#e8ecdf 0%,#e7e9e1 48%,#e9e4e9 100%)!important}
+.app-shell[data-theme="light"] .dashboard-vanta{opacity:.48!important}
+.app-shell .collapse svg{transform:none!important}
+.app-shell .sidebar{scrollbar-gutter:stable}
