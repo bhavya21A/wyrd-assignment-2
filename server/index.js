@@ -69,10 +69,11 @@ app.get('/api/auth/me', auth, (req,res) => {
 
 app.get('/api/dashboard', auth, async (req,res) => {
   try {
-    const [taskRows, projectRows, clientRows, invoiceRows, candidateRows, activityRows] = await Promise.all([
+    const [taskRows, projectRows, clientRows, invoiceRows, candidateRows, activityRows, opportunityRows] = await Promise.all([
       all('tasks',{order:'due_date.asc'}), all('projects',{order:'due_date.asc'}),
       all('clients',{order:'name.asc'}), all('invoices',{order:'due_date.asc'}),
-      all('candidates'), all('activities',{order:'happened_at.desc'})
+      all('candidates'), all('activities',{order:'happened_at.desc'}),
+      ['operations-manager','account-manager'].includes(req.user.role) ? all('opportunities',{order:'expected_close.asc'}) : Promise.resolve([])
     ]);
     const tasks = filterDepartment(taskRows,req.user.role);
     const projects = filterDepartment(projectRows,req.user.role);
@@ -84,7 +85,7 @@ app.get('/api/dashboard', auth, async (req,res) => {
     res.json({
       user:req.user, role:roles[req.user.role],
       stats:{activeProjects:projects.filter(p=>p.status!=='Completed').length,dueToday:tasks.filter(t=>t.due_date===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date())).length,blocked:projects.filter(p=>p.status==='Blocked').length,clients:clients.length,overdueInvoices:invoices.filter(i=>i.status==='Overdue').length,openRoles:candidates.length},
-      tasks,projects,clients,invoices,candidates,activities
+      tasks,projects,clients,invoices,candidates,activities,opportunities:opportunityRows.map(o=>({...o,client:clientRows.find(c=>c.id===o.client_id)?.name||''}))
     });
   } catch(error) { console.error(error); res.status(500).json({error:'Unable to load workspace data.'}); }
 });
@@ -173,6 +174,46 @@ app.get('/api/search', auth, async (req,res) => {
     console.error('Workspace search failed:',error);
     res.status(500).json({error:'Unable to search your workspace.'});
   }
+});
+
+app.get('/api/opportunities', auth, async (req,res) => {
+  if (!['operations-manager','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Sales access denied'});
+  try {
+    const rows=await all('opportunities',{order:'expected_close.asc'});
+    const clients=await all('clients',{order:'name.asc'});
+    res.json(rows.map(o=>({...o,client:clients.find(c=>c.id===o.client_id)?.name||''})));
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to load sales pipeline.'}); }
+});
+app.post('/api/opportunities', auth, async (req,res) => {
+  if (!['operations-manager','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Sales access denied'});
+  try {
+    const title=String(req.body.title||'').trim();
+    const clientId=String(req.body.client_id||'').trim();
+    const value=Number(req.body.value);
+    const stage=String(req.body.stage||'Discovery');
+    const allowedStages=['Discovery','Qualified','Proposal','Negotiation'];
+    if(!title||title.length>140||!clientId||!Number.isFinite(value)||value<0||!allowedStages.includes(stage)) return res.status(400).json({error:'Enter a valid opportunity, client, value and stage.'});
+    const client=await one('clients',{id:`eq.${clientId}`},'id');
+    if(!client)return res.status(400).json({error:'Choose a valid client.'});
+    const opportunity={id:randomUUID(),client_id:clientId,title,value,stage,probability:({Discovery:25,Qualified:45,Proposal:70,Negotiation:85})[stage],owner:String(req.body.owner||req.user.name).trim().slice(0,80),expected_close:null};
+    const rows=await insert('opportunities',opportunity);
+    await insert('activities',{id:randomUUID(),client_id:clientId,type:'sales',title:'New sales opportunity',detail:title+' added to the '+stage+' stage by '+req.user.name+'.',happened_at:new Date().toISOString(),department:'Sales'});
+    res.status(201).json(rows[0]||opportunity);
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to create opportunity.'}); }
+});
+app.patch('/api/opportunities/:id', auth, async (req,res) => {
+  if (!['operations-manager','account-manager'].includes(req.user.role)) return res.status(403).json({error:'Sales access denied'});
+  const stages=['Discovery','Qualified','Proposal','Negotiation','Won','Lost'];
+  const stage=String(req.body.stage||'');
+  if(!stages.includes(stage))return res.status(400).json({error:'Invalid pipeline stage.'});
+  try {
+    const current=await one('opportunities',{id:`eq.${req.params.id}`});
+    if(!current)return res.status(404).json({error:'Opportunity not found.'});
+    const probability=({Discovery:25,Qualified:45,Proposal:70,Negotiation:85,Won:100,Lost:0})[stage];
+    const rows=await update('opportunities',{id:`eq.${current.id}`},{stage,probability});
+    await insert('activities',{id:randomUUID(),client_id:current.client_id,type:'sales',title:'Opportunity moved to '+stage,detail:current.title+' updated by '+req.user.name+'.',happened_at:new Date().toISOString(),department:'Sales'});
+    res.json(rows[0]||{...current,stage,probability});
+  } catch(error) { console.error(error); res.status(500).json({error:'Unable to update opportunity.'}); }
 });
 
 app.get('/api/clients', auth, async (req,res) => {
