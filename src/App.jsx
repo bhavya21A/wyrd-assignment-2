@@ -4,7 +4,7 @@ import {
   CalendarDays, Check, CheckCheck, ChevronDown, ChevronLeft, ChevronRight,
   CircleAlert, CircleDollarSign, Clock3, Command, FileText, Filter, FolderKanban,
   LayoutDashboard, LifeBuoy, LogOut, Mail, MessageCircle, MoreHorizontal,
-  PanelLeftClose, Plus, Search, Settings2, ShieldCheck, Sparkles, Users,
+  PanelLeftClose, Plus, Search, Settings2, ShieldCheck, Sparkles, Users, Printer, FolderOpen,
   UserRoundSearch, Wallet, X, Zap, Sun, Moon
 } from 'lucide-react';
 
