@@ -2611,8 +2611,8 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 
 /* Restore Vanta FOG as the real animated atmosphere. */
 .app-shell .main-area{position:relative!important;isolation:isolate!important;overflow:visible!important}
-.app-shell .dashboard-vanta{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:.78}
-.app-shell[data-theme="light"] .dashboard-vanta{opacity:.42}
+.app-shell .dashboard-vanta{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:1}
+.app-shell[data-theme="light"] .dashboard-vanta{opacity:1}
 .app-shell .dashboard-vanta canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important;display:block!important}
 .app-shell .main-area:before,.app-shell .main-area:after{display:none!important}
 .app-shell .topbar,.app-shell .content,.app-shell .app-footer{position:relative;z-index:2}
@@ -2639,7 +2639,7 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .entry-atmosphere{filter:blur(38px)!important;opacity:.32!important}
 .app-shell[data-theme="light"]{--bg:#e8ecdf;--panel:#f1f2e9;--panel2:#e4e9dc}
 .app-shell[data-theme="light"] .main-area{background:linear-gradient(135deg,#e8ecdf 0%,#e7e9e1 48%,#e9e4e9 100%)!important}
-.app-shell[data-theme="light"] .dashboard-vanta{opacity:.48!important}
+.app-shell[data-theme="light"] .dashboard-vanta{opacity:1!important}
 .app-shell .collapse svg{transform:none!important}
 .app-shell .sidebar{scrollbar-gutter:stable}
 
@@ -2663,7 +2663,7 @@ h1,h2,h3,h4,.brand strong,.os-app-name,.os-section-heading h2,.page-heading h1,
 .app-shell .main-area{min-height:100vh!important}
 .app-shell .dashboard-vanta{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:100%!important;transform:none!important;animation:none!important}
 .app-shell .dashboard-vanta canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;animation:none!important}
-.app-shell[data-theme="light"] .dashboard-vanta{opacity:.72!important}
+.app-shell[data-theme="light"] .dashboard-vanta{opacity:1!important}
 
 /* Make the studio-wide summary unmistakable in dark mode. */
 .app-shell[data-theme="dark"] .os-overview-strip{background:linear-gradient(105deg,#293322 0%,#222a22 58%,#252431 100%)!important;border-color:#65764c!important;box-shadow:0 10px 30px #0003,inset 0 1px #ffffff14!important}
