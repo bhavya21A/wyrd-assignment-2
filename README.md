@@ -4,7 +4,8 @@ Wyrd is a role-aware operating workspace for a creative agency. It brings projec
 
 The product is organised around five departments — Projects, Clients, Finance, Hiring and Sales — with a distinct colour identity for each. Signing in opens a private workspace whose navigation and data are shaped by the authenticated user's role.
 
-**Live app:** https://wyrd-agency-os.vercel.app
+**Live app:** https://wyrd-os.netlify.app  
+**Repository:** https://github.com/bhavya21A/wyrd-assignment-2
 
 ## What the product includes
 
@@ -18,6 +19,10 @@ The product is organised around five departments — Projects, Clients, Finance,
 - A separate public design-system page linked from the landing-page footer.
 - Component playground for preview-only experimentation with shared interface elements.
 - Responsive workspace shell with collapsible desktop navigation and a mobile navigation drawer.
+- Dark and light workspace themes. Department identity colours remain stable across themes; internal app navigation labels switch to high-contrast dark text in light mode and light text in dark mode.
+- Clickable account menu with editable display name and username, current-password confirmation, optional password change and sign-out. Profile updates use the existing username/password authentication and hashed-password flow.
+- Animated project-folder artwork retains its paper movement and folder-opening personality without pointer-following tilt. Opening a folder displays its project library dialog centred against the full browser viewport, not relative to the Projects content container.
+- A slow welcome reveal: the lime-green glow and blur settle into a translucent glass-like layer that reveals the landing page beneath it.
 
 ## Demo login accounts
 
@@ -51,13 +56,13 @@ Wyrd uses a shared dark studio interface with department-specific colour identit
 
 | Department | Colour | Hex |
 |---|---|---|
-| Projects | Pistachio | `#C8F169` |
-| Clients | Pink | `#F08CB6` |
-| Finance | Money green | `#79C99A` |
-| Hiring | Warm gold | `#EBCB69` |
-| Sales | Periwinkle blue | `#929BFA` |
+| Projects | Acid pistachio | `#BCE36B` |
+| Clients | Soft coral pink | `#F18FA8` |
+| Finance | Turquoise | `#62C7B5` |
+| Hiring | Warm amber | `#F2B66F` |
+| Sales | Periwinkle | `#8F9FF5` |
 
-A separate accent is assigned to each role. It changes the active workspace atmosphere without changing department identities. Typography uses Manrope for display/headings, DM Sans for body/interface text, and DM Mono for metadata and utility labels.
+A separate accent is assigned to each role. It changes the active workspace atmosphere without changing department identities. Typography uses **Space Grotesk** for display and headings, **Inter** for body and interface text, **DM Mono** for metadata and utility labels, with **Source Serif 4** available for editorial accents. The font families are loaded in `index.html`.
 
 The separate **Design system** page documents department colours, role accents, foundation palette, typography, spacing, surfaces, status semantics, eight reusable UI components, responsive behaviour and interaction principles. It is linked from the public landing-page footer. The implementation lives primarily in `src/styles.css` and shared React components in `src/App.jsx`.
 
@@ -67,7 +72,7 @@ The separate **Design system** page documents department colours, role accents, 
 - Backend: Node.js 22 and Express 4
 - Database: Supabase Postgres through the Supabase Data API
 - Authentication: username/password, salted scrypt password hashes and signed JWT sessions
-- Hosting: Vercel
+- Hosting: Netlify (Vite static build plus Netlify Functions adapter for the Express API).
 
 ## Run locally
 
@@ -117,6 +122,7 @@ npm start
 | GET | `/api/health` | API health check |
 | POST | `/api/auth/login` | Authenticate with username and password |
 | GET | `/api/auth/me` | Return authenticated user and role permissions |
+| PATCH | `/api/auth/profile` | Update display name/username and optionally change password after current-password verification |
 | GET | `/api/dashboard` | Role-filtered dashboard data |
 | GET | `/api/brief/clients` | Clients linked to projects visible to the current role |
 | GET | `/api/brief/clients/:id` | Assemble a role-aware client briefing |
@@ -144,7 +150,8 @@ npm start
 
 ```text
 .
-├── api/                 # Vercel API entry point
+├── netlify/
+│   └── functions/api.mjs # Netlify Functions adapter for the Express API
 ├── public/images/       # Public visual assets
 ├── server/
 │   ├── db.js            # Supabase data access and seed logic
@@ -161,7 +168,7 @@ npm start
 ## Documentation
 
 - [Product & implementation guide](docs/PRODUCT-GUIDE.md) — product areas, role permissions, user journeys, architecture, API, local setup and security notes.
-- [Design system](docs/DESIGN-SYSTEM.md) — department and role identities, design tokens, typography, spacing, component conventions, responsive behaviour and the component playground workflow.
+- [Design system](docs/DESIGN-SYSTEM.md) — current department and role identities, dark/light themes, typography, spacing, surfaces, motion, interactions, responsive behaviour and component conventions.
 
 The in-app Design system page also includes an interactive, preview-only component playground. Playground experiments do not update shared production components automatically.
 
@@ -172,3 +179,17 @@ The in-app Design system page also includes an interactive, preview-only compone
 - Role-specific **Before the client call** brief drawing on relevant department data.
 - Documented design system and reusable component examples.
 - Backend authentication, persistence and permission checks.
+
+
+## Recent interface and design updates
+
+The current interface reflects the following refinements:
+
+- **Typography refresh:** Space Grotesk for expressive headings, Inter for readable interface/body copy, DM Mono for compact metadata, and Source Serif 4 for editorial contrast. The in-app reference and this README use the same font roles.
+- **Department colour refresh:** Projects `#BCE36B`, Clients `#F18FA8`, Finance `#62C7B5`, Hiring `#F2B66F`, and Sales `#8F9FF5`. These are separate from role accents and semantic status colours.
+- **Theme-aware navigation:** internal Overview/section tabs use dark text in light mode and light text in dark mode, with department accents reserved for active and hover states.
+- **Project folder interaction:** folder cards keep their original paper and opening animations; pointer-tracking tilt is intentionally removed. The project dialog is rendered at the document level and centred in the viewport.
+- **Account settings:** the profile popover edits the signed-in user's display name and username. Password changes require the current password; the new password is optional and is stored using the existing password-hashing implementation.
+- **Welcome transition:** the logo/glow animation is slow and cinematic, with a light green translucent blur/glass reveal rather than a dark overlay.
+
+These notes describe implemented behaviour in the repository. Hosting status and live deployment should be checked separately from the source changes.
